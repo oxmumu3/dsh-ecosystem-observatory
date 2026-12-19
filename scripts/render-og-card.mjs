@@ -82,7 +82,7 @@ function buildOgHtml(data) {
   footer { color:#3F4652; white-space:nowrap; font-size:15px }
   </style></head><body><main>
     <header><div><h1><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>DSH Ecosystem Observatory</h1>
-      <p>DSH 插件生态日常观测台 · Independent community snapshot</p></div>
+      <p>DeepSeek Harness plugin ecosystem · Independent community snapshot</p></div>
       <div class="meta">${esc(meta.snapshot_date)}<p><code>${esc(f.host.latest_release)}</code> · ${fmt(f.host.stars)} stars</p></div>
     </header>
     <section>${strata.map(([label,n,detail,color]) => `<article><div class="label">${label}</div>
