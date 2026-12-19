@@ -1,9 +1,11 @@
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import {
   PROJECT_ROOT,
+  assertPublicText,
+  atomicWriteBuffer,
   atomicWriteJson,
   bucketize,
   clip,
@@ -23,6 +25,7 @@ import {
 import { classifyDshEngine } from './lib/semver.mjs';
 import { SCENARIOS, classifyScenario } from './lib/scenarios.mjs';
 import { analyzePluginRedLines } from './lib/redlines.mjs';
+import { buildCoordIndex, updateHistoryRing } from './lib/coords.mjs';
 
 const STAR_BUCKETS = [
   { label: '0', min: 0, max: 0 },
@@ -655,6 +658,7 @@ async function main() {
   const latestRcIso = releases[0]?.published_at || null;
 
   const indexEnriched = [];
+  const indexMetaByNpm = new Map();
   const shortNameMap = new Map();
   const freshness = { h24: 0, d7: 0, d30: 0, d60: 0, over60: 0, unknown: 0 };
   const topEngineRanges = new Map();
@@ -686,7 +690,7 @@ async function main() {
     const dlM = typeof matched?.downloadsNpmmirror === 'number' ? matched.downloadsNpmmirror : 0;
     const stars = typeof matched?.stars === 'number' ? matched.stars : 0;
 
-    indexEnriched.push({
+    const entry = {
       name: pkgName,
       version: v0?.version || null,
       engine: engRaw || null,
@@ -697,7 +701,9 @@ async function main() {
       downloads_mirror: dlM,
       stars,
       url: safeUrl(item?.repository?.url) || safeUrl(matched?.url) || safeUrl(item?.homepage),
-    });
+    };
+    indexEnriched.push(entry);
+    if (pkgName) indexMetaByNpm.set(pkgName, entry);
 
     const sn = extractShortName(pkgName);
     if (sn && sn.length >= 3) {
@@ -1091,6 +1097,44 @@ async function main() {
 
   await atomicWriteJson(join(PROJECT_ROOT, 'data/observatory-latest.json'), latestPayload, { checkPublic: true });
 
+  // Build rolling 14-day per-plugin history ring + full-corpus coordinate index
+  const ringPath = join(PROJECT_ROOT, 'data/plugin-history-ring.json.gz');
+  const existingRing = existsSync(ringPath) ? await readGzJson(ringPath).catch(() => null) : null;
+  const currRingEntries = new Map();
+  for (const p of plugins) {
+    const owner = String(p.owner || '').trim().toLowerCase() || 'unknown';
+    const name = String(p.name || '').trim().toLowerCase();
+    const s = typeof p.stars === 'number' && Number.isFinite(p.stars) ? Math.max(0, Math.round(p.stars)) : 0;
+    const m = typeof p.downloadsNpmmirror === 'number' && Number.isFinite(p.downloadsNpmmirror) ? Math.max(0, Math.round(p.downloadsNpmmirror)) : -1;
+    const r = typeof p.downloads === 'number' && Number.isFinite(p.downloads) ? Math.max(0, Math.round(p.downloads)) : -1;
+    currRingEntries.set(`${owner}/${name}`, [s, m, r]);
+  }
+  const nextRing = updateHistoryRing(existingRing, latestDay, currRingEntries, 14);
+  const ringJson = JSON.stringify(nextRing);
+  assertPublicText(ringJson, 'data/plugin-history-ring.json.gz');
+  await atomicWriteBuffer(ringPath, gzipSync(Buffer.from(ringJson, 'utf8'), { level: 9 }));
+
+  const oct22ByKey = new Map();
+  for (const list of Object.values(cohortOwners)) {
+    for (const item of list) {
+      if (Array.isArray(item) && item.length >= 5) {
+        oct22ByKey.set(item[0], [item[3], item[4]]);
+      }
+    }
+  }
+  const coordIndex = buildCoordIndex({
+    plugins,
+    indexMetaByNpm,
+    repoCount,
+    oct22ByKey,
+    historyRing: nextRing,
+    latestDay,
+  });
+  const coordJson = JSON.stringify(coordIndex);
+  assertPublicText(coordJson, 'data/coord-index.json.gz');
+  const coordGz = gzipSync(Buffer.from(coordJson, 'utf8'), { level: 9 });
+  await atomicWriteBuffer(join(PROJECT_ROOT, 'data/coord-index.json.gz'), coordGz);
+
   console.log(JSON.stringify({
     ok: true,
     snapshot_date: latestDay,
@@ -1098,6 +1142,9 @@ async function main() {
     market_index_count: latestPayload.funnel.market_index_count,
     github_topic_raw: latestPayload.funnel.github_topic_raw,
     unique_repos: latestPayload.funnel.unique_github_repos,
+    coord_rows: coordIndex.rows.length,
+    coord_gz_bytes: coordGz.length,
+    ring_dates: nextRing.dates.length,
     underwater_gems: latestPayload.radar.underwater_gems.length,
     channel_skew: latestPayload.radar.channel_skew_watch.length,
     short_name_collisions: latestPayload.radar.short_name_collisions_total,

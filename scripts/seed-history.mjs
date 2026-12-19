@@ -80,8 +80,14 @@ function extractOct22(payload) {
     ownerMap.set(owner, (ownerMap.get(owner) || 0) + 1);
 
     if (!cohortOwners[owner]) cohortOwners[owner] = [];
-    // Compact entry: [key, npmOrEmpty, versionOrEmpty]
-    cohortOwners[owner].push([`${owner}/${name}`.toLowerCase(), npm || '', version || '']);
+    // Compact entry: [key, npmOrEmpty, versionOrEmpty, starsOrNeg1, downloadsOrNeg1]
+    cohortOwners[owner].push([
+      `${owner}/${name}`.toLowerCase(),
+      npm || '',
+      version || '',
+      stars !== null ? Math.max(0, Math.round(stars)) : -1,
+      dl !== null ? Math.max(0, Math.round(dl)) : -1,
+    ]);
   }
 
   let monorepoEntries = 0;

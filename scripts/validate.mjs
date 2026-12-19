@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { PROJECT_ROOT, assertCleanBranding, assertPublicText, daysBetween, readJson } from './lib/utils.mjs';
 
@@ -39,6 +40,16 @@ async function main() {
     throw new Error('Expected enriched creators.top_prolific[].unique_repos');
   }
 
+  // Verify full-corpus coordinate index gzip asset
+  const coordPath = join(PROJECT_ROOT, 'data/coord-index.json.gz');
+  if (!existsSync(coordPath)) throw new Error('Missing data/coord-index.json.gz');
+  const coordRaw = gunzipSync(await readFile(coordPath)).toString('utf8');
+  assertPublicText(coordRaw, 'data/coord-index.json.gz');
+  const coord = JSON.parse(coordRaw);
+  if (!Array.isArray(coord?.rows) || coord.rows.length !== data.funnel.community_total) {
+    throw new Error(`coord-index rows (${coord?.rows?.length}) !== community_total (${data.funnel.community_total})`);
+  }
+
   // Verify timeline contains zero interpolated synthetic points
   const pts = data.timeline?.points || [];
   if (pts.length < 18) throw new Error(`Expected >= 18 real timeline points, got ${pts.length}`);
@@ -59,6 +70,7 @@ async function main() {
     'scripts/lib/semver.mjs',
     'scripts/lib/scenarios.mjs',
     'scripts/lib/redlines.mjs',
+    'scripts/lib/coords.mjs',
     'scripts/seed-history.mjs',
     'scripts/collect.mjs',
     'scripts/analyze.mjs',
@@ -87,7 +99,9 @@ async function main() {
     if (rel === 'docs/index.html' || rel === 'dashboard-standalone.html') {
       // Check whole HTML for private leaks, and UI chrome (outside embedded JSON payload) for branding purity
       assertPublicText(raw, rel);
-      const chromeOnly = raw.replace(/<script id="obs-data" type="application\/json">[\s\S]*?<\/script>/i, '');
+      const chromeOnly = raw
+        .replace(/<script id="obs-data" type="application\/json">[\s\S]*?<\/script>/i, '')
+        .replace(/<script id="obs-coord-gz" type="text\/plain">[\s\S]*?<\/script>/i, '');
       assertCleanBranding(chromeOnly, `${rel} (UI chrome)`);
     } else if (brandTargets.includes(rel)) {
       assertCleanBranding(raw, rel);

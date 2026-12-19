@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PROJECT_ROOT, atomicWriteText, readJson } from './lib/utils.mjs';
 
@@ -10,7 +11,7 @@ function safeEmbedJson(obj) {
     .replace(/\u2029/g, '\\u2029');
 }
 
-function buildHtml(data) {
+function buildHtml(data, coordBase64 = '') {
   const embedded = safeEmbedJson(data);
   const f = data.funnel;
   const desc = `DSH Ecosystem Observatory — ${f.community_total.toLocaleString('en-US')} community plugins, ${f.market_index_count.toLocaleString('en-US')} installable npm packages, ${f.host.stars.toLocaleString('en-US')} host stars. Snapshot ${data.meta.snapshot_date}.`.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -21,7 +22,7 @@ function buildHtml(data) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DSH Ecosystem Observatory · DSH 插件生态日常观测台</title>
-<!-- artifact-meta: local-v2 -->
+<!-- artifact-meta: local-v3 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc.replace(/"/g, '&quot;')}" />
 <meta property="og:type" content="website" />
@@ -169,6 +170,82 @@ td code { font-size:12px }
 .fresh div { flex:1; color:var(--ink-2) }
 .fresh i { display:block; margin:3px auto; width:70%; background:var(--signal-blue) }
 .spectrum { display:grid; grid-template-columns:minmax(95px,1fr) 1fr 55px 70px 62px; align-items:center; gap:6px; border-bottom:var(--rule); padding:7px 0; font-size:12px }
+.creator-dock { padding:16px var(--pad); background:var(--sheet) }
+.dock-top { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap }
+.dock-label { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap }
+.dock-label strong { font-size:13.5px }
+.global-search { position:relative; flex:1 1 360px; max-width:560px }
+.global-search .search-wrap { position:relative }
+.global-search .search-wrap svg { position:absolute; top:50%; left:10px; transform:translateY(-50%); color:var(--muted); pointer-events:none }
+.global-search input { width:100%; padding:7px 34px 7px 31px; font-size:13px; border-color:var(--line) }
+.global-search input:focus { border-color:var(--line-strong); outline:none }
+.kbd-hint { position:absolute; right:9px; top:50%; transform:translateY(-50%); font:11px var(--mono); color:var(--muted); border:var(--rule); border-radius:2px; padding:0 5px; line-height:1.5; pointer-events:none; background:var(--subtle) }
+.search-drop { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:30; background:var(--sheet); border:1px solid var(--line-strong); border-radius:3px; max-height:390px; overflow:auto }
+.drop-head { padding:7px 11px; background:var(--subtle); border-bottom:var(--rule); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--ink-2) }
+.drop-item { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px 10px; align-items:center; padding:8px 11px; border-bottom:var(--rule); cursor:pointer }
+.drop-item:last-child { border-bottom:0 }
+.drop-item:hover,.drop-item.active { background:var(--subtle) }
+.drop-main { min-width:0 }
+.drop-name { font:600 12.5px var(--mono); color:var(--ink); display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+.drop-sub { font-size:11.5px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.drop-metrics { text-align:right; font:11.5px var(--mono); color:var(--ink-2); white-space:nowrap }
+.drop-metrics small { display:block; font-size:11px }
+.watch-mini { padding:4px 6px; border:var(--rule); background:var(--sheet); color:var(--muted); line-height:1 }
+.watch-mini.watched { background:var(--ink); color:var(--sheet); border-color:var(--ink) }
+.drop-empty { padding:14px 12px; font-size:12px; color:var(--muted); text-align:center }
+.watchlist-area { margin-top:13px; padding-top:12px; border-top:var(--rule) }
+.watch-empty { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; font-size:12px; color:var(--muted) }
+.chip-btn { font-size:11.5px; padding:3px 8px; background:var(--subtle); color:var(--ink-2); font-family:var(--mono) }
+.watch-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:12px; color:var(--ink-2) }
+.watch-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+.watch-tile { border:var(--rule); border-radius:3px; padding:11px 12px; background:var(--sheet); cursor:pointer; display:grid; gap:7px; align-content:start }
+.watch-tile:hover { background:var(--subtle); border-color:var(--line-strong) }
+.watch-tile-top { display:flex; align-items:flex-start; justify-content:space-between; gap:6px }
+.watch-tile-name { font:600 12.5px var(--mono); color:var(--ink); overflow-wrap:anywhere; line-height:1.3 }
+.watch-unpin { border:0; background:none; padding:1px 3px; color:var(--muted); line-height:1; flex:none }
+.watch-unpin:hover { color:var(--ink); background:var(--sheet) }
+.watch-tile-meta { display:flex; align-items:center; gap:5px; flex-wrap:wrap; font-size:11px; color:var(--muted) }
+.watch-tile-nums { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding-top:6px; border-top:var(--rule); font-size:11.5px }
+.watch-tile-nums b { display:block; font:600 13.5px var(--mono); color:var(--ink) }
+.watch-tile-nums small { display:block; font-size:11px }
+.watch-tile-delta { font:11px var(--mono); color:var(--muted); padding-top:5px; border-top:var(--rule); display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap }
+.pill-compat { display:inline-block; padding:1px 6px; border:var(--rule); border-radius:3px; font-size:11px; font-weight:500 }
+.pill-compat.is-ok { color:var(--signal-green); border-color:var(--signal-green) }
+.pill-compat.is-open { color:var(--signal-blue); border-color:var(--signal-blue) }
+.pill-compat.is-cap { color:var(--signal-amber); border-color:var(--signal-amber) }
+.pill-compat.is-muted { color:var(--muted); border-color:var(--line) }
+.coord-inline-btn { font-size:11px; padding:1px 6px; margin-left:6px; color:var(--ink-2); background:var(--subtle); vertical-align:baseline }
+.coord-backdrop { position:fixed; inset:0; z-index:50; background:rgba(17,19,24,.56); display:flex; align-items:center; justify-content:center; padding:18px }
+.coord-card { width:100%; max-width:740px; max-height:min(90vh,820px); overflow:auto; background:var(--sheet); border:1px solid var(--line-strong); border-radius:3px }
+.coord-head { padding:16px 20px; border-bottom:var(--rule); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.coord-title-wrap { min-width:0; flex:1 1 320px }
+.coord-title-wrap h2 { font:600 18px var(--mono); letter-spacing:-.02em; display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.coord-meta-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px; font-size:12px }
+.owner-btn { font-size:11.5px; padding:1px 6px; background:var(--subtle); color:var(--signal-blue); border:var(--rule) }
+.coord-actions { display:flex; align-items:center; gap:8px; flex:none }
+.watch-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 11px; font-size:12px; font-weight:600; border:1px solid var(--line-strong); background:var(--sheet); color:var(--ink) }
+.watch-btn.watched { background:var(--ink); color:var(--sheet); border-color:var(--ink) }
+.watch-btn.watched:hover { background:var(--ink-2); color:var(--sheet) }
+.coord-close { padding:6px 8px; line-height:1 }
+.coord-strip { padding:10px 20px; background:var(--subtle); border-bottom:var(--rule); display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; font-size:12px; color:var(--ink-2) }
+.coord-body { padding:18px 20px; display:grid; gap:16px }
+.coord-rulers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.ruler-box { border:var(--rule); border-radius:3px; padding:11px 13px; background:var(--sheet) }
+.ruler-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:12px; color:var(--ink-2) }
+.ruler-pct { font:600 13px var(--mono) }
+.ruler-val { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:5px }
+.ruler-val b { font:600 20px var(--mono); letter-spacing:-.02em; color:var(--ink) }
+.ruler-val small { font:11.5px var(--mono) }
+.ruler-bar { position:relative; height:6px; background:var(--subtle); margin-top:9px }
+.ruler-fill { position:absolute; left:0; top:0; bottom:0 }
+.ruler-pin { position:absolute; top:-3px; width:2px; height:12px; background:var(--ink); transform:translateX(-1px) }
+.ruler-axis { display:flex; justify-content:space-between; margin-top:4px; font:10.5px var(--mono); color:var(--muted) }
+.coord-summary { padding:10px 13px; background:var(--subtle); border-left:2px solid var(--signal-blue); font-size:12px; color:var(--ink-2); display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap }
+.coord-trend { border:var(--rule); border-radius:3px; padding:12px 14px }
+.coord-trend-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px }
+.coord-trend-empty { padding:18px 10px; text-align:center; font-size:12px; color:var(--muted); background:var(--subtle); border-radius:2px }
+.coord-author { border-top:var(--rule); padding-top:12px }
+.coord-author-list { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px }
 footer { padding:18px var(--pad) 28px }
 footer .row { margin-top:8px; gap:6px 16px }
 @media (max-width: 1120px) {
@@ -181,6 +258,8 @@ footer .row { margin-top:8px; gap:6px 16px }
   .tier-num { font-size:38px; grid-row:1/4 }
   .star-strip .hist { flex:1 1 300px }
   .panel { padding-block:17px }
+  .watch-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .global-search { flex:1 1 100%; max-width:none }
 }
 @media (max-width: 600px) {
   :root { --pad:13px }
@@ -209,6 +288,10 @@ footer .row { margin-top:8px; gap:6px 16px }
   .filters .search { flex:1 1 170px }
   .tier-compare { grid-template-columns:80px 1fr auto }
   summary .track { flex-basis:22% }
+  .watch-grid { grid-template-columns:minmax(0,1fr) }
+  .coord-rulers { grid-template-columns:minmax(0,1fr) }
+  .coord-backdrop { padding:10px }
+  .coord-head,.coord-strip,.coord-body { padding-inline:14px }
 }
 </style>
 </head>
@@ -216,6 +299,7 @@ footer .row { margin-top:8px; gap:6px 16px }
 <header class="method-bar"><div class="method-inner between" id="method"></div></header>
 <main class="shell">
   <section class="masthead between" id="masthead"></section>
+  <section class="creator-dock" id="creator-dock"></section>
   <section class="funnel" id="funnel-row"></section>
   <section class="star-strip between" id="star-strip"></section>
   <section class="panel" id="timeline"></section>
@@ -234,8 +318,10 @@ footer .row { margin-top:8px; gap:6px 16px }
   </div>
   <footer id="site-footer"></footer>
 </main>
+<div class="coord-backdrop" id="coord-modal" role="dialog" aria-modal="true" aria-labelledby="coord-title" hidden></div>
 <div id="tooltip" role="tooltip" hidden></div>
 <script id="obs-data" type="application/json">${embedded}</script>
+<script id="obs-coord-gz" type="text/plain">${coordBase64}</script>
 <script>(${dashboard.toString()})();</script>
 </body>
 </html>
@@ -261,7 +347,81 @@ function dashboard() {
     security: 'flags',
     query: '',
     category: 'all',
+    globalQuery: '',
+    coordKey: null,
+    trendMetric: 'stars',
+    dropOpen: false,
+    dropIdx: 0,
   };
+  const WATCH_KEY = 'dsh_obs_watchlist_v1';
+  const MAX_WATCH = 24;
+  const memStore = new Map();
+  function readStore(k) {
+    try {
+      return window.localStorage.getItem(k);
+    } catch {
+      return memStore.get(k) ?? null;
+    }
+  }
+  function writeStore(k, v) {
+    memStore.set(k, v);
+    try {
+      window.localStorage.setItem(k, v);
+    } catch {}
+  }
+  const coord = {
+    status: 'loading',
+    dates: [],
+    latestDateIdx: 0,
+    cats: [],
+    compats: [],
+    items: [],
+    byKey: new Map(),
+    ownerIndex: new Map(),
+    gMirror: [],
+    gRaw: [],
+    gStars: [],
+    catMirror: [],
+    catRaw: [],
+    catStars: [],
+    watchlist: [],
+    lastResults: [],
+    lastAuthor: null,
+  };
+  function loadWatchlist() {
+    try {
+      const parsed = JSON.parse(readStore(WATCH_KEY) || '[]');
+      if (Array.isArray(parsed)) {
+        const seen = new Set();
+        coord.watchlist = parsed
+          .map((s) => String(s || '').trim().toLowerCase())
+          .filter((k) => k && !seen.has(k) && (seen.add(k), true))
+          .slice(0, MAX_WATCH);
+      }
+    } catch {
+      coord.watchlist = [];
+    }
+  }
+  function saveWatchlist() {
+    writeStore(WATCH_KEY, JSON.stringify(coord.watchlist));
+  }
+  function isWatched(key) {
+    return coord.watchlist.includes(key);
+  }
+  function toggleWatch(key) {
+    if (!coord.byKey.has(key)) return;
+    const idx = coord.watchlist.indexOf(key);
+    if (idx >= 0) coord.watchlist.splice(idx, 1);
+    else {
+      if (coord.watchlist.length >= MAX_WATCH) coord.watchlist.pop();
+      coord.watchlist.unshift(key);
+    }
+    saveWatchlist();
+    renderWatchlist();
+    if (state.dropOpen) renderSearchDrop();
+    if (state.coordKey) renderCoordModal();
+  }
+  loadWatchlist();
   const sort = { supply: ['count', -1], radar: ['downloads_mirror', -1], creators: ['count', -1] };
   const tr = (zh, en) => (state.lang === 'zh' ? zh : en);
   const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString('en-US') : '—');
@@ -293,8 +453,12 @@ function dashboard() {
       external: 'M6 18 18 6M6 6h12v12',
       moon: 'M21 14a9 9 0 0 1-11-11A9.2 9.2 0 1 0 21 14Z',
       sun: 'M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5m13-13L20 4',
+      bookmark: 'M6 3h12v18l-6-4-6 4V3Z',
+      close: 'M6 6l12 12M18 6 6 18',
     };
-    return `<svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+    const fillAttr = name === 'bookmarkFill' ? 'currentColor' : 'none';
+    const d = name === 'bookmarkFill' ? paths.bookmark : paths[name];
+    return `<svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="${fillAttr}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   };
   const link = (url, label) =>
     safeHref(url) === '#'
@@ -410,6 +574,605 @@ function dashboard() {
       <div class="tier-num">${fmt(n)}</div><div class="track">${bar}</div><div class="note legend" style="margin:0">${note}</div></div>`,
       )
       .join('');
+  }
+
+  function fmtYYMMDD(s) {
+    return s && s.length === 6 ? `20${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4, 6)}` : '';
+  }
+  function rankStats(val, arr) {
+    const total = arr.length;
+    if (!total || val < 0 || !Number.isFinite(val)) return null;
+    let lo = 0,
+      hi = total;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (arr[mid] > val) lo = mid + 1;
+      else hi = mid;
+    }
+    const rank = lo + 1;
+    const topPct = Math.min(100, Math.max(0.1, Math.round((rank / total) * 1000) / 10));
+    return { rank, total, topPct };
+  }
+  function compatMeta(code) {
+    const map = {
+      explicit_03x: [tr('明确支持 0.3.x', '0.3.x Ready'), 'is-ok'],
+      open_legacy: [tr('开放旧区间', 'Open legacy'), 'is-open'],
+      capped_below_03: [tr('上限 <0.3.0', 'Cap <0.3.0'), 'is-cap'],
+      undeclared: [tr('未声明', 'Undeclared'), 'is-muted'],
+      gh_only: [ghOnly(), 'is-muted'],
+      other_or_unparsed: [tr('其他区间', 'Other range'), 'is-muted'],
+    };
+    return map[code] || map.undeclared;
+  }
+  function pluginSeries(p) {
+    const pts = [];
+    if (Array.isArray(p.hist)) {
+      for (const h of p.hist) {
+        const d = coord.dates[h[0]];
+        if (d) pts.push({ dateIdx: h[0], date: d, stars: h[1], mirror: h[2], raw: h[3] });
+      }
+    }
+    const latestDate = coord.dates[coord.latestDateIdx] || meta.snapshot_date;
+    pts.push({
+      dateIdx: coord.latestDateIdx,
+      date: latestDate,
+      stars: p.stars,
+      mirror: p.dlMirror,
+      raw: p.dlRaw,
+    });
+    pts.sort((a, b) => a.date.localeCompare(b.date));
+    return pts;
+  }
+  function signedDelta(n) {
+    if (!Number.isFinite(n)) return '—';
+    return (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
+  }
+  function pluginDeltaBadge(p) {
+    const pts = pluginSeries(p);
+    if (pts.length < 2) {
+      return {
+        label: tr('首日基线 · 次日更新日变', 'Day 1 baseline · daily Δ next run'),
+        tone: 'muted',
+      };
+    }
+    const prev = pts[pts.length - 2];
+    const curr = pts[pts.length - 1];
+    const parts = [];
+    if (prev.mirror >= 0 && curr.mirror >= 0) parts.push(`M ${signedDelta(curr.mirror - prev.mirror)}`);
+    if (prev.stars >= 0 && curr.stars >= 0) parts.push(`★ ${signedDelta(curr.stars - prev.stars)}`);
+    if (!parts.length && prev.raw >= 0 && curr.raw >= 0) parts.push(`Σ ${signedDelta(curr.raw - prev.raw)}`);
+    const ref = prev.date.slice(5);
+    const hasGrowth =
+      (prev.mirror >= 0 && curr.mirror > prev.mirror) || (prev.stars >= 0 && curr.stars > prev.stars);
+    return {
+      label: `${tr('较', 'vs')} ${ref} · ${parts.join(' · ')}`,
+      tone: hasGrowth ? 'teal' : 'muted',
+    };
+  }
+  function subseqScore(query, target) {
+    let qi = 0,
+      first = -1,
+      last = -1;
+    for (let ti = 0; ti < target.length && qi < query.length; ti++) {
+      if (target[ti] === query[qi]) {
+        if (first < 0) first = ti;
+        last = ti;
+        qi++;
+      }
+    }
+    if (qi < query.length) return 0;
+    const span = Math.max(query.length, last - first + 1);
+    return 140 + Math.round((query.length / span) * 60);
+  }
+  function searchCoord(rawQuery, limit = 12) {
+    const raw = rawQuery.trim().toLowerCase();
+    if (!raw || coord.status !== 'ready') return { results: [], author: null };
+    const atMode = raw.startsWith('@');
+    const clean = atMode ? raw.slice(1).trim() : raw;
+    if (!clean) return { results: [], author: null };
+    const tokens = clean.split(/\s+/).filter(Boolean);
+    const hits = [];
+    let bestAuthor = null;
+    if (tokens.length === 1) {
+      const exactList = coord.ownerIndex.get(tokens[0]);
+      if (exactList && exactList.length >= 2) {
+        bestAuthor = { owner: coord.items[exactList[0]].owner, count: exactList.length };
+      } else if (tokens[0].length >= 2) {
+        let bestCount = 0;
+        for (const [ow, list] of coord.ownerIndex.entries()) {
+          if (list.length >= 2 && ow.startsWith(tokens[0]) && list.length > bestCount) {
+            bestCount = list.length;
+            bestAuthor = { owner: coord.items[list[0]].owner, count: list.length };
+          }
+        }
+      }
+    }
+    for (let i = 0; i < coord.items.length; i++) {
+      const p = coord.items[i];
+      let score = 0;
+      if (atMode) {
+        const ownerToken = tokens[0];
+        const rest = tokens.slice(1).join(' ');
+        if (p.ownerLower === ownerToken) score = 900;
+        else if (p.ownerLower.startsWith(ownerToken)) score = 680;
+        else if (p.ownerLower.includes(ownerToken)) score = 420;
+        else continue;
+        if (rest) {
+          if (p.nameLower.includes(rest) || p.npmLower.includes(rest)) score += 220;
+          else continue;
+        }
+      } else if (tokens.length > 1) {
+        const hay = `${p.nameLower} ${p.npmLower} ${p.ownerLower} ${p.catLower}`;
+        if (!tokens.every((t) => hay.includes(t))) continue;
+        score = 520;
+        if (p.ownerLower === tokens[0]) score += 160;
+      } else {
+        const q = tokens[0];
+        if (p.nameLower === q || p.npmLower === q || p.key === q) score = 1000;
+        else if (p.ownerLower === q) score = 840;
+        else if (p.nameLower.startsWith(q) || p.npmLower.startsWith(q)) score = 700;
+        else if (p.ownerLower.startsWith(q)) score = 610;
+        else if (p.nameLower.includes(q) || p.npmLower.includes(q)) score = 460;
+        else if (p.ownerLower.includes(q)) score = 380;
+        else if (q.length >= 3) {
+          const s1 = subseqScore(q, p.nameLower);
+          const s2 = p.npmLower && p.npmLower !== p.nameLower ? subseqScore(q, p.npmLower) : 0;
+          score = Math.max(s1, s2);
+        }
+      }
+      if (score > 0) {
+        const pop = Math.log10(Math.max(1, p.dlMirror + 1)) * 18 + Math.log10(Math.max(1, p.stars + 1)) * 10;
+        hits.push([score + pop, p]);
+      }
+    }
+    hits.sort((a, b) => b[0] - a[0]);
+    return { results: hits.slice(0, limit).map((h) => h[1]), author: bestAuthor };
+  }
+  function creatorDock() {
+    const dock = $('creator-dock');
+    if (!dock) return;
+    const totalCount = fmt(f.community_total);
+    const placeholder = tr(
+      `搜索全部 ${totalCount} 款插件或作者（支持 @作者名，按 / 聚焦）`,
+      `Search all ${totalCount} plugins or owners (try @owner, press /)`,
+    );
+    const readyHint =
+      coord.status === 'ready'
+        ? tr(`全量 ${fmt(coord.items.length)} 款索引已就绪`, `${fmt(coord.items.length)} plugins indexed locally`)
+        : coord.status === 'error'
+          ? tr('索引加载失败', 'Index unavailable')
+          : tr('正在解压全量坐标索引…', 'Decoding full coordinate index…');
+    dock.innerHTML = `<div class="dock-top">
+      <div class="dock-label">
+        <strong>${tr('创作者生态坐标与订阅追踪', 'Creator Coordinates & Watchlist')}</strong>
+        <small>${esc(readyHint)}</small>
+      </div>
+      <div class="global-search" id="global-search-box">
+        <div class="search-wrap">
+          ${icon('search')}
+          <input type="search" id="global-search-input" autocomplete="off" spellcheck="false"
+            placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}"
+            aria-expanded="${state.dropOpen}" aria-controls="global-search-drop">
+          <kbd class="kbd-hint" id="global-kbd-hint"${state.globalQuery ? ' hidden' : ''}>/</kbd>
+        </div>
+        <div class="search-drop" id="global-search-drop" role="listbox" ${state.dropOpen ? '' : 'hidden'}></div>
+      </div>
+    </div>
+    <div class="watchlist-area" id="watchlist-area"></div>`;
+    const input = $('global-search-input');
+    input.value = state.globalQuery;
+    input.oninput = (e) => {
+      state.globalQuery = e.target.value;
+      state.dropIdx = 0;
+      state.dropOpen = Boolean(state.globalQuery.trim());
+      $('global-kbd-hint').hidden = Boolean(state.globalQuery);
+      renderSearchDrop();
+    };
+    input.onfocus = () => {
+      $('global-kbd-hint').hidden = true;
+      if (state.globalQuery.trim()) {
+        state.dropOpen = true;
+        renderSearchDrop();
+      }
+    };
+    input.onblur = () => {
+      $('global-kbd-hint').hidden = Boolean(state.globalQuery);
+    };
+    renderSearchDrop();
+    renderWatchlist();
+  }
+  function renderSearchDrop() {
+    const drop = $('global-search-drop');
+    const input = $('global-search-input');
+    if (!drop) return;
+    if (!state.dropOpen || !state.globalQuery.trim()) {
+      drop.hidden = true;
+      input?.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    drop.hidden = false;
+    input?.setAttribute('aria-expanded', 'true');
+    if (coord.status !== 'ready') {
+      drop.innerHTML = `<div class="drop-empty">${tr('正在解压全量索引…', 'Decoding index…')}</div>`;
+      return;
+    }
+    const { results, author } = searchCoord(state.globalQuery, 12);
+    coord.lastResults = results;
+    coord.lastAuthor = author;
+    if (state.dropIdx >= results.length) state.dropIdx = 0;
+    if (!results.length) {
+      drop.innerHTML = `<div class="drop-empty">${tr('未找到匹配的插件或作者', 'No matching plugins or owners')}</div>`;
+      return;
+    }
+    const authorBar = author
+      ? `<div class="drop-head"><span>${tr('匹配作者', 'Matched owner')} <code>@${esc(author.owner)}</code> · ${fmt(author.count)} ${tr('款插件', 'plugins')}</span>
+          <button type="button" class="chip-btn" data-search-owner="${esc(author.owner)}">${tr('仅看该作者', 'Filter owner')}</button></div>`
+      : '';
+    drop.innerHTML =
+      authorBar +
+      results
+        .map((p, idx) => {
+          const [cLabel, cCls] = compatMeta(p.compat);
+          const watched = isWatched(p.key);
+          const mRank = rankStats(p.dlMirror, coord.gMirror);
+          const sRank = rankStats(p.stars, coord.gStars);
+          const rankLine = mRank
+            ? `M ${fmt(p.dlMirror)} · Top ${mRank.topPct}%`
+            : `${ghOnly()} · ★ ${fmt(p.stars)}${sRank ? ` (Top ${sRank.topPct}%)` : ''}`;
+          return `<div class="drop-item${idx === state.dropIdx ? ' active' : ''}" role="option" aria-selected="${idx === state.dropIdx}" data-open-coord="${esc(p.key)}">
+            <div class="drop-main">
+              <div class="drop-name"><span>${esc(p.display)}</span>${p.isMono ? '<span class="tag">Mono</span>' : ''}</div>
+              <div class="drop-sub">@${esc(p.owner)} · ${esc(p.cat)} · <span class="pill-compat ${cCls}">${esc(cLabel)}</span></div>
+            </div>
+            <div class="drop-metrics"><div>${esc(rankLine)}</div><small>★ ${fmt(p.stars)}${p.version ? ` · v${esc(p.version)}` : ''}</small></div>
+            <button type="button" class="watch-mini${watched ? ' watched' : ''}" data-watch-key="${esc(p.key)}" aria-label="${esc(watched ? tr('取消订阅', 'Unwatch') : tr('订阅追踪', 'Watch'))}" title="${esc(watched ? tr('取消订阅', 'Unwatch') : tr('订阅追踪', 'Watch'))}">${icon(watched ? 'bookmarkFill' : 'bookmark')}</button>
+          </div>`;
+        })
+        .join('');
+  }
+  function renderWatchlist() {
+    const area = $('watchlist-area');
+    if (!area) return;
+    const valid = coord.watchlist.map((k) => coord.byKey.get(k)).filter(Boolean);
+    if (coord.status === 'ready' && valid.length !== coord.watchlist.length) {
+      coord.watchlist = valid.map((p) => p.key);
+      saveWatchlist();
+    }
+    if (!valid.length) {
+      const samples = ['dshmarket', 'billion-context', 'dsh-mobile-plugin', 'dsh-m'];
+      area.innerHTML = `<div class="watch-empty">
+        <span>${tr('搜索任意插件查看全网/类目百分位坐标，并可点击右上角「订阅追踪」将关注作品固定在顶部（localStorage 持久保存）。', 'Search any plugin to inspect global/category percentile coordinates, or pin watched plugins here via localStorage.')}</span>
+        <div class="row">${tr('快速定位', 'Quick inspect')}${samples
+          .map((q) => `<button type="button" class="chip-btn" data-quick-search="${esc(q)}">${esc(q)}</button>`)
+          .join('')}</div>
+      </div>`;
+      return;
+    }
+    area.innerHTML = `<div class="watch-head">
+        <span>${icon('bookmarkFill')} <strong>${tr('我的订阅追踪', 'Pinned Watchlist')}</strong> (${valid.length}/${MAX_WATCH}) · <small>${tr('点击卡片查看完整生态坐标与走势', 'Click any tile for full coordinates and trend')}</small></span>
+        <button type="button" class="chip-btn" id="btn-clear-watch">${tr('清空列表', 'Clear all')}</button>
+      </div>
+      <div class="watch-grid">${valid
+        .map((p) => {
+          const [cLabel, cCls] = compatMeta(p.compat);
+          const gm = rankStats(p.dlMirror, coord.gMirror);
+          const gs = rankStats(p.stars, coord.gStars);
+          const delta = pluginDeltaBadge(p);
+          return `<article class="watch-tile" tabindex="0" data-open-coord="${esc(p.key)}">
+            <div class="watch-tile-top">
+              <div class="watch-tile-name">${esc(p.display)}</div>
+              <button type="button" class="watch-unpin" data-watch-key="${esc(p.key)}" aria-label="${esc(tr('取消订阅', 'Unwatch'))}" title="${esc(tr('取消订阅', 'Unwatch'))}">${icon('close')}</button>
+            </div>
+            <div class="watch-tile-meta"><span>@${esc(p.owner)}</span><span>·</span><span>${esc(p.cat)}</span><span class="pill-compat ${cCls}">${esc(cLabel)}</span></div>
+            <div class="watch-tile-nums">
+              <div><small>npmmirror</small><b>${p.dlMirror >= 0 ? fmt(p.dlMirror) : '—'}</b><small class="${gm ? 'teal' : ''}">${gm ? `Top ${gm.topPct}% (#${fmt(gm.rank)})` : ghOnly()}</small></div>
+              <div><small>${starLabel()}</small><b>${fmt(p.stars)}</b><small>${gs ? `Top ${gs.topPct}% (#${fmt(gs.rank)})` : '—'}</small></div>
+            </div>
+            <div class="watch-tile-delta"><span class="${delta.tone === 'teal' ? 'teal' : ''}">${esc(delta.label)}</span></div>
+          </article>`;
+        })
+        .join('')}</div>`;
+  }
+  function renderTrendSvg(p, metric) {
+    const pts = pluginSeries(p)
+      .map((pt) => ({ date: pt.date, val: pt[metric] }))
+      .filter((pt) => Number.isFinite(pt.val) && pt.val >= 0);
+    if (!pts.length) {
+      return `<div class="coord-trend-empty">${tr('该插件未发布 npm 包或暂无此维度下载记录。', 'No npm download record available for this metric.')}</div>`;
+    }
+    if (pts.length === 1) {
+      const only = pts[0];
+      return `<div class="coord-trend-empty"><code>${esc(only.date)}</code> · <strong>${fmt(only.val)}</strong> — ${tr('当前为首日基线快照；每日自动刷新后将在此绘制真实跨日折线（绝不插值补点）。', 'Day-1 baseline snapshot. Real multi-day trend plots automatically after subsequent daily runs (no interpolation).')}</div>`;
+    }
+    const W = 640,
+      H = 142,
+      left = 48,
+      right = W - 26,
+      top = 22,
+      bottom = 112;
+    const spanX = right - left,
+      spanY = bottom - top;
+    const startD = day(pts[0].date),
+      endD = day(pts[pts.length - 1].date);
+    const vals = pts.map((pt) => pt.val);
+    let lo = Math.min(...vals),
+      hi = Math.max(...vals);
+    if (lo === hi) {
+      lo = Math.max(0, lo - Math.max(1, Math.round(lo * 0.2)));
+      hi = hi + Math.max(2, Math.round(hi * 0.2));
+    } else {
+      const pad = Math.max(1, (hi - lo) * 0.15);
+      lo = Math.max(0, Math.floor(lo - pad));
+      hi = Math.ceil(hi + pad);
+    }
+    const x = (d) => left + (spanX * (day(d) - startD)) / Math.max(1, endD - startD);
+    const y = (v) => bottom - (spanY * (v - lo)) / Math.max(1, hi - lo);
+    const col = metric === 'mirror' ? teal : blue;
+    let body = `<defs><pattern id="coordGapHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="${muted}" stroke-opacity=".18" stroke-width="2"/></pattern></defs>`;
+    body += ticks(2, (t) => {
+      const gy = bottom - t * spanY;
+      return line(left, gy, right, gy) + text(left - 7, gy + 4, fmt(Math.round(lo + t * (hi - lo))), 'end');
+    });
+    let segs = '';
+    let hasGap = false;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1],
+        b = pts[i];
+      const x1 = x(a.date),
+        x2 = x(b.date),
+        y1 = y(a.val),
+        y2 = y(b.val);
+      const diff = day(b.date) - day(a.date);
+      if (diff === 1) segs += line(x1, y1, x2, y2, col, 2.2);
+      else {
+        hasGap = true;
+        body += `<rect x="${x1}" y="${top}" width="${Math.max(0, x2 - x1)}" height="${spanY}" fill="url(#coordGapHatch)"/>`;
+        segs += line(x1, y1, x2, y2, muted, 1.5, '5 5');
+      }
+    }
+    body += segs;
+    pts.forEach((pt, idx) => {
+      const cx = x(pt.date),
+        cy = y(pt.val);
+      const isEnd = idx === 0 || idx === pts.length - 1;
+      body += `<circle cx="${cx}" cy="${cy}" r="${isEnd ? 4 : 3}" fill="${col}" stroke="${sheet}" stroke-width="1.5" ${tip(`${pt.date} · ${fmt(pt.val)}`)}/>`;
+      if (isEnd) {
+        body += text(cx, Math.max(13, cy - 9), fmt(pt.val), idx === 0 ? 'start' : 'end', 'direct');
+        body += text(cx, bottom + 18, pt.date.slice(5), idx === 0 ? 'start' : 'end');
+      }
+    });
+    const caption = hasGap
+      ? tr('实线为连续日测，斜纹与虚线区间表示无快照空窗（零插值）。', 'Solid lines show consecutive days; hatched/dashed bridges mark unmeasured gaps (zero interpolation).')
+      : tr('连续每日快照观测。', 'Consecutive daily snapshot observations.');
+    return `<div class="chart">${svg(W, H, body, tr('历史趋势', 'Historical trend'))}</div><small>${esc(caption)}</small>`;
+  }
+  function rulerCard(label, val, stats, color, emptyText) {
+    if (!stats) {
+      return `<div class="ruler-box">
+        <div class="ruler-top"><span>${esc(label)}</span><span class="ruler-pct" style="color:${muted}">—</span></div>
+        <div class="ruler-val"><b>—</b><small>${esc(emptyText)}</small></div>
+        <div class="ruler-bar"></div>
+      </div>`;
+    }
+    const pos = Math.max(1, Math.min(99.5, 100 - stats.topPct));
+    return `<div class="ruler-box">
+      <div class="ruler-top"><span>${esc(label)}</span><span class="ruler-pct" style="color:${color}">Top ${stats.topPct}%</span></div>
+      <div class="ruler-val"><b>${fmt(val)}</b><small>#${fmt(stats.rank)} / ${fmt(stats.total)}</small></div>
+      <div class="ruler-bar"><span class="ruler-fill" style="width:${pos}%;background:${color};opacity:.24"></span><span class="ruler-pin" style="left:${pos}%"></span></div>
+      <div class="ruler-axis"><span>100%</span><span>Top 50%</span><span>Top 1%</span></div>
+    </div>`;
+  }
+  function renderCoordModal() {
+    const modal = $('coord-modal');
+    if (!modal) return;
+    if (!state.coordKey || coord.status !== 'ready') {
+      modal.hidden = true;
+      return;
+    }
+    const p = coord.byKey.get(state.coordKey);
+    if (!p) {
+      state.coordKey = null;
+      modal.hidden = true;
+      return;
+    }
+    const watched = isWatched(p.key);
+    const [cLabel, cCls] = compatMeta(p.compat);
+    const gm = rankStats(p.dlMirror, coord.gMirror);
+    const cm = rankStats(p.dlMirror, coord.catMirror[p.catIdx] || []);
+    const gs = rankStats(p.stars, coord.gStars);
+    const cs = rankStats(p.stars, coord.catStars[p.catIdx] || []);
+    const mirrorShare = p.dlMirror >= 0 && p.dlRaw > 0 ? pct(share(p.dlMirror, p.dlRaw)) : '—';
+    const siblings = (coord.ownerIndex.get(p.ownerLower) || [])
+      .map((idx) => coord.items[idx])
+      .filter((item) => item.key !== p.key)
+      .sort((a, b) => b.dlMirror - a.dlMirror || b.stars - a.stars);
+    const diagnosis = gm && gs
+      ? tr(
+          `在全部 ${fmt(gm.total)} 款可测镜像包中排第 #${fmt(gm.rank)}（Top ${gm.topPct}%），类目「${p.cat}」内排第 #${fmt(cm.rank)}；全网星标排第 #${fmt(gs.rank)}（Top ${gs.topPct}%）。`,
+          `Ranks #${fmt(gm.rank)} of ${fmt(gm.total)} npmmirror packages (Top ${gm.topPct}%), #${fmt(cm.rank)} in ${p.cat}, and #${fmt(gs.rank)} overall in Stars (Top ${gs.topPct}%).`,
+        )
+      : tr(
+          `当前仅收录 GitHub 仓库（未发 npm），全网星标排第 #${fmt(gs?.rank)}（Top ${gs?.topPct}%），类目「${p.cat}」内星标排第 #${fmt(cs?.rank)}。`,
+          `GitHub-only entry without npm distribution. Ranks #${fmt(gs?.rank)} globally (Top ${gs?.topPct}%) and #${fmt(cs?.rank)} in ${p.cat} by Stars.`,
+        );
+    modal.hidden = false;
+    modal.innerHTML = `<div class="coord-card" role="document">
+      <div class="coord-head">
+        <div class="coord-title-wrap">
+          <h2 id="coord-title">${link(p.url, p.display)}</h2>
+          <div class="coord-meta-row">
+            <button type="button" class="owner-btn" data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>
+            <span class="tag">${esc(p.cat)}</span>
+            ${p.version ? `<span class="tag"><code>v${esc(p.version)}</code></span>` : ''}
+            ${p.npm ? '' : `<span class="tag">${ghOnly()}</span>`}
+            ${p.isMono ? `<span class="tag amber">${tr('Monorepo 共享仓星标', 'Monorepo shared stars')}</span>` : ''}
+          </div>
+        </div>
+        <div class="coord-actions">
+          <button type="button" id="btn-coord-watch" class="watch-btn${watched ? ' watched' : ''}" data-watch-key="${esc(p.key)}">
+            ${icon(watched ? 'bookmarkFill' : 'bookmark')} ${watched ? tr('已订阅追踪', 'Watching') : tr('订阅追踪', 'Watch')}
+          </button>
+          <button type="button" id="btn-coord-close" class="coord-close" aria-label="${esc(tr('关闭', 'Close'))}">${icon('close')}</button>
+        </div>
+      </div>
+      <div class="coord-strip">
+        <div class="row">
+          <span class="pill-compat ${cCls}">${esc(cLabel)}</span>
+          ${p.engine ? `<span><code>engines.dsh: ${esc(p.engine)}</code></span>` : `<span>${tr('未声明 engines.dsh', 'No engines.dsh declared')}</span>`}
+        </div>
+        <div class="row">
+          <span>${tr('收录', 'Added')} <code>${esc(p.added || '—')}</code></span>
+          ${p.pubDate ? `<span>${tr('最近发版', 'Published')} <code>${esc(p.pubDate)}</code></span>` : ''}
+        </div>
+      </div>
+      <div class="coord-body">
+        <div class="coord-rulers">
+          ${rulerCard(tr('全网 npmmirror 排位', 'Global npmmirror'), p.dlMirror, gm, teal, ghOnly())}
+          ${rulerCard(tr(`类目内 npmmirror · ${p.cat}`, `Category npmmirror · ${p.cat}`), p.dlMirror, cm, teal, ghOnly())}
+          ${rulerCard(tr('全网 Stars 排位', 'Global Stars'), p.stars, gs, blue, '—')}
+          ${rulerCard(tr(`类目内 Stars · ${p.cat}`, `Category Stars · ${p.cat}`), p.stars, cs, blue, '—')}
+        </div>
+        <div class="coord-summary">
+          <span>${esc(diagnosis)}</span>
+          <span class="num">${tr('总下载 30d', 'Raw 30d')}: <b>${p.dlRaw >= 0 ? fmt(p.dlRaw) : '—'}</b> · ${tr('镜像占比', 'Mirror %')}: <b>${esc(mirrorShare)}</b></span>
+        </div>
+        <div class="coord-trend">
+          <div class="coord-trend-head">
+            <strong>${tr('历史走势 · 真实快照', 'Historical Trend · Real Snapshots')}</strong>
+            ${seg('trendMetric', { stars: starLabel(), mirror: 'npmmirror', raw: tr('总下载 30d', 'Raw 30d') }, 'coord-trend-seg')}
+          </div>
+          ${renderTrendSvg(p, state.trendMetric)}
+        </div>
+        ${
+          siblings.length
+            ? `<div class="coord-author">
+                <div class="between">
+                  <strong>${tr(`同作者其他作品 (@${p.owner} · 共 ${siblings.length + 1} 款)`, `More by @${p.owner} (${siblings.length + 1} total)`)}</strong>
+                  ${siblings.length > 6 ? `<button type="button" class="chip-btn" data-search-owner="${esc(p.owner)}">${tr(`查看全部 ${siblings.length + 1} 款`, `View all ${siblings.length + 1}`)}</button>` : ''}
+                </div>
+                <div class="coord-author-list">${siblings
+                  .slice(0, 6)
+                  .map(
+                    (s) =>
+                      `<button type="button" class="chip-btn" data-open-coord="${esc(s.key)}">${esc(s.display)} · ★${fmt(s.stars)}</button>`,
+                  )
+                  .join('')}</div>
+              </div>`
+            : ''
+        }
+      </div>
+    </div>`;
+  }
+  function openCoord(key) {
+    if (coord.status !== 'ready' || !coord.byKey.has(key)) return;
+    state.coordKey = key;
+    state.dropOpen = false;
+    const p = coord.byKey.get(key);
+    const pts = pluginSeries(p);
+    // Default trend metric to one that actually has multi-point history if available
+    if (pts.filter((x) => x.stars >= 0).length >= 2) state.trendMetric = 'stars';
+    else if (p.dlMirror >= 0) state.trendMetric = 'mirror';
+    else state.trendMetric = 'stars';
+    renderSearchDrop();
+    renderCoordModal();
+    $('btn-coord-watch')?.focus({ preventScroll: true });
+  }
+  function closeCoord() {
+    if (!state.coordKey) return;
+    state.coordKey = null;
+    renderCoordModal();
+  }
+  async function initCoordIndex() {
+    try {
+      const el = $('obs-coord-gz');
+      const b64 = el?.textContent?.trim();
+      if (!b64 || typeof DecompressionStream !== 'function') {
+        coord.status = 'error';
+        creatorDock();
+        return;
+      }
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const raw = JSON.parse(await new Response(stream).text());
+      coord.dates = raw.dates || [];
+      coord.latestDateIdx = raw.latest_date_idx ?? Math.max(0, coord.dates.length - 1);
+      coord.cats = raw.cats || [];
+      coord.compats = raw.compats || [];
+      const nCats = coord.cats.length;
+      coord.catMirror = Array.from({ length: nCats }, () => []);
+      coord.catRaw = Array.from({ length: nCats }, () => []);
+      coord.catStars = Array.from({ length: nCats }, () => []);
+      const rows = raw.rows || [];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const name = r[0],
+          owner = r[1];
+        const npm = r[2] === '=' ? name : r[2];
+        const catIdx = r[3] ?? 0;
+        const cat = coord.cats[catIdx] || 'other';
+        const stars = r[4] ?? 0;
+        const dlMirror = r[5] ?? -1;
+        const dlRaw = r[6] ?? -1;
+        const key = `${owner.toLowerCase()}/${name.toLowerCase()}`;
+        const item = {
+          name,
+          nameLower: name.toLowerCase(),
+          owner,
+          ownerLower: owner.toLowerCase(),
+          npm,
+          npmLower: npm.toLowerCase(),
+          display: npm || name,
+          key,
+          catIdx,
+          cat,
+          catLower: cat.toLowerCase(),
+          stars,
+          dlMirror,
+          dlRaw,
+          compat: coord.compats[r[7]] || 'undeclared',
+          version: r[8] || '',
+          added: fmtYYMMDD(r[9]),
+          engine: r[10] || '',
+          pubDate: fmtYYMMDD(r[11]),
+          isMono: Boolean(r[12]),
+          url: r[13] || `https://github.com/${owner}/${name}`,
+          hist: r[14] || 0,
+        };
+        const idx = coord.items.length;
+        coord.items.push(item);
+        coord.byKey.set(key, item);
+        let list = coord.ownerIndex.get(item.ownerLower);
+        if (!list) coord.ownerIndex.set(item.ownerLower, (list = []));
+        list.push(idx);
+        coord.gStars.push(stars);
+        coord.catStars[catIdx].push(stars);
+        if (dlMirror >= 0) {
+          coord.gMirror.push(dlMirror);
+          coord.catMirror[catIdx].push(dlMirror);
+        }
+        if (dlRaw >= 0) {
+          coord.gRaw.push(dlRaw);
+          coord.catRaw[catIdx].push(dlRaw);
+        }
+      }
+      const descNum = (a, b) => b - a;
+      coord.gStars.sort(descNum);
+      coord.gMirror.sort(descNum);
+      coord.gRaw.sort(descNum);
+      for (let c = 0; c < nCats; c++) {
+        coord.catStars[c].sort(descNum);
+        coord.catMirror[c].sort(descNum);
+        coord.catRaw[c].sort(descNum);
+      }
+      coord.status = 'ready';
+      creatorDock();
+      if (state.coordKey) renderCoordModal();
+    } catch {
+      coord.status = 'error';
+      creatorDock();
+    }
   }
   function stars() {
     const s = DATA.stars[state.sm],
@@ -848,6 +1611,7 @@ function dashboard() {
         .join('');
   }
 
+
   function concentration() {
     const mode = state.lor;
     const [now, base, col] = {
@@ -924,7 +1688,13 @@ function dashboard() {
     );
     if (prolific) {
       const cols = [
-        ['owner', tr('作者', 'Owner'), (r) => esc(r.owner), true],
+        [
+          'owner',
+          tr('作者', 'Owner'),
+          (r) =>
+            `<button type="button" class="owner-btn" data-search-owner="${esc(r.owner)}">@${esc(r.owner)}</button>`,
+          true,
+        ],
         ['count', entriesLabel()],
         [
           'unique_repos',
@@ -1093,9 +1863,13 @@ function dashboard() {
           [
             'plugin',
             tr('插件与说明', 'Plugin and description'),
-            (r) => `<div class="pkg"><code>${link(r.url, r.plugin)}</code>
+            (r) => {
+              const cKey = `${String(r.owner || '').toLowerCase()}/${String(r.name || '').toLowerCase()}`;
+              return `<div class="pkg"><code>${link(r.url, r.plugin)}</code>
         ${r.npm == null ? `<span class="tag">${ghOnly()}</span>` : ''} · ${esc(r.owner)}
-        <small>${esc(tr(r.desc_zh, r.desc_en))}</small></div>`,
+        <button type="button" class="coord-inline-btn" data-open-coord="${esc(cKey)}">${tr('坐标', 'Coord')}</button>
+        <small>${esc(tr(r.desc_zh, r.desc_en))}</small></div>`;
+            },
             true,
           ],
           ['category', tr('类目', 'Category'), (r) => `<span class="tag">${esc(r.category)}</span>`, true],
@@ -1253,6 +2027,7 @@ function dashboard() {
         )
         .join('');
   }
+
   function footer() {
     const win = meta.downloads_window;
     $('site-footer').innerHTML = `<p>${tr(
@@ -1265,6 +2040,7 @@ function dashboard() {
 
   function renderAll() {
     header();
+    creatorDock();
     stars();
     historyChart();
     supply();
@@ -1275,6 +2051,7 @@ function dashboard() {
     compat();
     security();
     footer();
+    if (state.coordKey) renderCoordModal();
   }
   const actions = {
     lang: renderAll,
@@ -1286,11 +2063,73 @@ function dashboard() {
     creator: authorPanel,
     tab: radarPanel,
     security,
+    trendMetric: renderCoordModal,
   };
   document.addEventListener('click', (e) => {
+    if (state.dropOpen && !e.target.closest('#global-search-box')) {
+      state.dropOpen = false;
+      renderSearchDrop();
+    }
+    if (e.target === $('coord-modal')) {
+      closeCoord();
+      return;
+    }
+    const watchBtn = e.target.closest('[data-watch-key]');
+    if (watchBtn) {
+      e.stopPropagation();
+      toggleWatch(watchBtn.dataset.watchKey);
+      return;
+    }
+    const ownerBtn = e.target.closest('[data-search-owner]');
+    if (ownerBtn) {
+      e.stopPropagation();
+      const owner = ownerBtn.dataset.searchOwner;
+      closeCoord();
+      state.globalQuery = `@${owner}`;
+      state.dropIdx = 0;
+      state.dropOpen = true;
+      const input = $('global-search-input');
+      if (input) {
+        input.value = state.globalQuery;
+        input.focus();
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      renderSearchDrop();
+      return;
+    }
+    const quickBtn = e.target.closest('[data-quick-search]');
+    if (quickBtn) {
+      const q = quickBtn.dataset.quickSearch;
+      state.globalQuery = q;
+      state.dropIdx = 0;
+      state.dropOpen = true;
+      const input = $('global-search-input');
+      if (input) {
+        input.value = q;
+        input.focus();
+      }
+      renderSearchDrop();
+      return;
+    }
+    const openTarget = e.target.closest('[data-open-coord]');
+    if (openTarget && !e.target.closest('a')) {
+      openCoord(openTarget.dataset.openCoord);
+      return;
+    }
     const button = e.target.closest('button,.ev-pin');
     if (!button) return;
     const d = button.dataset;
+    if (button.id === 'btn-coord-close') {
+      closeCoord();
+      return;
+    }
+    if (button.id === 'btn-clear-watch') {
+      coord.watchlist = [];
+      saveWatchlist();
+      renderWatchlist();
+      if (state.dropOpen) renderSearchDrop();
+      return;
+    }
     if (button.id === 'btn-theme') {
       state.theme = state.theme === 'light' ? 'dark' : 'light';
       header();
@@ -1322,13 +2161,60 @@ function dashboard() {
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') hideTip();
+    if (e.key === 'Escape') {
+      hideTip();
+      if (state.coordKey) {
+        closeCoord();
+        return;
+      }
+      if (state.dropOpen) {
+        state.dropOpen = false;
+        renderSearchDrop();
+        return;
+      }
+    }
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        const input = $('global-search-input');
+        input?.focus();
+        input?.select();
+        return;
+      }
+    }
+    if (e.target === $('global-search-input') && state.dropOpen && coord.lastResults.length) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.dropIdx = (state.dropIdx + 1) % coord.lastResults.length;
+        renderSearchDrop();
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.dropIdx = (state.dropIdx - 1 + coord.lastResults.length) % coord.lastResults.length;
+        renderSearchDrop();
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const chosen = coord.lastResults[state.dropIdx] || coord.lastResults[0];
+        if (chosen) openCoord(chosen.key);
+        return;
+      }
+    }
+    if (e.target.matches('.watch-tile') && ['Enter', ' '].includes(e.key)) {
+      e.preventDefault();
+      openCoord(e.target.dataset.openCoord);
+      return;
+    }
     if (e.target.matches('.ev-pin') && ['Enter', ' '].includes(e.key)) {
       e.preventDefault();
       e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }
   });
   renderAll();
+  initCoordIndex();
   let lastWidth = innerWidth;
   window.addEventListener('resize', () => {
     if (innerWidth === lastWidth) return;
@@ -1342,7 +2228,9 @@ function dashboard() {
 
 async function main() {
   const data = await readJson(join(PROJECT_ROOT, 'data/observatory-latest.json'));
-  const html = buildHtml(data);
+  const coordGz = await readFile(join(PROJECT_ROOT, 'data/coord-index.json.gz'));
+  const coordBase64 = coordGz.toString('base64');
+  const html = buildHtml(data, coordBase64);
 
   const docsIndex = join(PROJECT_ROOT, 'docs/index.html');
   const standalone = join(PROJECT_ROOT, 'dashboard-standalone.html');
@@ -1353,6 +2241,7 @@ async function main() {
   console.log(JSON.stringify({
     ok: true,
     bytes: Buffer.byteLength(html, 'utf8'),
+    coord_gz_bytes: coordGz.length,
     outputs: ['docs/index.html', 'dashboard-standalone.html'],
   }));
 }
