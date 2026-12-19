@@ -1,0 +1,5 @@
+.local/
+raw-cache/
+*.tmp
+.DS_Store
+node_modules/

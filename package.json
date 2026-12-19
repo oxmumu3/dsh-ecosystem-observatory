@@ -1,0 +1,26 @@
+{
+  "name": "dsh-ecosystem-observatory",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Independent third-party daily observatory for the DeepSeek Harness (DSH) plugin ecosystem.",
+  "homepage": "https://oxmumu3.github.io/dsh-ecosystem-observatory/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oxmumu3/dsh-ecosystem-observatory.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "seed": "node scripts/seed-history.mjs",
+    "collect": "node scripts/collect.mjs",
+    "analyze": "node scripts/analyze.mjs",
+    "report": "node scripts/render-report.mjs",
+    "build": "node scripts/build-dashboard.mjs",
+    "og": "node scripts/render-og-card.mjs",
+    "validate": "node scripts/validate.mjs",
+    "run": "node scripts/run-daily.mjs",
+    "test": "node --test test/observatory.test.mjs"
+  }
+}

@@ -1,0 +1,90 @@
+name: Daily Observatory Refresh
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/daily-observatory.yml'
+  schedule:
+    - cron: '30 1 * * *' # 09:30 CST
+    - cron: '30 13 * * *' # 21:30 CST
+  workflow_dispatch: {}
+
+concurrency:
+  group: observatory-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Restore previous raw archive cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .local/archive
+          key: dsh-obs-raw-${{ github.run_id }}
+          restore-keys: |
+            dsh-obs-raw-
+
+      - name: Collect, analyze, render, build, and validate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DSH_OBS_ARCHIVE_DIR: ${{ github.workspace }}/.local/archive
+        run: |
+          npm run run
+          npm run og
+          npm test
+
+      - name: Save raw archive cache
+        uses: actions/cache/save@v4
+        if: success()
+        with:
+          path: .local/archive
+          key: dsh-obs-raw-${{ github.run_id }}
+
+      - name: Commit updated public snapshots and dashboard
+        run: |
+          git config user.name "oxmumu3"
+          git config user.email "157776623+oxmumu3@users.noreply.github.com"
+          git add data/ reports/ docs/ dashboard-standalone.html
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git commit -m "data: refresh observatory snapshot $(TZ=Asia/Shanghai date +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin main
+
+  deploy-pages:
+    needs: [refresh]
+    if: always() && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

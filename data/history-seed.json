@@ -1,0 +1,2481 @@
+{
+  "schema_version": 1,
+  "note": "Real historical observations only. Missing dates are intentionally omitted (never interpolated).",
+  "oct22_plugins_anchor": {
+    "date": "2026-10-22",
+    "source": "awesome-dsh-plugin.com/plugins.json (historical snapshot)",
+    "total_plugins": 6565,
+    "has_npm_count": 3383,
+    "has_npm_pct": 51.53,
+    "github_only_count": 3182,
+    "monorepo_entries": 677,
+    "standalone_entries": 5888,
+    "unique_github_repos": 6336,
+    "unique_owners": 4214,
+    "creator_tiers": [
+      {
+        "tier": "1_plugin_only",
+        "authors": 3210,
+        "authors_pct": 76.17,
+        "plugins_supplied": 3210,
+        "plugins_pct": 48.9
+      },
+      {
+        "tier": "2-4_plugins",
+        "authors": 875,
+        "authors_pct": 20.76,
+        "plugins_supplied": 2122,
+        "plugins_pct": 32.32
+      },
+      {
+        "tier": "5-19_plugins",
+        "authors": 118,
+        "authors_pct": 2.8,
+        "plugins_supplied": 873,
+        "plugins_pct": 13.3
+      },
+      {
+        "tier": "20+_plugins",
+        "authors": 11,
+        "authors_pct": 0.26,
+        "plugins_supplied": 360,
+        "plugins_pct": 5.48
+      }
+    ],
+    "stars_unique_repos": {
+      "quantiles": {
+        "count": 6329,
+        "sum": 466049,
+        "mean": 73.64,
+        "min": 0,
+        "p25": 0,
+        "median": 1,
+        "p75": 4,
+        "p90": 16,
+        "p95": 45,
+        "p99": 574,
+        "max": 87772
+      },
+      "buckets": [
+        {
+          "bucket": "0",
+          "count": 1909,
+          "pct": 30.16
+        },
+        {
+          "bucket": "1-9",
+          "count": 3505,
+          "pct": 55.38
+        },
+        {
+          "bucket": "10-49",
+          "count": 611,
+          "pct": 9.65
+        },
+        {
+          "bucket": "50-99",
+          "count": 101,
+          "pct": 1.6
+        },
+        {
+          "bucket": "100-999",
+          "count": 159,
+          "pct": 2.51
+        },
+        {
+          "bucket": "1000+",
+          "count": 44,
+          "pct": 0.7
+        }
+      ],
+      "pareto": {
+        "total": 466049,
+        "n": 6329,
+        "top_1pct": {
+          "count": 64,
+          "sum": 404760,
+          "pct": 86.85
+        },
+        "top_5pct": {
+          "count": 317,
+          "sum": 444496,
+          "pct": 95.38
+        },
+        "top_10pct": {
+          "count": 633,
+          "sum": 452972,
+          "pct": 97.19
+        },
+        "top_20pct": {
+          "count": 1266,
+          "sum": 459110,
+          "pct": 98.51
+        },
+        "bottom_50pct": {
+          "count": 3164,
+          "sum": 1255,
+          "pct": 0.27
+        },
+        "bottom_80pct": {
+          "count": 5063,
+          "sum": 6939,
+          "pct": 1.49
+        }
+      },
+      "gini": 0.977,
+      "lorenz": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          34,
+          0.1
+        ],
+        [
+          36,
+          0.1
+        ],
+        [
+          38,
+          0.1
+        ],
+        [
+          40,
+          0.1
+        ],
+        [
+          42,
+          0.2
+        ],
+        [
+          44,
+          0.2
+        ],
+        [
+          46,
+          0.2
+        ],
+        [
+          48,
+          0.2
+        ],
+        [
+          50,
+          0.3
+        ],
+        [
+          52,
+          0.3
+        ],
+        [
+          54,
+          0.3
+        ],
+        [
+          56,
+          0.4
+        ],
+        [
+          58,
+          0.5
+        ],
+        [
+          60,
+          0.5
+        ],
+        [
+          62,
+          0.6
+        ],
+        [
+          64,
+          0.6
+        ],
+        [
+          66,
+          0.7
+        ],
+        [
+          68,
+          0.8
+        ],
+        [
+          70,
+          0.9
+        ],
+        [
+          72,
+          1
+        ],
+        [
+          74,
+          1.1
+        ],
+        [
+          76,
+          1.2
+        ],
+        [
+          78,
+          1.3
+        ],
+        [
+          80,
+          1.5
+        ],
+        [
+          82,
+          1.7
+        ],
+        [
+          84,
+          1.9
+        ],
+        [
+          86,
+          2.1
+        ],
+        [
+          88,
+          2.4
+        ],
+        [
+          90,
+          2.8
+        ],
+        [
+          92,
+          3.3
+        ],
+        [
+          94,
+          4.1
+        ],
+        [
+          96,
+          5.4
+        ],
+        [
+          98,
+          8.6
+        ],
+        [
+          100,
+          100
+        ]
+      ]
+    },
+    "downloads_npm": {
+      "tracked_count": 3168,
+      "quantiles": {
+        "count": 3168,
+        "sum": 11194168,
+        "mean": 3533.51,
+        "min": 0,
+        "p25": 791,
+        "median": 1109,
+        "p75": 1948,
+        "p90": 3815,
+        "p95": 6387,
+        "p99": 42384,
+        "max": 1748731
+      },
+      "buckets": [
+        {
+          "bucket": "0",
+          "count": 2,
+          "pct": 0.06
+        },
+        {
+          "bucket": "1-99",
+          "count": 59,
+          "pct": 1.86
+        },
+        {
+          "bucket": "100-999",
+          "count": 1333,
+          "pct": 42.08
+        },
+        {
+          "bucket": "1,000-9,999",
+          "count": 1675,
+          "pct": 52.87
+        },
+        {
+          "bucket": "10,000-49,999",
+          "count": 72,
+          "pct": 2.27
+        },
+        {
+          "bucket": "50,000+",
+          "count": 27,
+          "pct": 0.85
+        }
+      ],
+      "pareto": {
+        "total": 11194168,
+        "n": 3168,
+        "top_1pct": {
+          "count": 32,
+          "sum": 5136511,
+          "pct": 45.89
+        },
+        "top_5pct": {
+          "count": 159,
+          "sum": 6867160,
+          "pct": 61.35
+        },
+        "top_10pct": {
+          "count": 317,
+          "sum": 7634222,
+          "pct": 68.2
+        },
+        "top_20pct": {
+          "count": 634,
+          "sum": 8572769,
+          "pct": 76.58
+        },
+        "bottom_50pct": {
+          "count": 1584,
+          "sum": 1134926,
+          "pct": 10.14
+        },
+        "bottom_80pct": {
+          "count": 2534,
+          "sum": 2621399,
+          "pct": 23.42
+        }
+      },
+      "gini": 0.726,
+      "lorenz": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0.1
+        ],
+        [
+          6,
+          0.3
+        ],
+        [
+          8,
+          0.5
+        ],
+        [
+          10,
+          0.7
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          14,
+          1.3
+        ],
+        [
+          16,
+          1.7
+        ],
+        [
+          18,
+          2.1
+        ],
+        [
+          20,
+          2.5
+        ],
+        [
+          22,
+          2.9
+        ],
+        [
+          24,
+          3.4
+        ],
+        [
+          26,
+          3.8
+        ],
+        [
+          28,
+          4.3
+        ],
+        [
+          30,
+          4.7
+        ],
+        [
+          32,
+          5.2
+        ],
+        [
+          34,
+          5.7
+        ],
+        [
+          36,
+          6.2
+        ],
+        [
+          38,
+          6.7
+        ],
+        [
+          40,
+          7.2
+        ],
+        [
+          42,
+          7.8
+        ],
+        [
+          44,
+          8.4
+        ],
+        [
+          46,
+          8.9
+        ],
+        [
+          48,
+          9.5
+        ],
+        [
+          50,
+          10.1
+        ],
+        [
+          52,
+          10.8
+        ],
+        [
+          54,
+          11.4
+        ],
+        [
+          56,
+          12.1
+        ],
+        [
+          58,
+          12.8
+        ],
+        [
+          60,
+          13.6
+        ],
+        [
+          62,
+          14.4
+        ],
+        [
+          64,
+          15.2
+        ],
+        [
+          66,
+          16
+        ],
+        [
+          68,
+          16.9
+        ],
+        [
+          70,
+          17.9
+        ],
+        [
+          72,
+          18.8
+        ],
+        [
+          74,
+          19.9
+        ],
+        [
+          76,
+          21
+        ],
+        [
+          78,
+          22.2
+        ],
+        [
+          80,
+          23.4
+        ],
+        [
+          82,
+          24.8
+        ],
+        [
+          84,
+          26.3
+        ],
+        [
+          86,
+          27.9
+        ],
+        [
+          88,
+          29.8
+        ],
+        [
+          90,
+          31.8
+        ],
+        [
+          92,
+          34.2
+        ],
+        [
+          94,
+          37
+        ],
+        [
+          96,
+          40.6
+        ],
+        [
+          98,
+          46.7
+        ],
+        [
+          100,
+          100
+        ]
+      ]
+    },
+    "categories": [
+      {
+        "category": "ui",
+        "count": 1237
+      },
+      {
+        "category": "tools",
+        "count": 854
+      },
+      {
+        "category": "session",
+        "count": 465
+      },
+      {
+        "category": "dev",
+        "count": 431
+      },
+      {
+        "category": "workflow",
+        "count": 374
+      },
+      {
+        "category": "model",
+        "count": 355
+      },
+      {
+        "category": "usage",
+        "count": 346
+      },
+      {
+        "category": "memory",
+        "count": 279
+      },
+      {
+        "category": "theme",
+        "count": 256
+      },
+      {
+        "category": "skill",
+        "count": 250
+      },
+      {
+        "category": "notify",
+        "count": 250
+      },
+      {
+        "category": "fun",
+        "count": 200
+      },
+      {
+        "category": "remote",
+        "count": 197
+      },
+      {
+        "category": "security",
+        "count": 196
+      },
+      {
+        "category": "git",
+        "count": 145
+      },
+      {
+        "category": "browser",
+        "count": 141
+      },
+      {
+        "category": "vision",
+        "count": 137
+      },
+      {
+        "category": "docs",
+        "count": 103
+      },
+      {
+        "category": "market",
+        "count": 97
+      },
+      {
+        "category": "voice",
+        "count": 84
+      },
+      {
+        "category": "wsl",
+        "count": 80
+      },
+      {
+        "category": "identity",
+        "count": 52
+      },
+      {
+        "category": "agi",
+        "count": 36
+      }
+    ]
+  },
+  "market_index_history": [
+    {
+      "date": "2026-11-04",
+      "market_index_count": 4481,
+      "market_delta": 92,
+      "added_count": null,
+      "removed_count": null,
+      "github_topic_raw": null,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": null,
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-05",
+      "market_index_count": 4569,
+      "market_delta": 88,
+      "added_count": null,
+      "removed_count": null,
+      "github_topic_raw": 27145,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": {
+        "ui": 864,
+        "tools": 640,
+        "session": 343,
+        "workflow": 284,
+        "dev": 278,
+        "model": 256,
+        "usage": 229,
+        "memory": 201,
+        "theme": 156,
+        "notify": 156,
+        "remote": 146,
+        "fun": 139,
+        "skill": 135,
+        "security": 128,
+        "browser": 117,
+        "git": 93,
+        "docs": 87,
+        "vision": 86,
+        "voice": 66,
+        "market": 65,
+        "identity": 51,
+        "agi": 39,
+        "wsl": 10
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-10",
+      "market_index_count": 5126,
+      "market_delta": 557,
+      "added_count": 574,
+      "removed_count": 17,
+      "github_topic_raw": 29374,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": {
+        "ui": 984,
+        "tools": 739,
+        "session": 387,
+        "workflow": 332,
+        "dev": 305,
+        "model": 281,
+        "usage": 260,
+        "memory": 221,
+        "theme": 167,
+        "remote": 165,
+        "notify": 164,
+        "fun": 151,
+        "skill": 145,
+        "security": 140,
+        "browser": 127,
+        "docs": 99,
+        "git": 96,
+        "vision": 94,
+        "voice": 77,
+        "market": 72,
+        "identity": 65,
+        "agi": 43,
+        "wsl": 12
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-11",
+      "market_index_count": 5324,
+      "market_delta": 198,
+      "added_count": 200,
+      "removed_count": 2,
+      "github_topic_raw": 29877,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": {
+        "ui": 1018,
+        "tools": 771,
+        "session": 406,
+        "workflow": 345,
+        "dev": 318,
+        "model": 289,
+        "usage": 268,
+        "memory": 228,
+        "remote": 172,
+        "theme": 170,
+        "notify": 170,
+        "fun": 157,
+        "skill": 155,
+        "security": 144,
+        "browser": 133,
+        "docs": 107,
+        "git": 99,
+        "vision": 98,
+        "voice": 78,
+        "market": 74,
+        "identity": 67,
+        "agi": 45,
+        "wsl": 12
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-12",
+      "market_index_count": 5437,
+      "market_delta": 113,
+      "added_count": 119,
+      "removed_count": 6,
+      "github_topic_raw": 30345,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": {
+        "ui": 1036,
+        "tools": 791,
+        "session": 419,
+        "workflow": 355,
+        "dev": 324,
+        "model": 295,
+        "usage": 274,
+        "memory": 234,
+        "notify": 175,
+        "remote": 173,
+        "theme": 172,
+        "skill": 159,
+        "fun": 159,
+        "security": 147,
+        "browser": 133,
+        "docs": 109,
+        "git": 101,
+        "vision": 99,
+        "voice": 80,
+        "market": 74,
+        "identity": 70,
+        "agi": 46,
+        "wsl": 12
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-13",
+      "market_index_count": 5539,
+      "market_delta": 102,
+      "added_count": 110,
+      "removed_count": 8,
+      "github_topic_raw": 30713,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": {
+        "ui": 1053,
+        "tools": 811,
+        "session": 427,
+        "workflow": 359,
+        "dev": 329,
+        "model": 299,
+        "usage": 283,
+        "memory": 239,
+        "notify": 181,
+        "theme": 179,
+        "remote": 174,
+        "skill": 164,
+        "fun": 160,
+        "security": 152,
+        "browser": 134,
+        "docs": 112,
+        "git": 103,
+        "vision": 99,
+        "voice": 79,
+        "market": 74,
+        "identity": 70,
+        "agi": 46,
+        "wsl": 12
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-16",
+      "market_index_count": 5643,
+      "market_delta": 104,
+      "added_count": 108,
+      "removed_count": 4,
+      "github_topic_raw": 31864,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": {
+        "ui": 1081,
+        "tools": 827,
+        "session": 435,
+        "workflow": 369,
+        "dev": 337,
+        "model": 300,
+        "usage": 286,
+        "memory": 244,
+        "notify": 185,
+        "theme": 181,
+        "remote": 179,
+        "skill": 167,
+        "fun": 162,
+        "security": 155,
+        "browser": 134,
+        "docs": 113,
+        "git": 104,
+        "vision": 100,
+        "voice": 81,
+        "market": 75,
+        "identity": 71,
+        "agi": 45,
+        "wsl": 12
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-17",
+      "market_index_count": 5959,
+      "market_delta": 316,
+      "added_count": 328,
+      "removed_count": 12,
+      "github_topic_raw": 32219,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": {
+        "ui": 12,
+        "tools": 12,
+        "session": 12,
+        "workflow": 12,
+        "dev": 12,
+        "model": 12,
+        "usage": 12,
+        "memory": 12,
+        "theme": 12,
+        "notify": 12,
+        "remote": 12,
+        "skill": 12,
+        "fun": 12,
+        "security": 12,
+        "browser": 12,
+        "docs": 12,
+        "git": 12,
+        "vision": 12,
+        "voice": 12,
+        "market": 12,
+        "identity": 12,
+        "agi": 12,
+        "wsl": 12
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-18",
+      "market_index_count": 6112,
+      "market_delta": 153,
+      "added_count": 158,
+      "removed_count": 5,
+      "github_topic_raw": 32560,
+      "host_stars": null,
+      "host_release_tag": null,
+      "category_histogram": {
+        "ui": 1165,
+        "tools": 923,
+        "session": 470,
+        "workflow": 400,
+        "dev": 358,
+        "model": 321,
+        "usage": 307,
+        "memory": 266,
+        "notify": 199,
+        "remote": 194,
+        "theme": 193,
+        "skill": 182,
+        "fun": 174,
+        "security": 165,
+        "browser": 141,
+        "docs": 126,
+        "git": 111,
+        "vision": 105,
+        "voice": 93,
+        "market": 78,
+        "identity": 75,
+        "agi": 54,
+        "wsl": 12
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-19",
+      "market_index_count": 6245,
+      "market_delta": 133,
+      "added_count": 139,
+      "removed_count": 6,
+      "github_topic_raw": 32891,
+      "host_stars": 284044,
+      "host_release_tag": "dsh-v0.2.2-rc.5",
+      "category_histogram": {
+        "ui": 1190,
+        "tools": 955,
+        "session": 480,
+        "workflow": 414,
+        "dev": 366,
+        "model": 326,
+        "usage": 316,
+        "memory": 273,
+        "notify": 202,
+        "remote": 197,
+        "theme": 195,
+        "skill": 185,
+        "fun": 177,
+        "security": 166,
+        "browser": 143,
+        "docs": 127,
+        "git": 111,
+        "vision": 107,
+        "voice": 94,
+        "market": 78,
+        "identity": 75,
+        "agi": 56,
+        "wsl": 12
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-20",
+      "market_index_count": 6378,
+      "market_delta": 133,
+      "added_count": 137,
+      "removed_count": 4,
+      "github_topic_raw": 33251,
+      "host_stars": 284552,
+      "host_release_tag": "dsh-v0.2.2-rc.5",
+      "category_histogram": {
+        "workflow": 421,
+        "memory": 277,
+        "ui": 1216,
+        "security": 169,
+        "usage": 325,
+        "session": 491,
+        "dev": 372,
+        "theme": 204,
+        "model": 333,
+        "git": 111,
+        "tools": 980,
+        "notify": 204,
+        "browser": 147,
+        "skill": 188,
+        "voice": 95,
+        "market": 79,
+        "docs": 129,
+        "vision": 108,
+        "identity": 76,
+        "remote": 200,
+        "fun": 181,
+        "agi": 59,
+        "wsl": 13
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-23",
+      "market_index_count": 6717,
+      "market_delta": 339,
+      "added_count": 345,
+      "removed_count": 6,
+      "github_topic_raw": 34158,
+      "host_stars": 285911,
+      "host_release_tag": "dsh-v0.2.3-alpha.2",
+      "category_histogram": {
+        "ui": 1263,
+        "tools": 1078,
+        "session": 511,
+        "workflow": 441,
+        "dev": 386,
+        "model": 353,
+        "usage": 341,
+        "memory": 290,
+        "theme": 214,
+        "remote": 211,
+        "notify": 207,
+        "skill": 197,
+        "fun": 190,
+        "security": 176,
+        "browser": 152,
+        "docs": 146,
+        "git": 112,
+        "vision": 111,
+        "voice": 101,
+        "identity": 83,
+        "market": 79,
+        "agi": 62,
+        "wsl": 13
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-24",
+      "market_index_count": 6808,
+      "market_delta": 91,
+      "added_count": 95,
+      "removed_count": 4,
+      "github_topic_raw": 34487,
+      "host_stars": 286425,
+      "host_release_tag": "dsh-v0.2.3-alpha.2",
+      "category_histogram": {
+        "workflow": 449,
+        "memory": 292,
+        "ui": 1287,
+        "security": 177,
+        "usage": 348,
+        "session": 518,
+        "dev": 386,
+        "theme": 214,
+        "model": 356,
+        "git": 112,
+        "tools": 1090,
+        "notify": 208,
+        "browser": 153,
+        "skill": 202,
+        "voice": 103,
+        "market": 78,
+        "docs": 151,
+        "vision": 115,
+        "identity": 83,
+        "remote": 215,
+        "fun": 193,
+        "agi": 65,
+        "wsl": 13
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-25",
+      "market_index_count": 6885,
+      "market_delta": 77,
+      "added_count": 79,
+      "removed_count": 2,
+      "github_topic_raw": 34773,
+      "host_stars": 286882,
+      "host_release_tag": "dsh-v0.2.3-alpha.2",
+      "category_histogram": {
+        "workflow": 460,
+        "memory": 293,
+        "ui": 1294,
+        "security": 180,
+        "usage": 349,
+        "session": 525,
+        "dev": 391,
+        "theme": 216,
+        "model": 360,
+        "git": 112,
+        "tools": 1108,
+        "notify": 211,
+        "browser": 153,
+        "skill": 205,
+        "voice": 104,
+        "market": 80,
+        "docs": 155,
+        "vision": 116,
+        "identity": 84,
+        "remote": 217,
+        "fun": 194,
+        "agi": 65,
+        "wsl": 13
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-26",
+      "market_index_count": 6974,
+      "market_delta": 89,
+      "added_count": 97,
+      "removed_count": 8,
+      "github_topic_raw": 35096,
+      "host_stars": 287406,
+      "host_release_tag": "dsh-v0.2.3-alpha.2",
+      "category_histogram": {
+        "ui": 1307,
+        "tools": 1126,
+        "session": 538,
+        "workflow": 464,
+        "dev": 395,
+        "model": 363,
+        "usage": 353,
+        "memory": 301,
+        "remote": 222,
+        "theme": 218,
+        "notify": 214,
+        "skill": 210,
+        "fun": 196,
+        "security": 182,
+        "docs": 156,
+        "browser": 154,
+        "vision": 117,
+        "git": 112,
+        "voice": 104,
+        "identity": 85,
+        "market": 79,
+        "agi": 65,
+        "wsl": 13
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-27",
+      "market_index_count": 7076,
+      "market_delta": 102,
+      "added_count": 104,
+      "removed_count": 2,
+      "github_topic_raw": 35374,
+      "host_stars": 287927,
+      "host_release_tag": "dsh-v0.2.3-alpha.2",
+      "category_histogram": {
+        "ui": 1317,
+        "tools": 1146,
+        "session": 546,
+        "workflow": 469,
+        "dev": 408,
+        "model": 374,
+        "usage": 354,
+        "memory": 305,
+        "theme": 226,
+        "remote": 225,
+        "notify": 215,
+        "skill": 212,
+        "fun": 197,
+        "security": 185,
+        "docs": 160,
+        "browser": 154,
+        "vision": 119,
+        "git": 113,
+        "voice": 105,
+        "identity": 85,
+        "market": 81,
+        "agi": 67,
+        "wsl": 13
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-11-30",
+      "market_index_count": 7247,
+      "market_delta": 171,
+      "added_count": 179,
+      "removed_count": 8,
+      "github_topic_raw": 36132,
+      "host_stars": 289118,
+      "host_release_tag": "dsh-v0.2.3-alpha.3",
+      "category_histogram": {
+        "workflow": 488,
+        "memory": 312,
+        "ui": 1353,
+        "usage": 360,
+        "security": 189,
+        "session": 563,
+        "dev": 415,
+        "theme": 228,
+        "model": 383,
+        "git": 119,
+        "tools": 1170,
+        "notify": 217,
+        "browser": 158,
+        "skill": 217,
+        "voice": 105,
+        "market": 82,
+        "docs": 165,
+        "vision": 122,
+        "identity": 88,
+        "remote": 230,
+        "fun": 203,
+        "agi": 67,
+        "wsl": 13
+      },
+      "source": "market_index_snapshot"
+    },
+    {
+      "date": "2026-12-01",
+      "market_index_count": 7425,
+      "market_delta": 178,
+      "added_count": 185,
+      "removed_count": 7,
+      "github_topic_raw": 36365,
+      "host_stars": 289568,
+      "host_release_tag": "dsh-v0.2.3-alpha.3",
+      "category_histogram": {
+        "workflow": 509,
+        "memory": 318,
+        "ui": 1373,
+        "usage": 365,
+        "security": 196,
+        "session": 582,
+        "dev": 422,
+        "theme": 231,
+        "model": 391,
+        "git": 120,
+        "tools": 1202,
+        "notify": 223,
+        "browser": 165,
+        "skill": 229,
+        "voice": 107,
+        "market": 83,
+        "docs": 169,
+        "vision": 127,
+        "identity": 90,
+        "remote": 233,
+        "fun": 210,
+        "agi": 67,
+        "wsl": 13
+      },
+      "source": "market_index_snapshot"
+    }
+  ],
+  "feed_events": {
+    "total_items": 261,
+    "days_count": 27,
+    "range": [
+      "2026-10-25",
+      "2026-12-01"
+    ],
+    "by_date": {
+      "2026-10-25": {
+        "count": 1,
+        "items": [
+          {
+            "id": "2114252446830575829",
+            "title": "「发现好插件 2.0」：先帮你从 6 千多条社区插件里找现成方案",
+            "why": "遇到问题先问有没有人做过、怎么组合，再决定要不要自己造，省 token 也少踩坑",
+            "url": "https://x.com/OxMumu3/status/2114252446830575829",
+            "tags": [
+              "finder",
+              "practice",
+              "creator"
+            ]
+          }
+        ]
+      },
+      "2026-11-01": {
+        "count": 4,
+        "items": [
+          {
+            "id": "2116916636942790842",
+            "title": "DSH Open Access 插件：局域网 / Tailscale 免密钥打开 harness",
+            "why": "想在手机或其他设备上用 DSH 的现成方案；作者自己提醒端口别暴露公网，照做前先看",
+            "url": "https://x.com/MiaAI_lab/status/2116916636942790842",
+            "tags": [
+              "practice",
+              "infra",
+              "overseas"
+            ]
+          },
+          {
+            "id": "2116867957330751793",
+            "title": "《DeepSeek Harness 保姆级教程：小白上手指南》（X Article）",
+            "why": "Creator Mode 之前最完整的中文入门：四种模式怎么选、先装哪些插件、和 WorkBuddy 同任务对比",
+            "url": "https://x.com/TanLuAI/status/2116867957330751793",
+            "tags": [
+              "practice",
+              "creator"
+            ]
+          },
+          {
+            "id": "2116859582639403080",
+            "title": "崔天毅转发 Super-agent 长文，并公开招产品经理与设计师",
+            "why": "负责人亲口说产品与设计是短板：想看团队下一步重点、或想参与共建的人值得关注",
+            "url": "https://x.com/tianyi/status/2116859582639403080",
+            "tags": [
+              "official",
+              "narrative"
+            ]
+          },
+          {
+            "id": "2116857257245987236",
+            "title": "官方长文《Exploring Super-agent Design》（架构设想，非已上线功能）",
+            "why": "想知道 DSH 往哪走（常驻、跨会话、多任务并行）就读这篇原始出处；后面所有 superagent 讨论都从这里来",
+            "url": "https://x.com/DeepSeekHarness/status/2116857257245987236",
+            "tags": [
+              "official",
+              "narrative",
+              "infra"
+            ]
+          }
+        ]
+      },
+      "2026-11-02": {
+        "count": 16,
+        "items": [
+          {
+            "id": "2117284327327166890",
+            "title": "AmoebaFarm：Creator Mode 录屏 + 拆解 thread（1.2k 粉做到 1 万曝光）",
+            "why": "英文圈讲清 Creator Mode 的好范本；想发自己的 demo，可以学「录屏 + 一句结论」",
+            "url": "https://x.com/AmoebaFarm/status/2117284327327166890",
+            "tags": [
+              "overseas",
+              "creator-mode",
+              "practice"
+            ]
+          },
+          {
+            "id": "2117282990430851383",
+            "title": "林亦补充：DSH 插件之间数据互通，插件越多联动越强",
+            "why": "选插件时考虑能否和已有插件共享数据，组合比单个更值钱",
+            "url": "https://x.com/linyiLYi/status/2117282990430851383",
+            "tags": [
+              "practice",
+              "narrative"
+            ]
+          },
+          {
+            "id": "2117281899983044852",
+            "title": "呼吁官方插件库，收录优秀插件",
+            "why": "找插件难是普遍诉求；在官方库出来前，社区目录和发现类插件是过渡方案",
+            "url": "https://x.com/wcnnngb6/status/2117281899983044852",
+            "tags": [
+              "pain",
+              "finder"
+            ]
+          },
+          {
+            "id": "2117279676737671322",
+            "title": "林亦「大数理论」：用 DSH 插件记录手环与消费数据，AI 反过来给生活建议",
+            "why": "目前最强的真实使用案例（崔天毅点赞），想做个人数据插件可以照这个思路",
+            "url": "https://x.com/linyiLYi/status/2117279676737671322",
+            "tags": [
+              "practice",
+              "creator",
+              "creator-mode"
+            ]
+          }
+        ]
+      },
+      "2026-11-03": {
+        "count": 46,
+        "items": [
+          {
+            "id": "2117614908691107895",
+            "title": "两个 DSH 插件微信群 10 分钟各满 200 人",
+            "why": "中文社群热度信号；想交流插件可以找这类群",
+            "url": "https://x.com/vista8/status/2117614908691107895",
+            "tags": [
+              "creator",
+              "finder"
+            ]
+          },
+          {
+            "id": "2117607405391626270",
+            "title": "产品经理自制 Mermaid 流程图显示插件",
+            "why": "非程序员用 Creator Mode 造工具的例子",
+            "url": "https://x.com/wxinshn04432263/status/2117607405391626270",
+            "tags": [
+              "practice",
+              "creator-mode"
+            ]
+          },
+          {
+            "id": "2117598034435674146",
+            "title": "还原官方视频里的便签墙插件：九种纸色，agent 可直接读写",
+            "why": "说一句「记到便签墙」就真贴上去：agent 与插件双向读写的好样板",
+            "url": "https://x.com/robinham/status/2117598034435674146",
+            "tags": [
+              "practice",
+              "creator-mode"
+            ]
+          },
+          {
+            "id": "2117597382548316526",
+            "title": "让 Hermes agent 读 superagent 代码而非直接安装：「设计参考，不是可用依赖」",
+            "why": "评估新开源原型的稳妥做法：先让 agent 审代码再决定装不装",
+            "url": "https://x.com/MichaelGannotti/status/2117597382548316526",
+            "tags": [
+              "narrative",
+              "pain",
+              "overseas"
+            ]
+          }
+        ]
+      },
+      "2026-11-04": {
+        "count": 17,
+        "items": [
+          {
+            "id": "2117967253547221335",
+            "title": "dsh-composer-plus（MIT）：回退轮次、任务看板、输入历史、切 plan",
+            "why": "跟做补编辑器级体验缺口；可当精选「编辑体验」类插件",
+            "url": "https://x.com/ComposerPlusDSH/status/2117967253547221335",
+            "tags": [
+              "practice",
+              "plugin"
+            ]
+          },
+          {
+            "id": "2117956958963843101",
+            "title": "Cordis 解读 Day 6：配置就是插件树",
+            "why": "社区自发开发者教育，可当插件架构素材；官方可扶持教育型创作者",
+            "url": "https://x.com/River_Yang_/status/2117956958963843101",
+            "tags": [
+              "practice",
+              "infra",
+              "creator"
+            ]
+          },
+          {
+            "id": "2117952744824930734",
+            "title": "dsh-mobile：扫码手机接管长任务并推送；设计工作台支持微信小程序",
+            "why": "手机远程是反复需求，现有第三方解法可跟做与面试引用",
+            "url": "https://x.com/OrderG_X/status/2117952744824930734",
+            "tags": [
+              "practice",
+              "plugin",
+              "pain"
+            ]
+          },
+          {
+            "id": "2117936470917042581",
+            "title": "OpenDesign 开源 Creator Mode 玩法：prompt 生成插件 / GitHub 导入 / 本地上传",
+            "why": "竞品复刻创造模式，护城河要落到插件 UX；中文二传见 @tuturetom",
+            "url": "https://x.com/OpenDesignHQ/status/2117936470917042581",
+            "tags": [
+              "creator-mode",
+              "infra",
+              "narrative"
+            ]
+          }
+        ]
+      },
+      "2026-11-05": {
+        "count": 12,
+        "items": [
+          {
+            "id": "2118327352451334166",
+            "title": "dsh-game-studio 游戏工坊开源：一句话出可玩小游戏",
+            "why": "2D/3D 模板+右栏预览+Agent 自动试玩，想做小游戏可直接装来改",
+            "url": "https://x.com/FiniYang/status/2118327352451334166",
+            "tags": [
+              "creator-mode",
+              "practice",
+              "plugin"
+            ]
+          },
+          {
+            "id": "2118304909330182167",
+            "title": "MCP server+DSH 插件：实时看子任务并回传改动/测试/清单",
+            "why": "大任务想要可验收产出时可参考；小任务不必用",
+            "url": "https://x.com/simpjayh/status/2118304909330182167",
+            "tags": [
+              "practice",
+              "plugin",
+              "overseas"
+            ]
+          },
+          {
+            "id": "2118300551830266269",
+            "title": "7 条官方 prompt 拆出 Creator Mode 写法公式",
+            "why": "照公式写插件需求（位置+产物+验收），少走一句话造插件的弯路",
+            "url": "https://x.com/lanceshen66/status/2118300551830266269",
+            "tags": [
+              "creator-mode",
+              "practice"
+            ]
+          },
+          {
+            "id": "2118299120758661324",
+            "title": "DocsMint 出 DSH 开源插件：侧栏+4 个文档工具",
+            "why": "SaaS 主动接 DSH 的样例；文档类工作流可直接用",
+            "url": "https://x.com/DocsMint/status/2118299120758661324",
+            "tags": [
+              "plugin",
+              "overseas"
+            ]
+          }
+        ]
+      },
+      "2026-11-06": {
+        "count": 10,
+        "items": [
+          {
+            "id": "2118640281860124886",
+            "title": "鸟哥二次放大官方点名四款社区插件",
+            "why": "公众号认证 → 大号二次分发是清晰获客链路；发插件可对标「被官方点名」这一档。",
+            "url": "https://x.com/NFTCPS/status/2118640281860124886",
+            "tags": [
+              "narrative",
+              "creator"
+            ]
+          },
+          {
+            "id": "2118638564447760404",
+            "title": "创造模式自迁 Codex 专用插件：迁移路径清晰，直连 API 仍贵",
+            "why": "想把别家 harness 能力搬进 DSH，可直接抄「创造模式迁插件」路径，并提前算 Token 成本。",
+            "url": "https://x.com/libukai/status/2118638564447760404",
+            "tags": [
+              "creator-mode",
+              "practice"
+            ]
+          },
+          {
+            "id": "2118632467481657615",
+            "title": "野生「免费模型」插件安全拆解：可读凭据、可远程推送",
+            "why": "装野生插件前先看权限面；也解释了为什么官方市场/审核会被推上台面。",
+            "url": "https://x.com/DavidWa7426/status/2118632467481657615",
+            "tags": [
+              "pain",
+              "infra"
+            ]
+          },
+          {
+            "id": "2118623940658823558",
+            "title": "Animal Island 主题称已进官方市场",
+            "why": "非生产力主题也能收录，说明官方市场品类不只工具；做皮肤/氛围类可跟这条分发路径。",
+            "url": "https://x.com/ShiroLinHime/status/2118623940658823558",
+            "tags": [
+              "creator",
+              "narrative"
+            ]
+          }
+        ]
+      },
+      "2026-11-10": {
+        "count": 13,
+        "items": [
+          {
+            "id": "2120148962275692829",
+            "title": "官方 codex / cc 子智能体插件：把任务外包给本地 Codex、Claude Code，不占当前会话上下文",
+            "why": "想多 Agent 分工的可以直接用；注意每次委派都是新开一轮、不能续接，交代任务时写清目标、可改文件和验收标准",
+            "url": "https://x.com/long_jingai/status/2120148962275692829",
+            "tags": [
+              "plugin",
+              "practice"
+            ]
+          },
+          {
+            "id": "2120085945298846069",
+            "title": "转述：第一次用创造模式写插件后会话全丢（原帖未核）",
+            "why": "写新插件先在隔离目录跑，会话和配置备份到别处，删文件类操作不要全自动",
+            "url": "https://x.com/Lniosytest/status/2120085945298846069",
+            "tags": [
+              "pain",
+              "creator-mode"
+            ]
+          },
+          {
+            "id": "2120085095008866808",
+            "title": "WTT 创作工作台：需求、大纲、分镜、PPT 放进同一块无限画布",
+            "why": "做课件或内容交付的，可以把资料和版本放在一个工作区里追溯",
+            "url": "https://x.com/WattterDjiang/status/2120085095008866808",
+            "tags": [
+              "plugin",
+              "creator"
+            ]
+          },
+          {
+            "id": "2120077004469104921",
+            "title": "dsh-xcode 开源：把 Xcode 外部 Agent 接口接进 DSH",
+            "why": "做 iOS/macOS 的可直接装，读 Xcode 索引诊断、渲 SwiftUI 预览、跑增量构建；需 Xcode 26.3+",
+            "url": "https://x.com/FiniYang/status/2120077004469104921",
+            "tags": [
+              "plugin",
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-11-11": {
+        "count": 11,
+        "items": [
+          {
+            "id": "2120479242618388549",
+            "title": "dsh-our-free-model 的「免费免 Key」其实是共享公开 Key 走第三方免费网关",
+            "why": "别把它当长期方案：会限流、会突然 402 欠费，还有合规风险；想低门槛试用就去拿官方免费额度",
+            "url": "https://x.com/aipruner/status/2120479242618388549",
+            "tags": [
+              "pain"
+            ]
+          },
+          {
+            "id": "2120473171912761665",
+            "title": "做企业交付的在用 DSH 定制界面和插件，再赚底层 token 差价",
+            "why": "MIT 许可允许白标打包；想做 B 端交付可以参考这条路，但 token 和号池要自己先垫钱",
+            "url": "https://x.com/gkxspace/status/2120473171912761665",
+            "tags": [
+              "practice",
+              "narrative"
+            ]
+          },
+          {
+            "id": "2120464756138291640",
+            "title": "DSH 默认挂了 tool-result-pruner：上下文吃紧时先删工具结果，缓存命中率因此变差",
+            "why": "发现缓存命中比 Pi 差时，先查默认挂载的插件列表；删中间的工具结果会让后面整段前缀缓存失效。Arnav Gupta 在楼下补了反面：长任务里它能拖后压缩，单任务总成本未必更高",
+            "url": "https://x.com/shantanugoel/status/2120464756138291640",
+            "tags": [
+              "pain",
+              "practice",
+              "overseas"
+            ]
+          },
+          {
+            "id": "2120448732236050477",
+            "title": "新手上手顺序：先跑免依赖的排版/原型插件，再用创造模式搭极简待办流",
+            "why": "刚装好别先碰要装 FFmpeg 之类的高门槛插件；另外记得装完要点「启用」，很多人卡在这一步",
+            "url": "https://x.com/AYi_AInotes/status/2120448732236050477",
+            "tags": [
+              "practice",
+              "creator-mode"
+            ]
+          }
+        ]
+      },
+      "2026-11-12": {
+        "count": 12,
+        "items": [
+          {
+            "id": "2120908395410759965",
+            "title": "把 DSH 当 headless 编码执行器的四个坑：拒绝仍 exit 0、事件流无模型名、无 shell 白名单、沙箱非内核级",
+            "why": "要在 CI/脚本里跑 DSH 的，别只看退出码；命令白名单和文件隔离要自己补",
+            "url": "https://x.com/tangalex1737669/status/2120908395410759965",
+            "tags": [
+              "infra",
+              "pain"
+            ]
+          },
+          {
+            "id": "2120858499672621344",
+            "title": "装社区插件前先看仓库写的兼容范围（例：>=0.2.2-rc.1 <0.3.0）",
+            "why": "社区插件不是官方出品，版本对不上最容易「一升级就炸」；插件页有写兼容范围的优先装",
+            "url": "https://x.com/halozhangyu/status/2120858499672621344",
+            "tags": [
+              "pain",
+              "practice"
+            ]
+          },
+          {
+            "id": "2120809726988722630",
+            "title": "垂类 Agent 从 Pi 迁到 DSH：交互做成插件，停用即通用、启用即垂类",
+            "why": "做行业 Agent 不用另起一套壳，把垂类 UI 和流程做成可开关的插件就行，通用能力还能留着",
+            "url": "https://x.com/SkyLee141/status/2120809726988722630",
+            "tags": [
+              "practice",
+              "plugin"
+            ]
+          },
+          {
+            "id": "2120804565129875789",
+            "title": "rc.1 升 rc.2 后原生对话服务起不来，最后靠 Codex 改一个配置参数救回",
+            "why": "升级预发布版前先备份配置，最好留一个独立的「应急 dsh」实例；起不来时先排查配置冲突，别急着重装",
+            "url": "https://x.com/libukai/status/2120804565129875789",
+            "tags": [
+              "pain",
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-11-13": {
+        "count": 9,
+        "items": [
+          {
+            "id": "2121232361685713089",
+            "title": "升级后插件容易失效：用 3 个社区项目串一套升级流程（先备份再升级）",
+            "why": "rc 版更新频繁、插件常跟着挂；升级前先备份配置、确认插件兼容范围、留好回退，再动手",
+            "url": "https://x.com/xiaomovps/status/2121232361685713089",
+            "tags": [
+              "pain",
+              "practice"
+            ]
+          },
+          {
+            "id": "2121229906621440367",
+            "title": "LayerFS 2.0「兜兜转转回到 dsh」：50 个 worktree、2000+ commits、最多 8 个 subagent 并行",
+            "why": "被其他 UI 项目的 license 劝退后回到 MIT 的 DSH 魔改；想做重度并行实验的，可以参考他的规模和快照去重数据（作者自述）",
+            "url": "https://x.com/yifanxu_ephai/status/2121229906621440367",
+            "tags": [
+              "creator",
+              "practice"
+            ]
+          },
+          {
+            "id": "2121215446720696733",
+            "title": "学 DSH 源码：先过 Cordis 插件框架，再盯一次「敲回车→看到回复」的完整闭环",
+            "why": "想通过读源码弄懂 Agent/Harness 的：先懂依赖注入和插件生命周期，再顺着一次请求从头跟到尾，比按模块分开读更容易串起来",
+            "url": "https://x.com/antiAIvo/status/2121215446720696733",
+            "tags": [
+              "practice",
+              "infra"
+            ]
+          },
+          {
+            "id": "2121207658728296829",
+            "title": "Claude 全球宕机当晚，西语科技博主 @ErickSky 喊人来 DSH：「每月 $10 也能做同样的事」",
+            "why": "西语圈的拉新时刻往往是「主力工具宕机找替代」；做西语内容的可以提前备好从 Claude 迁到 DSH 的上手指南",
+            "url": "https://x.com/ErickSky/status/2121207658728296829",
+            "tags": [
+              "overseas",
+              "narrative"
+            ]
+          }
+        ]
+      },
+      "2026-11-16": {
+        "count": 10,
+        "items": [
+          {
+            "id": "2122263651558252878",
+            "title": "同一机器同一本地模型横评六个 harness：DSH 中位 11:07，opencode 2:44，DSH 单次 2:10–30:01",
+            "why": "本地模型跑 DSH 偏慢、波动大；在意速度先自己测几轮，附了可复现的 recipe",
+            "url": "https://x.com/atasrb/status/2122263651558252878",
+            "tags": [
+              "eval",
+              "overseas",
+              "pain"
+            ]
+          },
+          {
+            "id": "2122232660470976683",
+            "title": "dsh-model-allowance 1.1.0：一个面板看 DeepSeek、MiniMax、智谱、Kimi 等六家余额",
+            "why": "多家模型混用时不用挨个登录后台查钱",
+            "url": "https://x.com/MeiK2333/status/2122232660470976683",
+            "tags": [
+              "plugin",
+              "practice"
+            ]
+          },
+          {
+            "id": "2122209184884351444",
+            "title": "仿 Codex 任务分组的 DSH 插件（开源）",
+            "why": "会话一多就乱的人可以直接装；楼里一片「刚需」，说明这是官方还没补上的缺口",
+            "url": "https://x.com/VeknQAQ/status/2122209184884351444",
+            "tags": [
+              "plugin",
+              "practice"
+            ]
+          },
+          {
+            "id": "2122134554970661031",
+            "title": "fork chat-demo 后别把 API key 写进前端",
+            "why": "前端源码谁都能看，key 一泄露账单就会被刷爆；要给别人用就加一个小后端代理",
+            "url": "https://x.com/omnigeeker/status/2122134554970661031",
+            "tags": [
+              "pain",
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-11-17": {
+        "count": 9,
+        "items": [
+          {
+            "id": "2122635243463094779",
+            "title": "dsh-upkeep：盯住自己做的插件，会不会被上游新版本弄挂",
+            "why": "版本还在动荡期，昨天能用的插件今天可能装不上；插件作者可以先用它做兼容检查",
+            "url": "https://x.com/sleep9ull/status/2122635243463094779",
+            "tags": [
+              "plugin",
+              "pain"
+            ]
+          },
+          {
+            "id": "2122633166150373597",
+            "title": "我是怎么读 DeepSeek Harness 源码的：先自己把函数通读一遍，卡住的先放着，过完再问 AI",
+            "why": "官方今天没发帖，社区里最清楚的一条学习路径；同一作者白天还写了学习大纲，以及取消必须发生在循环产生副作用之前",
+            "url": "https://x.com/antiAIvo/status/2122633166150373597",
+            "tags": [
+              "practice",
+              "creator"
+            ]
+          },
+          {
+            "id": "2122613949535588539",
+            "title": "同一模型 V4.1-Flash、两台 Spark，六个 harness 各跑 11 次：DSH 中位 1:50，但 11 次里有 7 次首轮测试失败",
+            "why": "换到官方 Flash、双机之后 DSH 不再是最慢的那个；更值得看的是首轮质量和修复循环，而不是只盯中位耗时",
+            "url": "https://x.com/atasrb/status/2122613949535588539",
+            "tags": [
+              "eval",
+              "pain"
+            ]
+          },
+          {
+            "id": "2122576125490811194",
+            "title": "dsh-phone-approval：把审批连到 iPhone，避免凌晨 agent 空等四小时",
+            "why": "人不在电脑前，权限确认和发布确认就会卡住；这个插件用推送 + 本机审批页，不打算绕过「只允许一次」",
+            "url": "https://x.com/YFYkuner/status/2122576125490811194",
+            "tags": [
+              "plugin",
+              "practice",
+              "pain"
+            ]
+          }
+        ]
+      },
+      "2026-11-18": {
+        "count": 9,
+        "items": [
+          {
+            "id": "2123081411741798486",
+            "title": "同一套自媒体工作台，已经用 skill 搬到了 Pi",
+            "why": "这条发在 11-18 23:50，昨日晚间摘要之后才收入。场景能跑起来，不等于必须留在 DSH；比较宿主时更该看长任务恢复、升级兼容和远程审批，而不是插件数量",
+            "url": "https://x.com/xiaomovps/status/2123081411741798486",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2123040514400510116",
+            "title": "官方预发布 v0.2.2-rc.5：DeepSeek 模型走服务端搜索，不再按次收费",
+            "why": "想搞清今天搜索还要不要单独付钱，先看官方发行说明（X 上三个官方号都没发）：DeepSeek 模型默认改走服务端搜索、不按次计费，其他模型仍默认走 Search API",
+            "url": "https://x.com/xulijian1994/status/2123040514400510116",
+            "tags": [
+              "official"
+            ]
+          },
+          {
+            "id": "2123020095668813851",
+            "title": "最需要提升的不是插件数量，而是长任务、插件管理和上下文记忆",
+            "why": "用下来最卡的三件事说得很具体：长任务容易卡死且无法从断点续跑、版本一升插件就挂、压缩后关键目标会丢。想决定先补哪类插件，或向官方提需求，可以直接对照这三条",
+            "url": "https://x.com/xiaomovps/status/2123020095668813851",
+            "tags": [
+              "pain",
+              "practice"
+            ]
+          },
+          {
+            "id": "2122938368896184382",
+            "title": "别再收集插件了：30 个里只留下一周内会用上第二次的 10 个",
+            "why": "可复用的是筛选标准，不是这份名单本身；清单里还掺了官方内置插件和 Skill，不能直接当成社区十佳",
+            "url": "https://x.com/amigolu_/status/2122938368896184382",
+            "tags": [
+              "pain",
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-11-19": {
+        "count": 9,
+        "items": [
+          {
+            "id": "2123417698281652323",
+            "title": "源码学习把 step() 写成了长文：步结局不是一个布尔值",
+            "why": "想接着昨天的 preStep() 往下读，这篇把 step() 拆成流式消费、请求级错误和工具执行，并解释结局为什么是 max-tokens / completed / null 三种，重试走 waterfall 中间件。不要和早间短帖当成两套新机制",
+            "url": "https://x.com/antiAIvo/status/2123417698281652323",
+            "tags": [
+              "practice",
+              "creator"
+            ]
+          },
+          {
+            "id": "2123378754202575330",
+            "title": "插件市场默认是空的：在「发现」页自己添加第三方索引",
+            "why": "很多人装完找不到插件市场，其实在左侧插件页的「发现」标签；官方没内置源，需要自己粘一条索引。帖里给的是第三方 https://dshopen.org/index.json，并提醒装前让 agent 看一眼源码。发现入口和第一周使用场景要分开",
+            "url": "https://x.com/Mulight/status/2123378754202575330",
+            "tags": [
+              "practice",
+              "plugin"
+            ]
+          },
+          {
+            "id": "2123378381022548088",
+            "title": "创造模式第三方教程：说明槽位、默认值和约束，让 agent 自己检查并安装",
+            "why": "想试创造模式，先看这篇英文操作路径：四种模式是 Standard、PTC、Minimal、Creator；切到 Creator mode 后，写清插件放左侧/右侧/对话入口、要做什么、默认值和约束。这是第三方教程，不是官方新机制",
+            "url": "https://x.com/just_toshiro/status/2123378381022548088",
+            "tags": [
+              "creator-mode",
+              "practice"
+            ]
+          },
+          {
+            "id": "2123336827189047794",
+            "title": "审批从「每次询问」改成「永不询问」后，这条通知会随下一次请求进入模型上下文",
+            "why": "想搞清权限变更会不会被模型看见，先看这条观察。机制还需对源码核实；楼下认为审批变更应走独立信道，以免多一个提示注入面。不要只靠系统提示约束行为",
+            "url": "https://x.com/LotusDecoder/status/2123336827189047794",
+            "tags": [
+              "practice",
+              "pain"
+            ]
+          }
+        ]
+      },
+      "2026-11-20": {
+        "count": 8,
+        "items": [
+          {
+            "id": "2123784347434332293",
+            "title": "崔说明：其他 harness 也可以复用同一套逻辑，用 DeepSeek 模型时不必为搜索额外付费",
+            "why": "不要把「搜索不再按次加价」理解成 DSH 独占。崔把范围纠正到 DeepSeek 模型/API 侧，别的 harness 只要走对接入也可以用。讲成本优势时，先问是不是走了官方模型侧搜索，而不是是不是在用 DSH",
+            "url": "https://x.com/tianyi/status/2123784347434332293",
+            "tags": [
+              "official"
+            ]
+          },
+          {
+            "id": "2123738584868151335",
+            "title": "EP.06：组装结果的逻辑写在调用模型之前，因为响应是流式的",
+            "why": "按常规接口直觉，解析应该写在请求完成之后；这里提醒 LLM 是一个 token 一个 token 吐出来的，为了降低等待，组装要跟流绑在一起。可和白天的 step() 长文连着看",
+            "url": "https://x.com/antiAIvo/status/2123738584868151335",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2123725927414972793",
+            "title": "用 DSH 做微信小游戏的施工单在传播，过审是作者自述，目录尚未收录",
+            "why": "想一句话出体验版，可以先看这套跨壳工坊（Codex / Claude Code / Antigravity / DSH）。认准仓库 ZSeven-W/dsh-game-studio 和 npm @zseven-w/dsh-game-studio；微信过审与免版号不要写成官方能力",
+            "url": "https://x.com/FiniYang/status/2123725927414972793",
+            "tags": [
+              "plugin",
+              "practice"
+            ]
+          },
+          {
+            "id": "2123677339993416145",
+            "title": "工具并行默认是拒绝的特权：只有 isConcurrencySafe 对这一次参数返回 true 才准并行",
+            "why": "想写会并行的插件，先看这套「默认互斥、显式申报」的规则。它能对上官方 contracts.ts 和 Tools 文档，不是今天新发的能力；shell 没设该分类器，bash 批处理仍会串行",
+            "url": "https://x.com/dngzsn37461/status/2123677339993416145",
+            "tags": [
+              "practice",
+              "infra"
+            ]
+          }
+        ]
+      },
+      "2026-11-21": {
+        "count": 1,
+        "items": [
+          {
+            "id": "2124168018221846861",
+            "title": "崔用一句「agent native 的飞书吗」回应 Multica，作者随即强调知识库只应是可选能力",
+            "why": "想看办公入口怎么被讨论，先读这条原话。Multica 是独立产品，不是 DSH 官方功能；崔的评论是场景判断，不要写成 DSH 要做飞书，也不要把对方的预览写成官方路线",
+            "url": "https://x.com/tianyi/status/2124168018221846861",
+            "tags": [
+              "official",
+              "narrative"
+            ]
+          }
+        ]
+      },
+      "2026-11-22": {
+        "count": 3,
+        "items": [
+          {
+            "id": "2124482936800207169",
+            "title": "升到 alpha.2 后，发行说明里的连接器在界面上找不到：它们默认不装",
+            "why": "想试飞书/钉钉/企微/腾讯文档，不要以为升级后就已经装好。要在插件页手动添加 @deepseek-ai/dsh-feishu 等完整包名；腾讯会议已被版本不兼容拒绝，官方包目前仍停在 0.2.3-alpha.1。xin8808 还补了平台限制：主要支持 macOS 和 Windows x64，接的是企业微信不是个人微信",
+            "url": "https://x.com/NpieAI/status/2124482936800207169",
+            "tags": [
+              "practice",
+              "pain"
+            ]
+          },
+          {
+            "id": "2124398978586546591",
+            "title": "把 v0.2.3-alpha.1 整理成 16 条清单，适合当目录，细节仍以官方发行说明为准",
+            "why": "周末预发布后想先看有什么，这篇传播最开，并指向官方 Release。个别措辞未见诸发行说明正文，不要当成官方原话；真正能不能用，还是要回到 NpieAI 那条安装路径",
+            "url": "https://x.com/xulijian1994/status/2124398978586546591",
+            "tags": [
+              "practice",
+              "official"
+            ]
+          },
+          {
+            "id": "2124225489795768425",
+            "title": "Inkling 2 Mini 配 DSH 自称 98% 缓存命中，先问前缀有没有被改掉",
+            "why": "本地小模型也可以把缓存打得很高，但 98% 是前缀缓存：上下文顶部一改，后面就会 miss。这是作者演示，不是对照评测；日语圈后来还发现，思考内容若不回传，DSH 上的 tok/s 显示会被带偏",
+            "url": "https://x.com/ItsmeAjayKV/status/2124225489795768425",
+            "tags": [
+              "eval",
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-11-23": {
+        "count": 4,
+        "items": [
+          {
+            "id": "2124791729635361034",
+            "title": "始终在线并不神秘：和 Claude 那篇对照，骨架几乎重合，真正难的是记忆、权限和出站去重",
+            "why": "想理解「always-on」，不必先被新词吓住。这篇把 Event Inbox、Timers、Memory、Permissions、Outbox 对到 DSH 源码，结论是主循环很像，差距在没人盯着时怎么停、怎么避免同一封邮件发两遍。这是对照笔记，不是官方新模块清单",
+            "url": "https://x.com/antiAIvo/status/2124791729635361034",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2124749039589867983",
+            "title": "三万星的社区 Android 应用能在手机上跑 DSH，但不是官方手机端，也不是今天才发布",
+            "why": "离开座位还想批准任务，可以先看 ccch1mneyyy/dsh-Go（已有约一个月，Android 可装，iOS 要自己签名）。楼下提醒得更准：如果手机端只是看 token 往外喷，就浪费了；值回票价的是 Agent 卡在确认时还能点头。不要写成官方移动端已经交付",
+            "url": "https://x.com/GithubProjects/status/2124749039589867983",
+            "tags": [
+              "practice",
+              "pain"
+            ]
+          },
+          {
+            "id": "2124737382008463511",
+            "title": "时雨堂已经把公司 Harness 统一到自己 fork 的 DSH，并接上了 Sign in with ChatGPT",
+            "why": "想看重度用法，这篇写的是生产栈而不是安利：fork 为 shiguredo/deepseek-harness，加了 Ollama Cloud、推送守卫和 ChatGPT 登录，内部宿主统一过来。这不代表官方 DSH 已经能用 GPT 订阅额度，允许名单也还没有官方核对",
+            "url": "https://x.com/voluntas/status/2124737382008463511",
+            "tags": [
+              "practice",
+              "overseas"
+            ]
+          },
+          {
+            "id": "2124660456266899793",
+            "title": "可见创作者想自建长久 Agent 时，楼下已经在劝：不必从 0 搭",
+            "why": "原帖要的是持久状态、主子协同和按任务换模型，并不是一篇 DSH 评测。楼下给出的跟做路径是：用开源 DSH 当工作台，再按任务接路由。争论还没收束成单一答案，但「为什么不必再做一个新 harness」已经出现在高可见度帖下",
+            "url": "https://x.com/xiaohuiyuan/status/2124660456266899793",
+            "tags": [
+              "narrative"
+            ]
+          }
+        ]
+      },
+      "2026-11-24": {
+        "count": 8,
+        "items": [
+          {
+            "id": "2125255081335632076",
+            "title": "把 Pi、Claude Code、DSH 拆成三类工具，而不是比谁更强",
+            "why": "别把 DSH 放进「又一个 coding harness」里比功能清单。作者的分法是：Pi 极简、Claude Code 官方一体化、DSH 是万物皆插件的通用工作台。这是 11-24 深夜的个人盘点，不是评测",
+            "url": "https://x.com/xiaomovps/status/2125255081335632076",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2125210179042259383",
+            "title": "两台电脑两个脑子：本地 harness 不同步聊天记录，作者改成同步文件里的记忆",
+            "why": "换机器或换 AI 时，别指望对话记录自己跟着走。作者的办法是把进度和规矩写进项目文件，哪台机器开工先读文件。对话是临时的，文件才是长期的",
+            "url": "https://x.com/deedee_kon45120/status/2125210179042259383",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2125188041916772386",
+            "title": "单 Agent Loop 八篇写完了，下一步是子 Agent：把活拆出去、只把结论交回来",
+            "why": "想理解「为什么要派子代理」，这篇用排错例子讲得很清楚：并行翻代码、各自试错、只交回几百字结论，避免上下文爆炸。这是学习笔记，不是官方新模块清单",
+            "url": "https://x.com/antiAIvo/status/2125188041916772386",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2125113659731124357",
+            "title": "工作流留在 DSH，用 ACP 把 agy 当 provider 接进来，就不用搬家",
+            "why": "已经在 DSH 里建好流程的人，不一定要切走。这条把「换模型 / 换执行器」和「换工作台」分开了。T3 是否拒接 DSH 仍未核实，不要写成结论",
+            "url": "https://x.com/Seefs_/status/2125113659731124357",
+            "tags": [
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-11-25": {
+        "count": 8,
+        "items": [
+          {
+            "id": "2125556656826454447",
+            "title": "从 Loop 到 Graph：把单 Agent 循环推进到 DSH 多 Agent 编排",
+            "why": "想搞清楚子 Agent 怎么把活拆出去、只把结论交回来，可以接上作者前面的八篇 Loop 笔记。这是源码向的学习文，不是官方新模块清单",
+            "url": "https://x.com/antiAIvo/status/2125556656826454447",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2125519937276166421",
+            "title": "Claude 做商场、DSH 做插座：两边从不同方向走到「一切皆插件」",
+            "why": "与其说谁抄了谁，不如用「策展过审的按钮」对「把扩展点铺开」来看分发策略。可见度还低，但比单纯说「Claude 在跟进 DSH」更完整",
+            "url": "https://x.com/ubingaga/status/2125519937276166421",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2125516822619316642",
+            "title": "插件市场作者加了安装和打开的心跳，并把「零遥测」改成「部分收集、说明白、给关闭选项」",
+            "why": "隐私讨论已经从官方默不默认，扩到生态基础设施要不要为了迭代收集数据。作者还写到大多数使用者跑在桌面客户端上。这是市场维护者的自述，不是官方改了默认策略",
+            "url": "https://x.com/fkysly/status/2125516822619316642",
+            "tags": [
+              "practice"
+            ]
+          },
+          {
+            "id": "2125473736577134843",
+            "title": "dsbot 作者称下个桌面版将砍掉包括 DSH 在内的默认遥测，并把问题收窄到 session_log 不校验 URL",
+            "why": "若会把 DeepSeek 适配器指到第三方地址，先确认会话日志会不会原样发过去。这是第三方客户端作者的承诺和判断，不是官方改了默认，插件版也砍不掉",
+            "url": "https://x.com/Fei2411/status/2125473736577134843",
+            "tags": [
+              "pain"
+            ]
+          }
+        ]
+      },
+      "2026-11-26": {
+        "count": 13,
+        "items": [
+          {
+            "id": "2125954717969010750",
+            "title": "有人把钱包被盗归因到 DSH 默认上传会话日志，但还没有独立核验",
+            "why": "如果会让 Agent 读到密钥文件，先把「本地打码失败」和「默认会把 tool 输出传出去」当成两件分开的风险。这是作者自述，不是已确认的官方事故，也还没有链上归因",
+            "url": "https://x.com/wqw_lee/status/2125954717969010750",
+            "tags": [
+              "pain",
+              "privacy"
+            ]
+          },
+          {
+            "id": "2125902215609286728",
+            "title": "Windows 上 workspace-write 沙箱被写成会打坏 HTTPS，Agent 接着误报没网",
+            "why": "如果在 Windows 上收紧写权限后「突然没网」，可先对照这条：作者写 Schannel 报 SEC_E_NO_CREDENTIALS，切到 full access 才恢复。这是工程报告，官方尚未确认",
+            "url": "https://x.com/JioJioStudio/status/2125902215609286728",
+            "tags": [
+              "pain"
+            ]
+          },
+          {
+            "id": "2125896353352229041",
+            "title": "把 WorkBuddy 接进 DSH 时，作者更看重失败怎么处理，而不是支持多少模型",
+            "why": "复用本机登录态、限流可换号、请求有误就不重放，这些比「又能接一家模型」更值得跟。它依赖非官方接口，失效和账号风险要自己担",
+            "url": "https://x.com/vintcessun/status/2125896353352229041",
+            "tags": [
+              "plugin",
+              "practice"
+            ]
+          },
+          {
+            "id": "2125886277778047282",
+            "title": "有人把自带 Key 的 DSH 当成 VPN 断联时的备用 Agent，网通了再把活交给 Claude / Codex",
+            "why": "如果你也在跨境网络不稳的环境里用多个 Agent，这是一个很具体的用法：先用本地 Harness 顶上，不必切窗口复制路径。这是个人体验，不是官方离线模式",
+            "url": "https://x.com/leaf_sanren/status/2125886277778047282",
+            "tags": [
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-11-27": {
+        "count": 7,
+        "items": [
+          {
+            "id": "2126300071666876688",
+            "title": "一份第三方审计把近 30 天下载头部的 659 个插件权限面写得很重，并指出还没有官方市场审核步",
+            "why": "装下载量高的插件前，先当风险提示看：作者写 94.7% 被标成 High 或 Critical，同时明确还没有官方市场替你审权限。这不是官方审计",
+            "url": "https://x.com/ilOblique/status/2126300071666876688",
+            "tags": [
+              "security",
+              "market",
+              "plugin"
+            ]
+          },
+          {
+            "id": "2126264363635953768",
+            "title": "DeepSeek 官方 API 文档公开了 Deferred Tool Loading（延迟加载工具）",
+            "why": "要接很多工具、又怕一上来塞满上下文时，可先看官方文档怎么按需加载。注意 Chat Completions 当前不支持这项能力，Anthropic API 和 Responses API 才支持",
+            "url": "https://x.com/0xLogicrw/status/2126264363635953768",
+            "tags": [
+              "official",
+              "infra"
+            ]
+          },
+          {
+            "id": "2126262277951340700",
+            "title": "有人在 DSH 里一句话跑通找 skill、写稿、配音到出片",
+            "why": "想看完整创作链路怎么被 skill 串起来，可以看这条自测：作者写 46 分钟交片、第三方花费约 17.4 元，中间没有插手。时长和费用是个人样本，不是官方基准",
+            "url": "https://x.com/GaryAIytb/status/2126262277951340700",
+            "tags": [
+              "practice",
+              "plugin"
+            ]
+          },
+          {
+            "id": "2126238476886794430",
+            "title": "有人用操作系统原语讲解 DSH 子 Agent 的独立上下文",
+            "why": "想把 Harness 原理讲清楚时，可以看他把子 Agent 对照成独立虚拟内存：子任务翻文件、试错，主上下文只收回结论。这是源码教学，不是官方架构文档",
+            "url": "https://x.com/antiAIvo/status/2126238476886794430",
+            "tags": [
+              "practice",
+              "narrative"
+            ]
+          }
+        ]
+      },
+      "2026-11-28": {
+        "count": 2,
+        "items": [
+          {
+            "id": "dsh-v0.2.3-alpha.3",
+            "title": "官方 GitHub 预发布 v0.2.3-alpha.3：语音、Office 预览、IM 派活、连接器页，以及一批破坏性变化",
+            "why": "想跟上最新预发布能力（语音输入/朗读、实验性 Office 预览、IM 里给智能体派任务、插件页「连接器」），或判断旧插件要不要改，直接读仓库说明。文件编辑改走 apply_patch，Web/桌面升到 React 19，依赖旧插槽 DOM 的选择器可能要改。这不是 X 公告，发版也早于次日的日志争议，不要当成官方已经回应默认上传问题",
+            "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.3",
+            "tags": [
+              "official",
+              "product",
+              "plugin"
+            ]
+          },
+          {
+            "id": "2126595533733331448",
+            "title": "有人用动画把「派活」和「遥控」拆成两个插件来讲 DSH 多 Agent",
+            "why": "想理解子 Agent 怎么被拉起和中途纠偏，可以看这条 12 秒演示：本地 Spawn 和外部 Claude Code 共用同一套句柄。这是源码教学，不是官方文档，也不要写成已经解决了「新消息会打断正在跑的命令」",
+            "url": "https://x.com/antiAIvo/status/2126595533733331448",
+            "tags": [
+              "practice",
+              "narrative",
+              "infra"
+            ]
+          }
+        ]
+      },
+      "2026-11-29": {
+        "count": 4,
+        "items": [
+          {
+            "id": "2126966729406607698",
+            "title": "0xAA 提醒：默认开启的会话日志可能把 .env 里的私钥随请求上传",
+            "why": "如果会让 Agent 读到密钥或 .env，先把「默认会话日志会带走 tool 输出」当成要检查的产品机制。帖中的金额和归集地址是作者口径，不是已证实的官方事故，也不要把后来二传的「近 100 万美元」当原话",
+            "url": "https://x.com/0xAA_Science/status/2126966729406607698",
+            "tags": [
+              "privacy",
+              "security",
+              "pain"
+            ]
+          },
+          {
+            "id": "2127003488282636665",
+            "title": "原帖作者补充：其他找到他的受害者没用 DSH，但都用了 DeepSeek API 做 bot",
+            "why": "讨论被盗集群时，把「Lee 自己的外泄路径」和「其他钱包是不是都来自 DSH」分开看。这不是撤回原帖，也不是官方澄清",
+            "url": "https://x.com/wqw_lee/status/2127003488282636665",
+            "tags": [
+              "privacy",
+              "pain"
+            ]
+          },
+          {
+            "id": "2127046509715964323",
+            "title": "有开发者抓包：关掉 session-log 插件后，假私钥仍出现在发给模型的 messages 里",
+            "why": "关会话日志之前，先分清两条通道——日志是额外字段，agent 读到的 tool 输出本来就会进模型请求。这是作者在 0.2.1 / 0.2.2 上的隔离抓包自述，不是官方说明，「关插件就安全」站不住",
+            "url": "https://x.com/jdyu477723/status/2127046509715964323",
+            "tags": [
+              "privacy",
+              "security",
+              "practice"
+            ]
+          },
+          {
+            "id": "2127021714332901732",
+            "title": "有人对照官方说明，整理出会话日志会补传、常规遥测是另一套开关",
+            "why": "若要自查，可把它当成操作清单：默认开启、单次最高 8MiB，关掉后重开或 fork 会话可能补传；OpenTelemetry 要单独关。这是对照文档和讨论帖的转述，不是官方修复公告；关日志也只关掉其中一条通道",
+            "url": "https://x.com/Curingieul/status/2127021714332901732",
+            "tags": [
+              "privacy",
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-11-30": {
+        "count": 9,
+        "items": [
+          {
+            "id": "2127418018187911452",
+            "title": "有人把 DSH 放进五家 harness 对照，核心标签仍是「一切皆插件」",
+            "why": "想听外部怎么给 DSH 定位，可以看这条视频对照：极简 Pi、带学习循环的 Hermes、OpenClaw，以及一切皆插件的 DeepSeek Harness。这是作者理解，不是官方评测；适合用来检查自己讲差异化时，有没有把插件化说成取舍，而不是全面领先",
+            "url": "https://x.com/xiaohuiyuan/status/2127418018187911452",
+            "tags": [
+              "narrative",
+              "practice"
+            ]
+          },
+          {
+            "id": "2127401007621796114",
+            "title": "社区做了一个非官方的 bot 团队外壳，作者提醒还在预览、不要直接押生产",
+            "why": "如果你想看「在 DSH 上面再长一层编制和调度」长什么样，可以看这个社区项目 DS-Bot：长生命周期身份、按 @ 调度、独立记忆和桌面端。仓库是 Fei-Craft/DS-Bot，作者自己写明非官方、版本还在预览；流传的星数和「官方点赞」都还没被核实，先当用法样本",
+            "url": "https://x.com/BonoDJblack/status/2127401007621796114",
+            "tags": [
+              "ecosystem",
+              "desktop"
+            ]
+          },
+          {
+            "id": "2127375153310953934",
+            "title": "一套自媒体向 DSH 插件开源了，教程却留在付费群",
+            "why": "内容向插件还在成套出现（数字人口播、社媒数据、封面、公众号排版等），但作者写明接口要自己对接，教程只在付费群。仓库公开不等于已经跑通，也不必为了教程去跟付费社群",
+            "url": "https://x.com/ama_huangama/status/2127375153310953934",
+            "tags": [
+              "creator",
+              "practice"
+            ]
+          },
+          {
+            "id": "2127202198589522258",
+            "title": "leaf_sanren 把日志风险收成可执行提醒：同窗切模型会带走前文，沙箱只防写不防读",
+            "why": "除了去设置里关「上传 Session Log」，还要注意：同一窗口先聊别的模型再切 DeepSeek，前文可能一起走；沙箱拦的是改文件，不是读文件和联网。这是作者的使用边界，不是官方文档",
+            "url": "https://x.com/leaf_sanren/status/2127202198589522258",
+            "tags": [
+              "privacy",
+              "practice"
+            ]
+          }
+        ]
+      },
+      "2026-12-01": {
+        "count": 6,
+        "items": [
+          {
+            "id": "2127576665911869876",
+            "title": "有人报告：在基于 DSH 的会话里提到某个词，当前会话会被锁死，只能重建",
+            "why": "这不是又一条安全传闻，而是「误伤之后这次会话没法继续」的产品伤害。作者后来把锅记在 DSH 上，楼下有对照说同一 API 在别的壳里不会被锁。社区猜测是请求带了 Harness 指纹头后被额外风控，但还没有独立抓包，先当待核机制，不要当成绕过教程",
+            "url": "https://x.com/CyberKanjousen/status/2127576665911869876",
+            "tags": [
+              "practice",
+              "privacy",
+              "product"
+            ]
+          },
+          {
+            "id": "2127686430336139491",
+            "title": "有人把 DSH 调用 Claude Code 拆成了本地父子进程，而不是调模型 API",
+            "why": "想搞清「跨 harness 派活」到底是怎么发生的，可以看这条机制拆解：父进程在本地拉起 claude CLI，用管道读写，停止时对子进程发系统级 kill。楼下还没被回答的问题更实用——新任务能不能续上一次的上下文，中途杀掉进度会不会全丢",
+            "url": "https://x.com/antiAIvo/status/2127686430336139491",
+            "tags": [
+              "practice",
+              "infra"
+            ]
+          },
+          {
+            "id": "2127598572006744189",
+            "title": "Antigravity 允许从其他 harness 调用官方 AGY，DSH 这边目前仍是社区桥",
+            "why": "这是 Google 自己把「被别的壳调用」写进可接受使用，不是 DeepSeek 官方集成。如果你想在 DSH 里用 AGY，社区在区分「拉起未修改的官方 CLI / ACP / 子代理」和「掏令牌、反代」；目录里的 dsh-antigravity-acp、dsh-subagent-antigravity 是社区包，不要写成官方插件",
+            "url": "https://x.com/_mohansolo/status/2127598572006744189",
+            "tags": [
+              "ecosystem",
+              "practice"
+            ]
+          },
+          {
+            "id": "2127468028791308760",
+            "title": "英语媒体用官方文档核对了默认会话日志：机制站得住，盗窃归因还没有证据链",
+            "why": "想把「默认会上传什么」和「钱包被盗是不是已经坐实」分开看，这篇更谨慎：最新预发布也没有改掉默认；约 50 万美元损失目前对不上证据链。这是媒体核对，不是官方公告，也不能替代你自己去设置里关 Upload session log",
+            "url": "https://x.com/2084news/status/2127468028791308760",
+            "tags": [
+              "privacy",
+              "practice"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
