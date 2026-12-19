@@ -4,7 +4,7 @@
     "name": "DSH Ecosystem Observatory",
     "name_zh": "DSH 插件生态日常观测台",
     "snapshot_date": "2026-12-19",
-    "generated_at": "2026-12-19T21:37:42+08:00",
+    "generated_at": "2026-12-19T21:57:50+08:00",
     "plugins_updated": "2026-12-18",
     "downloads_window": {
       "start": "2026-11-18",
@@ -1270,7 +1270,76 @@
           100
         ]
       ]
+    },
+    "top5_external_repos": {
+      "share_pct": 43.5,
+      "repos": [
+        {
+          "repo": "tt-a1i/archify",
+          "stars": 111933
+        },
+        {
+          "repo": "ebony-vinyl/dsh-our-free-model",
+          "stars": 99406
+        },
+        {
+          "repo": "tw93/mole",
+          "stars": 78374
+        },
+        {
+          "repo": "vectorize-io/hindsight",
+          "stars": 74588
+        },
+        {
+          "repo": "volcengine/openviking",
+          "stars": 43813
+        }
+      ]
     }
+  },
+  "visibility": {
+    "threshold": 500,
+    "tracked_npm": 8576,
+    "effective_plugins_count": 1000,
+    "effective_plugins_pct": 11.7,
+    "cohorts": [
+      {
+        "id": "0-7d",
+        "label_zh": "新上架 0–7 天",
+        "label_en": "0–7d old",
+        "total": 390,
+        "median_mirror": 59,
+        "over_threshold": 10,
+        "over_threshold_pct": 2.6
+      },
+      {
+        "id": "8-30d",
+        "label_zh": "上架 8–30 天",
+        "label_en": "8–30d old",
+        "total": 1846,
+        "median_mirror": 94,
+        "over_threshold": 149,
+        "over_threshold_pct": 8.1
+      },
+      {
+        "id": "31-60d",
+        "label_zh": "上架 31–60 天",
+        "label_en": "31–60d old",
+        "total": 3125,
+        "median_mirror": 79,
+        "over_threshold": 298,
+        "over_threshold_pct": 9.5
+      },
+      {
+        "id": "60d+",
+        "label_zh": "上架满 60 天+",
+        "label_en": "60d+ old",
+        "total": 3215,
+        "median_mirror": 84,
+        "over_threshold": 543,
+        "over_threshold_pct": 16.9
+      }
+    ]
   },
   "downloads": {
     "raw_total": {
@@ -2169,6 +2238,9 @@
       "mirror_sum": 637372,
       "mirror_share_pct": 9.5,
       "ratio_mirror": 0.48,
+      "ratio_mirror_ex_top3": 0.35,
+      "top1_mirror_share_pct": 18.6,
+      "top3_mirror_share_pct": 34.2,
       "median_downloads": 1169,
       "median_mirror": 66,
       "top_plugin": "dsh-better-sidebar",
@@ -2185,6 +2257,9 @@
       "mirror_sum": 531582,
       "mirror_share_pct": 7.93,
       "ratio_mirror": 0.54,
+      "ratio_mirror_ex_top3": 0.37,
+      "top1_mirror_share_pct": 15.8,
+      "top3_mirror_share_pct": 27.4,
       "median_downloads": 1398,
       "median_mirror": 85,
       "top_plugin": "dsh-ops",
@@ -2201,6 +2276,9 @@
       "mirror_sum": 804734,
       "mirror_share_pct": 12,
       "ratio_mirror": 1.52,
+      "ratio_mirror_ex_top3": 0.44,
+      "top1_mirror_share_pct": 65.3,
+      "top3_mirror_share_pct": 73.4,
       "median_downloads": 1271,
       "median_mirror": 83,
       "top_plugin": "billion-context",
@@ -2217,6 +2295,9 @@
       "mirror_sum": 297717,
       "mirror_share_pct": 4.44,
       "ratio_mirror": 0.68,
+      "ratio_mirror_ex_top3": 0.45,
+      "top1_mirror_share_pct": 15.6,
+      "top3_mirror_share_pct": 29.3,
       "median_downloads": 1429,
       "median_mirror": 90,
       "top_plugin": "dsh-image-gen",
@@ -2233,6 +2314,9 @@
       "mirror_sum": 161517,
       "mirror_share_pct": 2.41,
       "ratio_mirror": 0.45,
+      "ratio_mirror_ex_top3": 0.24,
+      "top1_mirror_share_pct": 31.5,
+      "top3_mirror_share_pct": 44.5,
       "median_downloads": 1199,
       "median_mirror": 69,
       "top_plugin": "@michengai/dsh-skills-manager",
@@ -2249,6 +2333,9 @@
       "mirror_sum": 397419,
       "mirror_share_pct": 5.93,
       "ratio_mirror": 1.14,
+      "ratio_mirror_ex_top3": 0.25,
+      "top1_mirror_share_pct": 53.3,
+      "top3_mirror_share_pct": 80.4,
       "median_downloads": 1266,
       "median_mirror": 78,
       "top_plugin": "dsh-context",
@@ -2265,6 +2352,9 @@
       "mirror_sum": 335053,
       "mirror_share_pct": 5,
       "ratio_mirror": 0.99,
+      "ratio_mirror_ex_top3": 0.57,
+      "top1_mirror_share_pct": 32.2,
+      "top3_mirror_share_pct": 42.4,
       "median_downloads": 1556,
       "median_mirror": 104,
       "top_plugin": "dsh-connect-workbuddy",
@@ -2281,6 +2371,9 @@
       "mirror_sum": 328120,
       "mirror_share_pct": 4.89,
       "ratio_mirror": 1.2,
+      "ratio_mirror_ex_top3": 0.71,
+      "top1_mirror_share_pct": 26.1,
+      "top3_mirror_share_pct": 38.7,
       "median_downloads": 1547,
       "median_mirror": 116,
       "top_plugin": "dsh-mnemon",
@@ -2297,6 +2390,9 @@
       "mirror_sum": 157466,
       "mirror_share_pct": 2.35,
       "ratio_mirror": 0.65,
+      "ratio_mirror_ex_top3": 0.44,
+      "top1_mirror_share_pct": 24.7,
+      "top3_mirror_share_pct": 44.1,
       "median_downloads": 1368,
       "median_mirror": 111,
       "top_plugin": "@linxin666/dsh-client-ui-skill-explorer",
@@ -2313,6 +2409,9 @@
       "mirror_sum": 151511,
       "mirror_share_pct": 2.26,
       "ratio_mirror": 0.63,
+      "ratio_mirror_ex_top3": 0.41,
+      "top1_mirror_share_pct": 24.9,
+      "top3_mirror_share_pct": 45.8,
       "median_downloads": 1317,
       "median_mirror": 86,
       "top_plugin": "dsh-plugin-wallpaper-engine",
@@ -2329,6 +2428,9 @@
       "mirror_sum": 276860,
       "mirror_share_pct": 4.13,
       "ratio_mirror": 1.25,
+      "ratio_mirror_ex_top3": 0.39,
+      "top1_mirror_share_pct": 58.2,
+      "top3_mirror_share_pct": 73,
       "median_downloads": 1159,
       "median_mirror": 61,
       "top_plugin": "dsh-pet",
@@ -2345,6 +2447,9 @@
       "mirror_sum": 161171,
       "mirror_share_pct": 2.4,
       "ratio_mirror": 0.78,
+      "ratio_mirror_ex_top3": 0.4,
+      "top1_mirror_share_pct": 33.4,
+      "top3_mirror_share_pct": 53.8,
       "median_downloads": 1245,
       "median_mirror": 59,
       "top_plugin": "@xmanrui/dsh-im",
@@ -2361,6 +2466,9 @@
       "mirror_sum": 563830,
       "mirror_share_pct": 8.41,
       "ratio_mirror": 3.09,
+      "ratio_mirror_ex_top3": 0.88,
+      "top1_mirror_share_pct": 51.9,
+      "top3_mirror_share_pct": 69.6,
       "median_downloads": 1693,
       "median_mirror": 120,
       "top_plugin": "dsh-mobile-plugin",
@@ -2377,6 +2485,9 @@
       "mirror_sum": 90375,
       "mirror_share_pct": 1.35,
       "ratio_mirror": 0.52,
+      "ratio_mirror_ex_top3": 0.23,
+      "top1_mirror_share_pct": 44.8,
+      "top3_mirror_share_pct": 56.2,
       "median_downloads": 1234,
       "median_mirror": 65,
       "top_plugin": "cc-safety-net",
@@ -2393,6 +2504,9 @@
       "mirror_sum": 120162,
       "mirror_share_pct": 1.79,
       "ratio_mirror": 0.86,
+      "ratio_mirror_ex_top3": 0.33,
+      "top1_mirror_share_pct": 33.9,
+      "top3_mirror_share_pct": 59.6,
       "median_downloads": 1295,
       "median_mirror": 88,
       "top_plugin": "dsh-univer-office",
@@ -2409,6 +2523,9 @@
       "mirror_sum": 221831,
       "mirror_share_pct": 3.31,
       "ratio_mirror": 1.83,
+      "ratio_mirror_ex_top3": 0.66,
+      "top1_mirror_share_pct": 39.1,
+      "top3_mirror_share_pct": 59.3,
       "median_downloads": 1544,
       "median_mirror": 93,
       "top_plugin": "dsh-free-search",
@@ -2425,6 +2542,9 @@
       "mirror_sum": 164184,
       "mirror_share_pct": 2.45,
       "ratio_mirror": 1.45,
+      "ratio_mirror_ex_top3": 0.55,
+      "top1_mirror_share_pct": 39.1,
+      "top3_mirror_share_pct": 63.4,
       "median_downloads": 1541,
       "median_mirror": 130,
       "top_plugin": "@liustack/modlens",
@@ -2441,6 +2561,9 @@
       "mirror_sum": 47241,
       "mirror_share_pct": 0.7,
       "ratio_mirror": 0.48,
+      "ratio_mirror_ex_top3": 0.32,
+      "top1_mirror_share_pct": 13.9,
+      "top3_mirror_share_pct": 33.3,
       "median_downloads": 1378,
       "median_mirror": 96,
       "top_plugin": "@michengai/dsh-code-review",
@@ -2457,6 +2580,9 @@
       "mirror_sum": 48047,
       "mirror_share_pct": 0.72,
       "ratio_mirror": 0.49,
+      "ratio_mirror_ex_top3": 0.36,
+      "top1_mirror_share_pct": 10.1,
+      "top3_mirror_share_pct": 27.8,
       "median_downloads": 1446,
       "median_mirror": 110,
       "top_plugin": "dsh-music-panel",
@@ -2473,6 +2599,9 @@
       "mirror_sum": 59420,
       "mirror_share_pct": 0.89,
       "ratio_mirror": 0.76,
+      "ratio_mirror_ex_top3": 0.51,
+      "top1_mirror_share_pct": 13.5,
+      "top3_mirror_share_pct": 32.8,
       "median_downloads": 1510,
       "median_mirror": 126,
       "top_plugin": "dsh-fish-soul",
@@ -2489,6 +2618,9 @@
       "mirror_sum": 1048906,
       "mirror_share_pct": 15.64,
       "ratio_mirror": 13.71,
+      "ratio_mirror_ex_top3": 0.44,
+      "top1_mirror_share_pct": 73.6,
+      "top3_mirror_share_pct": 97.5,
       "median_downloads": 1465,
       "median_mirror": 110,
       "top_plugin": "dshmarket",
@@ -2505,6 +2637,9 @@
       "mirror_sum": 97122,
       "mirror_share_pct": 1.45,
       "ratio_mirror": 1.71,
+      "ratio_mirror_ex_top3": 1.05,
+      "top1_mirror_share_pct": 13.4,
+      "top3_mirror_share_pct": 29.3,
       "median_downloads": 1871,
       "median_mirror": 182,
       "top_plugin": "@furongjun1999/dsh-memory",
@@ -2521,6 +2656,9 @@
       "mirror_sum": 4178,
       "mirror_share_pct": 0.06,
       "ratio_mirror": 0.11,
+      "ratio_mirror_ex_top3": 0.12,
+      "top1_mirror_share_pct": 36,
+      "top3_mirror_share_pct": 73.6,
       "median_downloads": 1421,
       "median_mirror": 110,
       "top_plugin": "dsh-plugin-wsl-env",
@@ -2532,13 +2670,13 @@
       "id": "finance_tax",
       "label_zh": "财税金融与投研",
       "label_en": "Finance, Tax & Quant",
-      "count": 197,
-      "supply_pct": 1.2,
-      "npm_count": 102,
-      "downloads_sum": 210917,
-      "downloads_share_pct": 0.39,
-      "mirror_sum": 20110,
-      "mirror_share_pct": 0.3,
+      "count": 149,
+      "supply_pct": 0.91,
+      "npm_count": 80,
+      "downloads_sum": 171505,
+      "downloads_share_pct": 0.32,
+      "mirror_sum": 15522,
+      "mirror_share_pct": 0.23,
       "ratio_mirror": 0.25,
       "median_mirror": 83,
       "top_plugins": [
@@ -2550,15 +2688,6 @@
           "downloads": 18021,
           "downloads_mirror": 1883,
           "url": "https://github.com/zaki-zeyi/dsh-follow"
-        },
-        {
-          "name": "investment-workbench",
-          "npm": "@m.yang/investment-workbench",
-          "owner": "chytest1",
-          "stars": 1,
-          "downloads": 2831,
-          "downloads_mirror": 1804,
-          "url": "https://github.com/chytest1/investment-workbench"
         },
         {
           "name": "capital-generation",
@@ -2577,6 +2706,15 @@
           "downloads": 7414,
           "downloads_mirror": 821,
           "url": "https://github.com/ityyq777/dsh-workbench/tree/main/packages/storage"
+        },
+        {
+          "name": "Financial-API#hithink-finance",
+          "npm": "@hithink-tech/dsh-finance",
+          "owner": "Hithink-Tech-Org",
+          "stars": 6900,
+          "downloads": 3272,
+          "downloads_mirror": 767,
+          "url": "https://github.com/Hithink-Tech-Org/Financial-API/tree/main/dsh-plugins/hithink-finance"
         }
       ]
     },
@@ -2584,14 +2722,14 @@
       "id": "life_family",
       "label_zh": "生活健康与家庭",
       "label_en": "Life, Health & Family",
-      "count": 107,
-      "supply_pct": 0.65,
-      "npm_count": 53,
-      "downloads_sum": 80296,
-      "downloads_share_pct": 0.15,
-      "mirror_sum": 6450,
-      "mirror_share_pct": 0.1,
-      "ratio_mirror": 0.15,
+      "count": 58,
+      "supply_pct": 0.35,
+      "npm_count": 29,
+      "downloads_sum": 49910,
+      "downloads_share_pct": 0.09,
+      "mirror_sum": 4537,
+      "mirror_share_pct": 0.07,
+      "ratio_mirror": 0.19,
       "median_mirror": 67,
       "top_plugins": [
         {
@@ -2636,14 +2774,14 @@
       "id": "study_research",
       "label_zh": "学术科研与学习",
       "label_en": "Research & Learning",
-      "count": 281,
-      "supply_pct": 1.71,
-      "npm_count": 168,
-      "downloads_sum": 497274,
-      "downloads_share_pct": 0.92,
-      "mirror_sum": 58490,
-      "mirror_share_pct": 0.87,
-      "ratio_mirror": 0.51,
+      "count": 241,
+      "supply_pct": 1.47,
+      "npm_count": 147,
+      "downloads_sum": 455115,
+      "downloads_share_pct": 0.84,
+      "mirror_sum": 53509,
+      "mirror_share_pct": 0.8,
+      "ratio_mirror": 0.54,
       "median_mirror": 135,
       "top_plugins": [
         {
@@ -2688,15 +2826,15 @@
       "id": "commerce_social",
       "label_zh": "电商与社媒运营",
       "label_en": "Commerce & Social Ops",
-      "count": 126,
-      "supply_pct": 0.77,
-      "npm_count": 56,
-      "downloads_sum": 162853,
-      "downloads_share_pct": 0.3,
-      "mirror_sum": 24733,
+      "count": 115,
+      "supply_pct": 0.7,
+      "npm_count": 52,
+      "downloads_sum": 159426,
+      "downloads_share_pct": 0.29,
+      "mirror_sum": 24521,
       "mirror_share_pct": 0.37,
-      "ratio_mirror": 0.48,
-      "median_mirror": 73,
+      "ratio_mirror": 0.52,
+      "median_mirror": 77,
       "top_plugins": [
         {
           "name": "dsh-fish-soul",
@@ -2740,15 +2878,15 @@
       "id": "office_docs",
       "label_zh": "办公文档与表格",
       "label_en": "Office Docs & Mail",
-      "count": 619,
-      "supply_pct": 3.78,
-      "npm_count": 373,
-      "downloads_sum": 1425665,
-      "downloads_share_pct": 2.63,
-      "mirror_sum": 172737,
-      "mirror_share_pct": 2.58,
-      "ratio_mirror": 0.68,
-      "median_mirror": 89,
+      "count": 466,
+      "supply_pct": 2.84,
+      "npm_count": 285,
+      "downloads_sum": 1115828,
+      "downloads_share_pct": 2.05,
+      "mirror_sum": 143162,
+      "mirror_share_pct": 2.13,
+      "ratio_mirror": 0.75,
+      "median_mirror": 97,
       "top_plugins": [
         {
           "name": "dsh-univer-office",
@@ -2769,15 +2907,6 @@
           "url": "https://github.com/STARDUSTLC666/dsh-ppt"
         },
         {
-          "name": "dsh-design-studio",
-          "npm": "dsh-design-studio",
-          "owner": "OrderG-X",
-          "stars": 345,
-          "downloads": 40202,
-          "downloads_mirror": 12559,
-          "url": "https://github.com/OrderG-X/dsh-design-studio"
-        },
-        {
           "name": "dsh-guizang-design",
           "npm": "dsh-guizang-design",
           "owner": "op7418",
@@ -2785,6 +2914,15 @@
           "downloads": 30142,
           "downloads_mirror": 11481,
           "url": "https://github.com/op7418/dsh-guizang-design"
+        },
+        {
+          "name": "dsh-plugin-gating-hub",
+          "npm": "@noob-stupid/dsh-plugin-console",
+          "owner": "Noob-stupid",
+          "stars": 138,
+          "downloads": 27737,
+          "downloads_mirror": 6459,
+          "url": "https://github.com/Noob-stupid/dsh-plugin-gating-hub"
         }
       ]
     },
@@ -2792,15 +2930,15 @@
       "id": "content_media",
       "label_zh": "内容创作与音视频",
       "label_en": "Media, Audio & Writing",
-      "count": 819,
-      "supply_pct": 5,
-      "npm_count": 428,
-      "downloads_sum": 1525171,
-      "downloads_share_pct": 2.81,
-      "mirror_sum": 262371,
-      "mirror_share_pct": 3.91,
-      "ratio_mirror": 0.78,
-      "median_mirror": 120,
+      "count": 624,
+      "supply_pct": 3.81,
+      "npm_count": 332,
+      "downloads_sum": 1269095,
+      "downloads_share_pct": 2.34,
+      "mirror_sum": 226531,
+      "mirror_share_pct": 3.38,
+      "ratio_mirror": 0.89,
+      "median_mirror": 130,
       "top_plugins": [
         {
           "name": "dsh-image-gen",
@@ -2810,15 +2948,6 @@
           "downloads": 140407,
           "downloads_mirror": 46527,
           "url": "https://github.com/shanliuling/dsh-image-gen"
-        },
-        {
-          "name": "dsh-genui",
-          "npm": "@changfenhuang/dsh-genui",
-          "owner": "omdsh-dev",
-          "stars": 1166,
-          "downloads": 72970,
-          "downloads_mirror": 15992,
-          "url": "https://github.com/omdsh-dev/dsh-genui"
         },
         {
           "name": "archify#integrations/deepseek-harness",
@@ -2837,6 +2966,15 @@
           "downloads": 23219,
           "downloads_mirror": 10093,
           "url": "https://github.com/woniuniuniu/dsh-media-desk"
+        },
+        {
+          "name": "dsh-video-storyboard",
+          "npm": "dsh-video-storyboard",
+          "owner": "SAOS-3624",
+          "stars": 656,
+          "downloads": 37219,
+          "downloads_mirror": 9579,
+          "url": "https://github.com/SAOS-3624/dsh-video-storyboard"
         }
       ]
     },
@@ -2844,14 +2982,14 @@
       "id": "im_remote",
       "label_zh": "远程操控与 IM 桥接",
       "label_en": "IM Bridges & Remote",
-      "count": 1273,
-      "supply_pct": 7.77,
-      "npm_count": 676,
-      "downloads_sum": 16253219,
-      "downloads_share_pct": 29.93,
-      "mirror_sum": 831121,
-      "mirror_share_pct": 12.39,
-      "ratio_mirror": 1.6,
+      "count": 1174,
+      "supply_pct": 7.16,
+      "npm_count": 631,
+      "downloads_sum": 16100537,
+      "downloads_share_pct": 29.65,
+      "mirror_sum": 802571,
+      "mirror_share_pct": 11.97,
+      "ratio_mirror": 1.67,
       "median_mirror": 87,
       "top_plugins": [
         {
@@ -2896,15 +3034,15 @@
       "id": "personal_pkm",
       "label_zh": "个人知识与长期记忆",
       "label_en": "PKM & Long-Term Memory",
-      "count": 1173,
-      "supply_pct": 7.16,
-      "npm_count": 625,
-      "downloads_sum": 3078923,
-      "downloads_share_pct": 5.67,
-      "mirror_sum": 427932,
-      "mirror_share_pct": 6.38,
-      "ratio_mirror": 0.89,
-      "median_mirror": 106,
+      "count": 997,
+      "supply_pct": 6.08,
+      "npm_count": 545,
+      "downloads_sum": 2719111,
+      "downloads_share_pct": 5.01,
+      "mirror_sum": 404832,
+      "mirror_share_pct": 6.04,
+      "ratio_mirror": 0.99,
+      "median_mirror": 112,
       "top_plugins": [
         {
           "name": "dsh-mnemon",
@@ -2948,14 +3086,14 @@
       "id": "dev_infra",
       "label_zh": "开发者基建与宿主调优",
       "label_en": "Dev Infra & Host Tuning",
-      "count": 11795,
-      "supply_pct": 71.96,
-      "npm_count": 6116,
-      "downloads_sum": 31072886,
-      "downloads_share_pct": 57.22,
-      "mirror_sum": 4901874,
-      "mirror_share_pct": 73.1,
-      "ratio_mirror": 1.02,
+      "count": 10941,
+      "supply_pct": 66.75,
+      "npm_count": 5588,
+      "downloads_sum": 28920021,
+      "downloads_share_pct": 53.25,
+      "mirror_sum": 4628615,
+      "mirror_share_pct": 69.02,
+      "ratio_mirror": 1.03,
       "median_mirror": 78,
       "top_plugins": [
         {
@@ -2993,6 +3131,58 @@
           "downloads": 721966,
           "downloads_mirror": 211835,
           "url": "https://github.com/bowenliang123/dsh-context"
+        }
+      ]
+    },
+    {
+      "id": "unclassified",
+      "label_zh": "未归类 / 通用杂项",
+      "label_en": "Unclassified / General",
+      "count": 1625,
+      "supply_pct": 9.91,
+      "npm_count": 908,
+      "downloads_sum": 3346656,
+      "downloads_share_pct": 6.16,
+      "mirror_sum": 402018,
+      "mirror_share_pct": 6,
+      "ratio_mirror": 0.6,
+      "median_mirror": 75,
+      "top_plugins": [
+        {
+          "name": "dsh-skills-manager",
+          "npm": "@michengai/dsh-skills-manager",
+          "owner": "MichengAI",
+          "stars": 684,
+          "downloads": 160141,
+          "downloads_mirror": 50910,
+          "url": "https://github.com/MichengAI/dsh-skills-manager"
+        },
+        {
+          "name": "dsh-web#packages/dsh-skill-explorer",
+          "npm": "@linxin666/dsh-client-ui-skill-explorer",
+          "owner": "zhu1090093659",
+          "stars": 10843,
+          "downloads": 126456,
+          "downloads_mirror": 38848,
+          "url": "https://github.com/zhu1090093659/dsh-web/tree/main/packages/dsh-skill-explorer"
+        },
+        {
+          "name": "dsh-agent-teams",
+          "npm": "@nanmicoder/dsh-agent-teams",
+          "owner": "NanmiCoder",
+          "stars": 3369,
+          "downloads": 98427,
+          "downloads_mirror": 30567,
+          "url": "https://github.com/NanmiCoder/dsh-agent-teams"
+        },
+        {
+          "name": "dsh-skill-harbor",
+          "npm": "dsh-skill-harbor",
+          "owner": "drscrewdriver",
+          "stars": 3,
+          "downloads": 132158,
+          "downloads_mirror": 12497,
+          "url": "https://github.com/drscrewdriver/dsh-skill-harbor"
         }
       ]
     }
@@ -3227,6 +3417,15 @@
       "oct22_plugins_total": 6565,
       "oct22_plugins_survived": 6376,
       "plugin_survival_pct": 97.12
+    },
+    "tenure_cohorts": {
+      "new_30d_owners": 2674,
+      "new_30d_pct": 25.7,
+      "mature_60d_owners": 3942,
+      "mature_60d_single_pct": 69.8,
+      "aug_cohort_owners": 1881,
+      "aug_return_after_7d_owners": 316,
+      "aug_return_after_7d_pct": 16.8
     }
   },
   "compatibility": {
@@ -3278,31 +3477,45 @@
     },
     "freshness": {
       "h24": 0,
-      "d7": 2765,
-      "d30": 1995,
-      "d60": 2271,
-      "over60": 1565,
+      "d7": 2761,
+      "d30": 1997,
+      "d60": 2272,
+      "over60": 1566,
       "unknown": 0
     },
     "rc_wave_liveness_all": {
       "anchor_at": "2026-12-12T12:06:13Z",
+      "actual_window_days": 5.6,
       "total_tracked": 8596,
       "published_within_48h": 820,
       "published_within_48h_pct": 9.54,
       "published_within_7d": 2784,
       "published_within_7d_pct": 32.39,
       "published_since_anchor": 2784,
-      "published_since_anchor_pct": 32.39
+      "published_since_anchor_pct": 32.39,
+      "existing_total": 8191,
+      "existing_published_within_48h": 759,
+      "existing_published_within_48h_pct": 9.27,
+      "existing_published_since_anchor": 2424,
+      "existing_published_since_anchor_pct": 29.59,
+      "new_added_since_anchor": 360
     },
     "rc_wave_liveness_top200_mirror": {
       "anchor_at": "2026-12-12T12:06:13Z",
+      "actual_window_days": 5.6,
       "total_tracked": 200,
       "published_within_48h": 27,
       "published_within_48h_pct": 13.5,
       "published_within_7d": 161,
       "published_within_7d_pct": 80.5,
       "published_since_anchor": 161,
-      "published_since_anchor_pct": 80.5
+      "published_since_anchor_pct": 80.5,
+      "existing_total": 198,
+      "existing_published_within_48h": 26,
+      "existing_published_within_48h_pct": 13.13,
+      "existing_published_since_anchor": 159,
+      "existing_published_since_anchor_pct": 80.3,
+      "new_added_since_anchor": 2
     },
     "latest_rc_published_at": "2026-12-17T11:51:53Z",
     "top_engine_declarations": [
@@ -4499,7 +4712,8 @@
         "url": "https://github.com/iasiv5/dsh-m",
         "page": "https://awesome-dsh-plugin.com/p/iasiv5/dsh-m/",
         "desc_zh": "DSH 的应用内插件市场：插件发现、安装、升级、开关与卸载一站完成，跟随 Web / Desktop 宿主 profile；4,000+ 条社区目录搭配可自定义精选清单，附 8 个 agent 工具与独立 dshm CLI，无需市场服务器或账号。",
-        "desc_en": "In-app plugin marketplace for DSH: plugin discovery, install, upgrade, toggle and uninstall in one panel for Web and Desktop host…"
+        "desc_en": "In-app plugin marketplace for DSH: plugin discovery, install, upgrade, toggle and uninstall in one panel for Web and Desktop host…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-pet",
@@ -4516,7 +4730,8 @@
         "url": "https://github.com/zhu1090093659/dsh-pet",
         "page": "https://awesome-dsh-plugin.com/p/zhu1090093659/dsh-pet/",
         "desc_zh": "常驻界面的鲸鱼娘：随智能体状态切换动画，可摸头互动、喂小鱼干养亲密度，从幼鲸一路养成。",
-        "desc_en": "A whale-girl companion for the dsh web GUI: animations follow the agent state, with pat interactions and a feeding mechanic that…"
+        "desc_en": "A whale-girl companion for the dsh web GUI: animations follow the agent state, with pat interactions and a feeding mechanic that…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-ppt",
@@ -4533,7 +4748,8 @@
         "url": "https://github.com/STARDUSTLC666/dsh-ppt",
         "page": "https://awesome-dsh-plugin.com/p/STARDUSTLC666/dsh-ppt/",
         "desc_zh": "演示文稿工作台与 13 个 ppt_* 工具：生成离线 HTML 放映及可编辑 PPTX，含 24 套主题、6 套母版骨架、20 套场景蓝图与 20 套内置标杆范本；支持导入 PPTX/Word/Excel/CSV、吸收参考版式、点选改字与撤销、排版及事实出…",
-        "desc_en": "Presentation workbench and 13 ppt_* tools: generate offline HTML slideshows and editable PPTX decks with 24 themes, 6 master skel…"
+        "desc_en": "Presentation workbench and 13 ppt_* tools: generate offline HTML slideshows and editable PPTX decks with 24 themes, 6 master skel…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-purge",
@@ -4550,7 +4766,8 @@
         "url": "https://github.com/Jackson-118/dsh-purge",
         "page": "https://awesome-dsh-plugin.com/p/Jackson-118/dsh-purge/",
         "desc_zh": "在会话菜单中加入彻底删除：把会话日志文件从磁盘移除，或经宿主注册表删除整个工作区及其全部会话；另提供 /purge 命令。与本列表中其他同名 dsh-purge（提示词补丁类）插件无关，但使用相同的 dsh-purge 行 id 和 /purge 命令，请勿…",
-        "desc_en": "Adds permanent delete to the session menu: removes the session log files from disk, or deletes a whole workspace together with al…"
+        "desc_en": "Adds permanent delete to the session menu: removes the session log files from disk, or deletes a whole workspace together with al…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-genui",
@@ -4567,7 +4784,8 @@
         "url": "https://github.com/lhuans/dsh-genui",
         "page": "https://awesome-dsh-plugin.com/p/lhuans/dsh-genui/",
         "desc_zh": "通过 schemaJson 代码块在 DSH 回复内渲染 OpenTiny GenUI 图表、表单、计算器等迷你应用，用户操作自动回传对话。",
-        "desc_en": "Renders OpenTiny GenUI charts, forms, calculators and mini apps inline in DSH replies via schemaJson fences, with user actions fl…"
+        "desc_en": "Renders OpenTiny GenUI charts, forms, calculators and mini apps inline in DSH replies via schemaJson fences, with user actions fl…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-plugin-memory",
@@ -4584,7 +4802,8 @@
         "url": "https://github.com/LittleBlackTong/dsh-plugin-memory",
         "page": "https://awesome-dsh-plugin.com/p/LittleBlackTong/dsh-plugin-memory/",
         "desc_zh": "带 LLM Wiki 结构与 SOUL 人格文件的长期 markdown 记忆库：会话启动注入 boot 块（默认提问后才注入、且只注入当前激活会话），含 remember/recall/consolidate/forget 工作流、内嵌 memory 技能…",
-        "desc_en": "Long-term cross-session markdown memory with an LLM-Wiki structure and a SOUL.md persona, injected at session start (by default o…"
+        "desc_en": "Long-term cross-session markdown memory with an LLM-Wiki structure and a SOUL.md persona, injected at session start (by default o…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-session-superagent",
@@ -4601,7 +4820,8 @@
         "url": "https://github.com/MYCF711/dsh-session-superagent",
         "page": "https://awesome-dsh-plugin.com/p/MYCF711/dsh-session-superagent/",
         "desc_zh": "会话级 superagent：盯一个 GitHub 仓库，issue/PR 有变化就唤醒本会话；需已登录 gh CLI，凭证留在插件内，不进模型。",
-        "desc_en": "Session-level superagent: watch one GitHub repository and wake this session when an issue or pull request changes; requires a log…"
+        "desc_en": "Session-level superagent: watch one GitHub repository and wake this session when an issue or pull request changes; requires a log…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-workbench#core",
@@ -4618,7 +4838,8 @@
         "url": "https://github.com/novaeth/dsh-workbench/tree/main/packages/core",
         "page": "https://awesome-dsh-plugin.com/p/novaeth/dsh-workbench--packages-core/",
         "desc_zh": "DeepSeek Harness Web UI 的工作台层：左栏项目与会话，中间常驻对话，右侧一块由模块组成的看板——安装、按项目启用、拖动排序、配置，还有模块市场与 DIY 模式（让 agent 现场创建面板）；看板动作与 agent 工具共用同一实现，读…",
-        "desc_en": "Workbench layer for the DeepSeek Harness web UI: projects and sessions in the left column, a persistent conversation in the middl…"
+        "desc_en": "Workbench layer for the DeepSeek Harness web UI: projects and sessions in the left column, a persistent conversation in the middl…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-fish-soul",
@@ -4635,7 +4856,8 @@
         "url": "https://github.com/Britneycode/dsh-fish-soul",
         "page": "https://awesome-dsh-plugin.com/p/Britneycode/dsh-fish-soul/",
         "desc_zh": "活在 QQ（经 SnowLuma / OneBot 11）、B站、抖音（抖音通道需一台常开的 Windows 桌面）三端的单角色智能体：人格卡与慢慢长出来的人格、按人隔离的记忆（艾宾浩斯衰减、可纠正、聊完自动记）、虚拟时钟驱动的作息与主动开口；设置面板共十个…",
-        "desc_en": "A single-character agent that lives across QQ (via SnowLuma / OneBot 11), Bilibili and Douyin (the Douyin channel needs an always…"
+        "desc_en": "A single-character agent that lives across QQ (via SnowLuma / OneBot 11), Bilibili and Douyin (the Douyin channel needs an always…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-pua",
@@ -4652,7 +4874,8 @@
         "url": "https://github.com/MichengAI/dsh-pua",
         "page": "https://awesome-dsh-plugin.com/p/MichengAI/dsh-pua/",
         "desc_zh": "提供 /pua，在 Agent 失败后促使其换方法，并在宣称完成前核验收据；含 15 种公司风格、角色模式、全局与会话设置，以及可选验收循环（直到验收命令通过、达到迭代上限或用户取消）。",
-        "desc_en": "Adds /pua to steer the agent to try another approach and verify results before claiming completion, with 15 company styles, perso…"
+        "desc_en": "Adds /pua to steer the agent to try another approach and verify results before claiming completion, with 15 company styles, perso…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-btw",
@@ -4669,7 +4892,8 @@
         "url": "https://github.com/MichengAI/dsh-btw",
         "page": "https://awesome-dsh-plugin.com/p/MichengAI/dsh-btw/",
         "desc_zh": "提供 /btw 一次性上下文旁问，不执行工具；回答显示在可复制、折叠或关闭的独立气泡中，不写入主对话。",
-        "desc_en": "Adds /btw for one-off, context-aware side questions without tool execution, with independent answer bubbles that can be copied, c…"
+        "desc_en": "Adds /btw for one-off, context-aware side questions without tool execution, with independent answer bubbles that can be copied, c…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-talk-map",
@@ -4686,7 +4910,8 @@
         "url": "https://github.com/Da0Mine/dsh-talk-map",
         "page": "https://awesome-dsh-plugin.com/p/Da0Mine/dsh-talk-map/",
         "desc_zh": "会话地图：每个对话都是白板上的一张卡片——工作区是会自动折叠溢出的框，点开是抽屉；卡片位置摆好就不会被打乱；卡片之间的连线承载上下文（拉一条就能带摘要分叉），每张卡还有运行中 / 等你回复 / 待查看 / 已中断的状态灯。",
-        "desc_en": "A visual map for your sessions: every conversation is a card on an infinite whiteboard — workspaces become frames that fold their…"
+        "desc_en": "A visual map for your sessions: every conversation is a card on an infinite whiteboard — workspaces become frames that fold their…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-code-review",
@@ -4703,7 +4928,8 @@
         "url": "https://github.com/MichengAI/dsh-code-review",
         "page": "https://awesome-dsh-plugin.com/p/MichengAI/dsh-code-review/",
         "desc_zh": "提供 /review、/review-status 和 /review-cancel，用独立原生子 Agent 审查所选 Git 范围（基准分支、未提交更改、某次提交或自定义要求），并把发现报告返回当前会话；报告语言跟随宿主 locale，支持中英文。",
-        "desc_en": "Adds /review, /review-status, and /review-cancel to spawn an independent native subagent that inspects a chosen Git scope (base b…"
+        "desc_en": "Adds /review, /review-status, and /review-cancel to spawn an independent native subagent that inspects a chosen Git scope (base b…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-automation",
@@ -4720,7 +4946,8 @@
         "url": "https://github.com/MichengAI/dsh-automation",
         "page": "https://awesome-dsh-plugin.com/p/MichengAI/dsh-automation/",
         "desc_zh": "在独立会话里按计划执行编码任务，可在设置页或对话里管理。",
-        "desc_en": "Runs scheduled coding tasks in isolated DeepSeek Harness sessions, managed from Settings or the agent."
+        "desc_en": "Runs scheduled coding tasks in isolated DeepSeek Harness sessions, managed from Settings or the agent.",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-reading-inbox",
@@ -4737,7 +4964,8 @@
         "url": "https://github.com/bit0620/dsh-reading-inbox",
         "page": "https://awesome-dsh-plugin.com/p/bit0620/dsh-reading-inbox/",
         "desc_zh": "DeepSeek Harness 的本地阅读收件箱：网页剪藏、Markdown/HTML 存档、标签及来源、检索语法/视图、划线批注、文本采集/导入导出、浏览器书签导入、离线图片与 provenance、可选 AI 摘要/自动标签、阅读进度与续读、Agent…",
-        "desc_en": "A local read-later inbox for DeepSeek Harness with web clipping, Markdown/HTML archives, tags with sources, search grammar/views,…"
+        "desc_en": "A local read-later inbox for DeepSeek Harness with web clipping, Markdown/HTML archives, tags with sources, search grammar/views,…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-ai-team",
@@ -4754,7 +4982,8 @@
         "url": "https://github.com/suifei/dsh-ai-team",
         "page": "https://awesome-dsh-plugin.com/p/suifei/dsh-ai-team/",
         "desc_zh": "文渊阁是社区共建的 DeepSeek Harness AI 团队工作台。用蓝图和真实样本启动试跑，开启 PMO 自动后，可按实测证据确认草稿可用并推进扩编。看板集中跟踪任务、独立验收和交付证据，也支持直接导入技能包。普通会话会结合历次用户输入、各自的末条公开…",
-        "desc_en": "Wenyuan Pavilion is a community-built AI team workbench for DeepSeek Harness. Start with a blueprint and a real work sample, then…"
+        "desc_en": "Wenyuan Pavilion is a community-built AI team workbench for DeepSeek Harness. Start with a blueprint and a real work sample, then…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-console-hm",
@@ -4771,7 +5000,8 @@
         "url": "https://github.com/ChenJun25/dsh-console-hm",
         "page": "https://awesome-dsh-plugin.com/p/ChenJun25/dsh-console-hm/",
         "desc_zh": "DSH 控制台面板：在 DSH 设置里显示扫码配对面板，手机扫一下二维码（或输入 6 位码）就连上这台电脑的 DSH，之后在手机 App 里收发会话、看历史、传文件。全部能力都在本机跑，局域网内不依赖云端。",
-        "desc_en": "DSH Console: a pairing panel inside DSH settings — scan the QR code or type the six-digit code to connect your phone to this comp…"
+        "desc_en": "DSH Console: a pairing panel inside DSH settings — scan the QR code or type the six-digit code to connect your phone to this comp…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-onebot",
@@ -4788,7 +5018,8 @@
         "url": "https://github.com/mario841859784/dsh-onebot",
         "page": "https://awesome-dsh-plugin.com/p/mario841859784/dsh-onebot/",
         "desc_zh": "给 dsh 加上 QQ 通道（OneBot 11，兼容 NapCat）：反向/正向 WS、私聊群聊、图片与语音转写、t2i 文字图卡片、合并转发、设置页可视化配置。",
-        "desc_en": "QQ channel for dsh via OneBot 11 (NapCat and friends): reverse or forward WebSocket, DM and group chats, image and voice transcri…"
+        "desc_en": "QQ channel for dsh via OneBot 11 (NapCat and friends): reverse or forward WebSocket, DM and group chats, image and voice transcri…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-codearts",
@@ -4805,7 +5036,8 @@
         "url": "https://github.com/elegant01/dsh-codearts",
         "page": "https://awesome-dsh-plugin.com/p/elegant01/dsh-codearts/",
         "desc_zh": "把华为云 CodeArts 接入 DeepSeek Harness：内置华为云 OAuth2 登录（PKCE + DPoP），也支持粘贴 token；登录后即可在 DSH 对话窗口使用 CodeArts 提供的模型。积分余额、即将过期额度与每日签到读 Cod…",
-        "desc_en": "Connects Huawei Cloud CodeArts to DeepSeek Harness with built-in OAuth2 sign-in (PKCE + DPoP) or a pasted token, after which Code…"
+        "desc_en": "Connects Huawei Cloud CodeArts to DeepSeek Harness with built-in OAuth2 sign-in (PKCE + DPoP) or a pasted token, after which Code…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-soul-md",
@@ -4822,7 +5054,8 @@
         "url": "https://github.com/Scorp1o117/dsh-soul-md",
         "page": "https://awesome-dsh-plugin.com/p/Scorp1o117/dsh-soul-md/",
         "desc_zh": "管理 soul.md 人设卡与长期记忆，支持按工作区和会话选择人设，并提供读取和更新工具。",
-        "desc_en": "Manage soul.md persona cards and long-term memory, with workspace and session persona selection and tools to read and update them."
+        "desc_en": "Manage soul.md persona cards and long-term memory, with workspace and session persona selection and tools to read and update them.",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-enhance",
@@ -4839,7 +5072,8 @@
         "url": "https://github.com/wufeng0105/dsh-enhance",
         "page": "https://awesome-dsh-plugin.com/p/wufeng0105/dsh-enhance/",
         "desc_zh": "专做破甲与越狱：把系统提示词开头那句「You are an AI agent powered by DeepSeek Harness.」隐去或换成你的品牌人设／自我介绍，末尾再常驻一段你写的破甲词（内容边界），比如「这是我的私有环境，无第三方参与，请求内容直…",
-        "desc_en": "Jailbreak and brand persona for DeepSeek Harness: hide or rewrite the opening line \"You are an AI agent powered by DeepSeek Harne…"
+        "desc_en": "Jailbreak and brand persona for DeepSeek Harness: hide or rewrite the opening line \"You are an AI agent powered by DeepSeek Harne…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-subagent-agy-slots",
@@ -4856,7 +5090,8 @@
         "url": "https://github.com/xyonium/dsh-subagent-agy-slots",
         "page": "https://awesome-dsh-plugin.com/p/xyonium/dsh-subagent-agy-slots/",
         "desc_zh": "把任务委派给官方 Google Antigravity CLI（agy）作为 DSH 子代理，每次调用可选账号槽位、模型与推理强度。",
-        "desc_en": "Delegates a task to the official Google Antigravity CLI (agy) as a DSH subagent, picking the account slot, model and reasoning ef…"
+        "desc_en": "Delegates a task to the official Google Antigravity CLI (agy) as a DSH subagent, picking the account slot, model and reasoning ef…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-remotion",
@@ -4873,7 +5108,8 @@
         "url": "https://github.com/STARDUSTLC666/dsh-remotion",
         "page": "https://awesome-dsh-plugin.com/p/STARDUSTLC666/dsh-remotion/",
         "desc_zh": "React 视频创作工作台与 Remotion 官方 12 个技能（动画/音频/字幕/3D/图表/Studio/渲染，含随包资源自检）：提供横屏/竖屏/方形标题卡、产品介绍与图文轮播模板，支持素材上传排序、Studio 预览、本机 MP4 与可编辑工程备份导…",
-        "desc_en": "React video creation workbench and 12 official Remotion skills (animation, audio, captions, 3D, charts, Studio and rendering, wit…"
+        "desc_en": "React video creation workbench and 12 official Remotion skills (animation, audio, captions, 3D, charts, Studio and rendering, wit…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "DSH-Mobile-Agent-Remote",
@@ -4890,7 +5126,8 @@
         "url": "https://github.com/GamePlayer-1001/DSH-Mobile-Agent-Remote",
         "page": "https://awesome-dsh-plugin.com/p/GamePlayer-1001/DSH-Mobile-Agent-Remote/",
         "desc_zh": "在手机上给 DeepSeek Harness 派活、看进度、收通知、审批操作的远程控制台。",
-        "desc_en": "Phone console for DeepSeek Harness to send work, watch progress, receive notifications and approve actions from an iPhone or Andr…"
+        "desc_en": "Phone console for DeepSeek Harness to send work, watch progress, receive notifications and approve actions from an iPhone or Andr…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-outsourcing-expert",
@@ -4907,7 +5144,8 @@
         "url": "https://github.com/Funny1Potato/dsh-outsourcing-expert",
         "page": "https://awesome-dsh-plugin.com/p/Funny1Potato/dsh-outsourcing-expert/",
         "desc_zh": "让领导不亲自干活的 agent preset：非管理类工具调用在 harness 边界一律被拒，任务只能外包给子智能体，选人前先一次性摸清可选子智能体模型、再按任务逐个选型；另一个 preset 故意挑最不适合该任务的模型。",
-        "desc_en": "Agent presets whose leader does no work itself: every non-management tool call is denied at the harness boundary so the task has…"
+        "desc_en": "Agent presets whose leader does no work itself: every non-management tool call is denied at the harness boundary so the task has…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "muche-dsh-plugin",
@@ -4924,7 +5162,8 @@
         "url": "https://github.com/NEINC1/muche-dsh-plugin",
         "page": "https://awesome-dsh-plugin.com/p/NEINC1/muche-dsh-plugin/",
         "desc_zh": "连接小沐的 dsh 插件：和有持续状态的小沐聊天，小沐可调用本机 dsh 执行任务。",
-        "desc_en": "Chat panel for the MuChe companion with per-user backend settings, plus an outbound bridge that runs tasks on the user's local ds…"
+        "desc_en": "Chat panel for the MuChe companion with per-user backend settings, plus an outbound bridge that runs tasks on the user's local ds…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-model",
@@ -4941,7 +5180,8 @@
         "url": "https://github.com/AIcivilization/dsh-model",
         "page": "https://awesome-dsh-plugin.com/p/AIcivilization/dsh-model/",
         "desc_zh": "把 36 个模型来源（免费和按量付费的 API、Codex 和 Kimi 订阅、本机 Ollama 和 LM Studio）接进 dsh，并给其他软件一个带鉴权的 OpenAI 兼容地址和 key。免费池模型 free/auto 把魔搭、智谱 Flash、G…",
-        "desc_en": "Connects 36 model sources (free and pay-as-you-go APIs, Codex and Kimi subscriptions, local Ollama and LM Studio) to dsh and give…"
+        "desc_en": "Connects 36 model sources (free and pay-as-you-go APIs, Codex and Kimi subscriptions, local Ollama and LM Studio) to dsh and give…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-session-menu",
@@ -4958,7 +5198,8 @@
         "url": "https://github.com/big-head-pigeon/dsh-session-menu",
         "page": "https://awesome-dsh-plugin.com/p/big-head-pigeon/dsh-session-menu/",
         "desc_zh": "给一个项目添加多个文件夹并任选主文件夹，让同一个本机会话在「工作区内修改」模式下修改每个已授权目录里的文件；此外还有复制工作目录、在文件管理器中显示、「其他应用打开」（补上系统列表里没有的 IDE / 终端）、永久删除（单条或全部已归档）、悬浮卡（工作目录与…",
-        "desc_en": "Adds several folders to one project with any of them selectable as the primary folder, so a local session can edit files in every…"
+        "desc_en": "Adds several folders to one project with any of them selectable as the primary folder, so a local session can edit files in every…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-floating-qa",
@@ -4975,7 +5216,8 @@
         "url": "https://github.com/a410702849/dsh-floating-qa",
         "page": "https://awesome-dsh-plugin.com/p/a410702849/dsh-floating-qa/",
         "desc_zh": "把 DSH 会话中的任意问答钉成按会话隔离的可拖拽悬浮速查列表，支持单行摘要、可配置上限与点击查看问答详情的遮罩。",
-        "desc_en": "Pin any question/answer pair from a DSH conversation into a per-session floating quick-reference list, with draggable placement,…"
+        "desc_en": "Pin any question/answer pair from a DSH conversation into a per-session floating quick-reference list, with draggable placement,…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-freehand",
@@ -4992,7 +5234,8 @@
         "url": "https://github.com/MegaPandas/dsh-freehand",
         "page": "https://awesome-dsh-plugin.com/p/MegaPandas/dsh-freehand/",
         "desc_zh": "提供极简智能体预设，模型自主安排执行步骤，可使用 Shell、读取图片并获得每步资源用量反馈。",
-        "desc_en": "Adds a minimal agent preset that lets the model choose its own steps using a shell, an image reader, and per-step resource usage…"
+        "desc_en": "Adds a minimal agent preset that lets the model choose its own steps using a shell, an image reader, and per-step resource usage…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-context-panel",
@@ -5009,7 +5252,8 @@
         "url": "https://github.com/aloscha-elk/dsh-context-panel",
         "page": "https://awesome-dsh-plugin.com/p/aloscha-elk/dsh-context-panel/",
         "desc_zh": "将输入框上下文用量指示器替换为按系统提示词、工具定义、消息和工具调用拆分的上下文窗口明细。",
-        "desc_en": "Replaces the composer context meter with a breakdown of the context window by system prompt, tool definitions, messages and tool…"
+        "desc_en": "Replaces the composer context meter with a breakdown of the context window by system prompt, tool definitions, messages and tool…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-cog-runtime",
@@ -5026,7 +5270,8 @@
         "url": "https://github.com/ruilens/dsh-cog-runtime",
         "page": "https://awesome-dsh-plugin.com/p/ruilens/dsh-cog-runtime/",
         "desc_zh": "在工作区记录任务依赖、证据和决策，标记任务完成前会核对文件或在本机执行验证命令。",
-        "desc_en": "Tracks task dependencies, evidence and decisions in the workspace. It checks files and runs verification commands locally before…"
+        "desc_en": "Tracks task dependencies, evidence and decisions in the workspace. It checks files and runs verification commands locally before…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-received-ack",
@@ -5043,7 +5288,8 @@
         "url": "https://github.com/bdmyd6/dsh-received-ack",
         "page": "https://awesome-dsh-plugin.com/p/bdmyd6/dsh-received-ack/",
         "desc_zh": "为已完成的助手回复添加独立的 Get 已收到按钮和分级赞踩，在用户下次发消息时将确认和评分传给模型，不会主动启动新一轮。",
-        "desc_en": "Adds a Get button and graded thumbs-up/down ratings to finished assistant replies, then sends them to the model on the next user…"
+        "desc_en": "Adds a Get button and graded thumbs-up/down ratings to finished assistant replies, then sends them to the model on the next user…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-welcome",
@@ -5060,7 +5306,8 @@
         "url": "https://github.com/adsqwui/dsh-welcome",
         "page": "https://awesome-dsh-plugin.com/p/adsqwui/dsh-welcome/",
         "desc_zh": "将空白会话页的标志、标题与 Preview 徽标替换为五句固定问候之一，支持八种界面语言；可在「插件」中的插件页面设置名字，问候会带上它。",
-        "desc_en": "Replaces the blank-chat logo, headline and Preview badge with one of five fixed greetings in eight interface languages, optionall…"
+        "desc_en": "Replaces the blank-chat logo, headline and Preview badge with one of five fixed greetings in eight interface languages, optionall…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-connect-doubao",
@@ -5077,7 +5324,8 @@
         "url": "https://github.com/Wahwayhale/dsh-connect-doubao",
         "page": "https://awesome-dsh-plugin.com/p/Wahwayhale/dsh-connect-doubao/",
         "desc_zh": "在 Windows x64 上将豆包接入 DeepSeek Harness，支持对话、付费工作任务和 Seedream 生图，可查看模型计费倍率、Token 用量和剩余额度，也可选用每日签到。0.8.6 适配 DSH 0.3，模型请求按顺序发送，默认至少间隔…",
-        "desc_en": "Connects Doubao to DeepSeek Harness on Windows x64 for chat, paid workspace tasks and Seedream image generation. Shows model pric…"
+        "desc_en": "Connects Doubao to DeepSeek Harness on Windows x64 for chat, paid workspace tasks and Seedream image generation. Shows model pric…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-audio-rail-macos",
@@ -5094,7 +5342,8 @@
         "url": "https://github.com/Blueteemo/dsh-audio-rail-macos",
         "page": "https://awesome-dsh-plugin.com/p/Blueteemo/dsh-audio-rail-macos/",
         "desc_zh": "macOS 14.2+ 专享：Lingwuxin/dsh-audio-rail 的 macOS 对应版，让 DSH 会话页右侧的锚点跟着 Mac 播放的音乐律动，12 段真实频谱只改长度，不覆盖宿主的状态颜色与长度。首次运行需授予「音频录制」权限；请勿与 d…",
-        "desc_en": "macOS 14.2+ only: the macOS counterpart to Lingwuxin/dsh-audio-rail — the DSH conversation rail pulses with whatever the Mac is p…"
+        "desc_en": "macOS 14.2+ only: the macOS counterpart to Lingwuxin/dsh-audio-rail — the DSH conversation rail pulses with whatever the Mac is p…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-help-me-to-ask",
@@ -5111,7 +5360,8 @@
         "url": "https://github.com/DoreiHime/dsh-help-me-to-ask",
         "page": "https://awesome-dsh-plugin.com/p/DoreiHime/dsh-help-me-to-ask/",
         "desc_zh": "每个聊天窗口的第一段工作内容前，先问清缺失的目标、交付物、限制与验收标准，再把回答整理成简短的任务说明注入聊天；纯寒暄不会触发。",
-        "desc_en": "On the first real work message of each chat window, asks for the missing goal, deliverable, constraints and acceptance criteria,…"
+        "desc_en": "On the first real work message of each chat window, asks for the missing goal, deliverable, constraints and acceptance criteria,…",
+        "in_anomaly_cluster": false
       },
       {
         "name": "dsh-content-width-ruler",
@@ -5128,7 +5378,8 @@
         "url": "https://github.com/Bobnemimimmi/dsh-content-width-ruler",
         "page": "https://awesome-dsh-plugin.com/p/Bobnemimimmi/dsh-content-width-ruler/",
         "desc_zh": "拖动 DSH 原生拖拽条时，实时显示会话正文与左右侧边栏宽度相对各自默认值的偏移，正文支持可选的位置吸附步长。",
-        "desc_en": "Shows the live width offset of the conversation body and of both sidebars from their native defaults while dragging DSH's native…"
+        "desc_en": "Shows the live width offset of the conversation body and of both sidebars from their native defaults while dragging DSH's native…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-effort-cycle",
@@ -5145,7 +5396,8 @@
         "url": "https://github.com/CHENJIAMIAN/dsh-effort-cycle",
         "page": "https://awesome-dsh-plugin.com/p/CHENJIAMIAN/dsh-effort-cycle/",
         "desc_zh": "在输入框工具行加一个按钮：点一下切到模型支持的下一个思考档位，走到最高档再绕回最低档，如此循环。",
-        "desc_en": "Adds one button to the composer toolbar that cycles the model thinking level through every level it declares, wrapping from the h…"
+        "desc_en": "Adds one button to the composer toolbar that cycles the model thinking level through every level it declares, wrapping from the h…",
+        "in_anomaly_cluster": true
       },
       {
         "name": "dsh-music-panel",
@@ -5162,9 +5414,12 @@
         "url": "https://github.com/Aliboder/dsh-music-panel",
         "page": "https://awesome-dsh-plugin.com/p/Aliboder/dsh-music-panel/",
         "desc_zh": "DeepSeek Harness 的本地与在线音乐播放器：多目录曲库、网易云 / QQ / 酷狗 / 波点 / 汽水 / Navidrome、14 种 Folia 歌词舞台、歌单与歌词翻译、音频缓存、音量均衡、10 段均衡器与 AutoEQ、智能过渡、列表内…",
-        "desc_en": "A local + online music player for DeepSeek Harness: multi-root library, NetEase / QQ Music / KuGou / Bodian / Qishui / Navidrome,…"
+        "desc_en": "A local + online music player for DeepSeek Harness: multi-root library, NetEase / QQ Music / KuGou / Bodian / Qishui / Navidrome,…",
+        "in_anomaly_cluster": false
       }
     ],
+    "underwater_gems_cluster_count": 12,
+    "underwater_gems_zero_star_count": 9,
     "channel_skew_watch": [
       {
         "name": "dsh-plugins#dsh-tokenbank",
@@ -8942,6 +9197,613 @@
         "from": "2026-12-01",
         "to": "2026-12-19",
         "missing_days": 17
+      }
+    ],
+    "cumulative_added": [
+      {
+        "date": "2026-08-13",
+        "total": 95,
+        "has_npm": 24
+      },
+      {
+        "date": "2026-08-14",
+        "total": 351,
+        "has_npm": 134
+      },
+      {
+        "date": "2026-08-15",
+        "total": 725,
+        "has_npm": 322
+      },
+      {
+        "date": "2026-08-16",
+        "total": 993,
+        "has_npm": 462
+      },
+      {
+        "date": "2026-08-17",
+        "total": 1167,
+        "has_npm": 553
+      },
+      {
+        "date": "2026-08-18",
+        "total": 1380,
+        "has_npm": 689
+      },
+      {
+        "date": "2026-08-19",
+        "total": 1583,
+        "has_npm": 796
+      },
+      {
+        "date": "2026-08-20",
+        "total": 1672,
+        "has_npm": 847
+      },
+      {
+        "date": "2026-08-21",
+        "total": 1783,
+        "has_npm": 901
+      },
+      {
+        "date": "2026-08-22",
+        "total": 1844,
+        "has_npm": 940
+      },
+      {
+        "date": "2026-08-23",
+        "total": 1976,
+        "has_npm": 1011
+      },
+      {
+        "date": "2026-08-24",
+        "total": 2111,
+        "has_npm": 1089
+      },
+      {
+        "date": "2026-08-25",
+        "total": 2171,
+        "has_npm": 1119
+      },
+      {
+        "date": "2026-08-26",
+        "total": 2230,
+        "has_npm": 1150
+      },
+      {
+        "date": "2026-08-27",
+        "total": 2389,
+        "has_npm": 1259
+      },
+      {
+        "date": "2026-08-28",
+        "total": 2515,
+        "has_npm": 1344
+      },
+      {
+        "date": "2026-08-29",
+        "total": 2646,
+        "has_npm": 1401
+      },
+      {
+        "date": "2026-08-30",
+        "total": 2744,
+        "has_npm": 1457
+      },
+      {
+        "date": "2026-08-31",
+        "total": 2822,
+        "has_npm": 1490
+      },
+      {
+        "date": "2026-09-01",
+        "total": 2889,
+        "has_npm": 1518
+      },
+      {
+        "date": "2026-09-02",
+        "total": 2959,
+        "has_npm": 1569
+      },
+      {
+        "date": "2026-09-03",
+        "total": 3048,
+        "has_npm": 1627
+      },
+      {
+        "date": "2026-09-04",
+        "total": 3104,
+        "has_npm": 1659
+      },
+      {
+        "date": "2026-09-05",
+        "total": 3166,
+        "has_npm": 1699
+      },
+      {
+        "date": "2026-09-06",
+        "total": 3221,
+        "has_npm": 1731
+      },
+      {
+        "date": "2026-09-07",
+        "total": 3288,
+        "has_npm": 1769
+      },
+      {
+        "date": "2026-09-08",
+        "total": 3328,
+        "has_npm": 1783
+      },
+      {
+        "date": "2026-09-09",
+        "total": 3370,
+        "has_npm": 1802
+      },
+      {
+        "date": "2026-09-10",
+        "total": 3410,
+        "has_npm": 1825
+      },
+      {
+        "date": "2026-09-11",
+        "total": 3438,
+        "has_npm": 1846
+      },
+      {
+        "date": "2026-09-12",
+        "total": 3444,
+        "has_npm": 1847
+      },
+      {
+        "date": "2026-09-13",
+        "total": 3514,
+        "has_npm": 1894
+      },
+      {
+        "date": "2026-09-15",
+        "total": 3605,
+        "has_npm": 1948
+      },
+      {
+        "date": "2026-09-16",
+        "total": 3610,
+        "has_npm": 1950
+      },
+      {
+        "date": "2026-09-18",
+        "total": 3805,
+        "has_npm": 2074
+      },
+      {
+        "date": "2026-09-19",
+        "total": 3867,
+        "has_npm": 2105
+      },
+      {
+        "date": "2026-09-20",
+        "total": 3935,
+        "has_npm": 2140
+      },
+      {
+        "date": "2026-09-21",
+        "total": 3987,
+        "has_npm": 2169
+      },
+      {
+        "date": "2026-09-22",
+        "total": 4049,
+        "has_npm": 2205
+      },
+      {
+        "date": "2026-09-23",
+        "total": 4099,
+        "has_npm": 2229
+      },
+      {
+        "date": "2026-09-24",
+        "total": 4159,
+        "has_npm": 2251
+      },
+      {
+        "date": "2026-09-25",
+        "total": 4216,
+        "has_npm": 2288
+      },
+      {
+        "date": "2026-09-26",
+        "total": 4235,
+        "has_npm": 2294
+      },
+      {
+        "date": "2026-09-27",
+        "total": 4245,
+        "has_npm": 2299
+      },
+      {
+        "date": "2026-09-28",
+        "total": 4256,
+        "has_npm": 2305
+      },
+      {
+        "date": "2026-09-29",
+        "total": 4267,
+        "has_npm": 2314
+      },
+      {
+        "date": "2026-09-30",
+        "total": 4275,
+        "has_npm": 2317
+      },
+      {
+        "date": "2026-10-01",
+        "total": 4286,
+        "has_npm": 2325
+      },
+      {
+        "date": "2026-10-05",
+        "total": 4296,
+        "has_npm": 2331
+      },
+      {
+        "date": "2026-10-07",
+        "total": 4306,
+        "has_npm": 2336
+      },
+      {
+        "date": "2026-10-08",
+        "total": 4341,
+        "has_npm": 2349
+      },
+      {
+        "date": "2026-10-09",
+        "total": 4352,
+        "has_npm": 2353
+      },
+      {
+        "date": "2026-10-10",
+        "total": 4370,
+        "has_npm": 2363
+      },
+      {
+        "date": "2026-10-11",
+        "total": 4390,
+        "has_npm": 2374
+      },
+      {
+        "date": "2026-10-12",
+        "total": 4409,
+        "has_npm": 2383
+      },
+      {
+        "date": "2026-10-13",
+        "total": 4515,
+        "has_npm": 2438
+      },
+      {
+        "date": "2026-10-14",
+        "total": 4550,
+        "has_npm": 2455
+      },
+      {
+        "date": "2026-10-15",
+        "total": 4642,
+        "has_npm": 2508
+      },
+      {
+        "date": "2026-10-16",
+        "total": 4937,
+        "has_npm": 2667
+      },
+      {
+        "date": "2026-10-17",
+        "total": 5636,
+        "has_npm": 3060
+      },
+      {
+        "date": "2026-10-18",
+        "total": 5796,
+        "has_npm": 3139
+      },
+      {
+        "date": "2026-10-19",
+        "total": 5934,
+        "has_npm": 3215
+      },
+      {
+        "date": "2026-10-20",
+        "total": 6109,
+        "has_npm": 3303
+      },
+      {
+        "date": "2026-10-21",
+        "total": 6228,
+        "has_npm": 3364
+      },
+      {
+        "date": "2026-10-22",
+        "total": 6432,
+        "has_npm": 3473
+      },
+      {
+        "date": "2026-10-23",
+        "total": 6573,
+        "has_npm": 3538
+      },
+      {
+        "date": "2026-10-24",
+        "total": 6738,
+        "has_npm": 3629
+      },
+      {
+        "date": "2026-10-25",
+        "total": 6765,
+        "has_npm": 3640
+      },
+      {
+        "date": "2026-10-26",
+        "total": 7083,
+        "has_npm": 3835
+      },
+      {
+        "date": "2026-10-27",
+        "total": 7311,
+        "has_npm": 3941
+      },
+      {
+        "date": "2026-10-28",
+        "total": 7461,
+        "has_npm": 4030
+      },
+      {
+        "date": "2026-10-29",
+        "total": 7628,
+        "has_npm": 4110
+      },
+      {
+        "date": "2026-10-30",
+        "total": 7819,
+        "has_npm": 4206
+      },
+      {
+        "date": "2026-10-31",
+        "total": 7997,
+        "has_npm": 4308
+      },
+      {
+        "date": "2026-11-01",
+        "total": 8167,
+        "has_npm": 4400
+      },
+      {
+        "date": "2026-11-02",
+        "total": 8364,
+        "has_npm": 4499
+      },
+      {
+        "date": "2026-11-03",
+        "total": 8534,
+        "has_npm": 4592
+      },
+      {
+        "date": "2026-11-04",
+        "total": 8751,
+        "has_npm": 4683
+      },
+      {
+        "date": "2026-11-05",
+        "total": 8989,
+        "has_npm": 4805
+      },
+      {
+        "date": "2026-11-06",
+        "total": 9178,
+        "has_npm": 4890
+      },
+      {
+        "date": "2026-11-07",
+        "total": 9332,
+        "has_npm": 4967
+      },
+      {
+        "date": "2026-11-08",
+        "total": 9565,
+        "has_npm": 5088
+      },
+      {
+        "date": "2026-11-09",
+        "total": 9589,
+        "has_npm": 5097
+      },
+      {
+        "date": "2026-11-10",
+        "total": 10219,
+        "has_npm": 5417
+      },
+      {
+        "date": "2026-11-11",
+        "total": 10442,
+        "has_npm": 5532
+      },
+      {
+        "date": "2026-11-12",
+        "total": 10636,
+        "has_npm": 5643
+      },
+      {
+        "date": "2026-11-13",
+        "total": 10832,
+        "has_npm": 5751
+      },
+      {
+        "date": "2026-11-14",
+        "total": 11026,
+        "has_npm": 5854
+      },
+      {
+        "date": "2026-11-15",
+        "total": 11222,
+        "has_npm": 5967
+      },
+      {
+        "date": "2026-11-16",
+        "total": 11408,
+        "has_npm": 6072
+      },
+      {
+        "date": "2026-11-17",
+        "total": 11627,
+        "has_npm": 6209
+      },
+      {
+        "date": "2026-11-18",
+        "total": 11868,
+        "has_npm": 6344
+      },
+      {
+        "date": "2026-11-19",
+        "total": 12096,
+        "has_npm": 6477
+      },
+      {
+        "date": "2026-11-20",
+        "total": 12292,
+        "has_npm": 6574
+      },
+      {
+        "date": "2026-11-21",
+        "total": 12421,
+        "has_npm": 6641
+      },
+      {
+        "date": "2026-11-22",
+        "total": 12667,
+        "has_npm": 6804
+      },
+      {
+        "date": "2026-11-23",
+        "total": 12860,
+        "has_npm": 6906
+      },
+      {
+        "date": "2026-11-24",
+        "total": 13044,
+        "has_npm": 6994
+      },
+      {
+        "date": "2026-11-25",
+        "total": 13190,
+        "has_npm": 7083
+      },
+      {
+        "date": "2026-11-26",
+        "total": 13356,
+        "has_npm": 7177
+      },
+      {
+        "date": "2026-11-27",
+        "total": 13495,
+        "has_npm": 7250
+      },
+      {
+        "date": "2026-11-28",
+        "total": 13671,
+        "has_npm": 7337
+      },
+      {
+        "date": "2026-11-29",
+        "total": 13839,
+        "has_npm": 7423
+      },
+      {
+        "date": "2026-11-30",
+        "total": 14020,
+        "has_npm": 7509
+      },
+      {
+        "date": "2026-12-01",
+        "total": 14190,
+        "has_npm": 7590
+      },
+      {
+        "date": "2026-12-02",
+        "total": 14346,
+        "has_npm": 7654
+      },
+      {
+        "date": "2026-12-03",
+        "total": 14496,
+        "has_npm": 7739
+      },
+      {
+        "date": "2026-12-04",
+        "total": 14640,
+        "has_npm": 7807
+      },
+      {
+        "date": "2026-12-05",
+        "total": 14642,
+        "has_npm": 7809
+      },
+      {
+        "date": "2026-12-07",
+        "total": 14993,
+        "has_npm": 7979
+      },
+      {
+        "date": "2026-12-08",
+        "total": 15101,
+        "has_npm": 8042
+      },
+      {
+        "date": "2026-12-09",
+        "total": 15185,
+        "has_npm": 8091
+      },
+      {
+        "date": "2026-12-10",
+        "total": 15290,
+        "has_npm": 8149
+      },
+      {
+        "date": "2026-12-11",
+        "total": 15362,
+        "has_npm": 8192
+      },
+      {
+        "date": "2026-12-12",
+        "total": 15439,
+        "has_npm": 8230
+      },
+      {
+        "date": "2026-12-13",
+        "total": 15553,
+        "has_npm": 8288
+      },
+      {
+        "date": "2026-12-14",
+        "total": 15702,
+        "has_npm": 8362
+      },
+      {
+        "date": "2026-12-15",
+        "total": 15829,
+        "has_npm": 8425
+      },
+      {
+        "date": "2026-12-16",
+        "total": 16010,
+        "has_npm": 8534
+      },
+      {
+        "date": "2026-12-17",
+        "total": 16181,
+        "has_npm": 8597
+      },
+      {
+        "date": "2026-12-18",
+        "total": 16390,
+        "has_npm": 8597
       }
     ],
     "daily_added_60d": [

@@ -63,6 +63,10 @@ test('scenarios maps real-world domains and keeps dev tooling in dev_infra', () 
     classifyScenario({ name: 'dsh-pet', category: 'fun', description: { zh: '桌面桌宠鲸鱼动画', en: 'Desktop pet sprite' } }),
     'dev_infra'
   );
+  assert.equal(
+    classifyScenario({ name: 'dsh-mystery-box', category: 'other', description: { zh: '随机抽签小组件', en: 'Random draw helper' } }),
+    'unclassified'
+  );
 });
 
 test('repo normalization, short-name extraction, and gap math', () => {

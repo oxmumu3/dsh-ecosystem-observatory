@@ -56,11 +56,17 @@ export const SCENARIOS = [
     id: 'dev_infra',
     label_zh: '开发者基建与宿主调优',
     label_en: 'Dev Infra & Host Tuning',
+    re: /(?:终端|命令行|代码|编程|调试|代理|路由|模型切换|提示词|沙箱|容器|侧边栏|主题|皮肤|快捷键|浏览器|爬虫|桌宠|余额|监控|数据库|部署|服务器|运维|\bcli\b|\bsdk\b|\bmcp\b|\bgit\b|\bgithub\b|\bdocker\b|\bk8s\b|\bssh\b|\bterminal\b|\bshell\b|\bcode\b|\bcoding\b|\bdebug\b|\blint\b|\btheme\b|\bsidebar\b|\bprompt\b|\bsubagent\b|\bproxy\b|\bllm\b|\btoken\b|\bquota\b|\bchrome\b|\bbrowser\b|\bplaywright\b|\bpuppeteer\b|\bscrape\b|\bsandbox\b|\bdevtools\b|\bide\b|\bvscode\b|\bsql\b|\bdatabase\b|\bpostgres\b|\bredis\b|\bdevops\b|\bdeploy\b|\bci\/cd\b)/i,
+  },
+  {
+    id: 'unclassified',
+    label_zh: '未归类 / 通用杂项',
+    label_en: 'Unclassified / General',
     re: /.*/,
   },
 ];
 
-const HOST_INFRA_CATS = new Set(['theme', 'git', 'wsl', 'market', 'usage', 'security', 'fun', 'vision', 'browser', 'model', 'session']);
+const HOST_INFRA_CATS = new Set(['theme', 'git', 'wsl', 'market', 'usage', 'security', 'fun', 'vision', 'browser', 'model', 'session', 'ui', 'mcp']);
 
 export function classifyScenario(plugin) {
   const name = String(plugin?.name || '');
@@ -73,7 +79,7 @@ export function classifyScenario(plugin) {
 
   // Respect explicit host/fun/utility categories unless strongly domain-specific
   if (HOST_INFRA_CATS.has(category)) {
-    if (category === 'fun' || category === 'theme' || category === 'git' || category === 'wsl' || category === 'market' || category === 'usage' || category === 'model' || category === 'session') {
+    if (category === 'fun' || category === 'theme' || category === 'git' || category === 'wsl' || category === 'market' || category === 'usage' || category === 'model' || category === 'session' || category === 'ui' || category === 'mcp') {
       return 'dev_infra';
     }
     if (category === 'browser' && !/(?:小红书|抖音|淘宝|电商|amazon|shopify|xiaohongshu|tiktok)/i.test(text)) {
@@ -109,5 +115,5 @@ export function classifyScenario(plugin) {
       return sc.id;
     }
   }
-  return 'dev_infra';
+  return 'unclassified';
 }

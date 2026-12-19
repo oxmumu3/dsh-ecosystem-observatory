@@ -154,25 +154,44 @@ function analyzeEngineBuckets(entries) {
   };
 }
 
-function computeRcLiveness(entries, anchorIso) {
+function computeRcLiveness(entries, anchorIso, addedByNpm = null) {
   const anchorMs = Date.parse(anchorIso || '');
   if (!Number.isFinite(anchorMs)) return null;
+  const anchorDate = String(anchorIso).slice(0, 10);
   const h48Ms = anchorMs + 48 * 3600 * 1000;
   const d7Ms = anchorMs + 7 * 24 * 3600 * 1000;
+  let maxPubMs = anchorMs;
   let afterAnchor = 0;
   let within48h = 0;
   let within7d = 0;
+  let existingTotal = 0;
+  let existingAfterAnchor = 0;
+  let existingWithin48h = 0;
+  let newAddedAfterAnchor = 0;
   for (const e of entries) {
+    const added = addedByNpm ? (addedByNpm.get(e.name) || '') : '';
+    const isNew = Boolean(added && added >= anchorDate);
+    if (!isNew) existingTotal += 1;
     if (!e.publishMs) continue;
+    if (e.publishMs > maxPubMs) maxPubMs = e.publishMs;
     if (e.publishMs >= anchorMs) {
       afterAnchor += 1;
       if (e.publishMs <= h48Ms) within48h += 1;
       if (e.publishMs <= d7Ms) within7d += 1;
+      if (isNew) {
+        newAddedAfterAnchor += 1;
+      } else {
+        existingAfterAnchor += 1;
+        if (e.publishMs <= h48Ms) existingWithin48h += 1;
+      }
     }
   }
   const total = entries.length || 1;
+  const exDenom = existingTotal || 1;
+  const actualWindowDays = Math.max(0, Math.round(((maxPubMs - anchorMs) / 86400000) * 10) / 10);
   return {
     anchor_at: anchorIso,
+    actual_window_days: actualWindowDays,
     total_tracked: entries.length,
     published_within_48h: within48h,
     published_within_48h_pct: Math.round((within48h / total) * 10000) / 100,
@@ -180,6 +199,12 @@ function computeRcLiveness(entries, anchorIso) {
     published_within_7d_pct: Math.round((within7d / total) * 10000) / 100,
     published_since_anchor: afterAnchor,
     published_since_anchor_pct: Math.round((afterAnchor / total) * 10000) / 100,
+    existing_total: existingTotal,
+    existing_published_within_48h: existingWithin48h,
+    existing_published_within_48h_pct: Math.round((existingWithin48h / exDenom) * 10000) / 100,
+    existing_published_since_anchor: existingAfterAnchor,
+    existing_published_since_anchor_pct: Math.round((existingAfterAnchor / exDenom) * 10000) / 100,
+    new_added_since_anchor: newAddedAfterAnchor,
   };
 }
 
@@ -338,7 +363,16 @@ async function main() {
   }]));
 
   const dailyAddedMap = new Map();
+  const dailyAddedNpmMap = new Map();
   const monthlyAddedMap = new Map();
+  const ownerAddedDates = new Map();
+  const visibilityBuckets = {
+    '0-7d': [],
+    '8-30d': [],
+    '31-60d': [],
+    '60d+': [],
+  };
+  const snapshotAnchorMs = Date.parse(`${latestDay}T00:00:00Z`);
   const capabilityCounts = new Map();
   let entriesWithCapabilities = 0;
   const ownerStats = new Map();
@@ -472,6 +506,9 @@ async function main() {
     const added = typeof p.added === 'string' ? p.added.slice(0, 10) : '';
     if (isIsoDate(added)) {
       dailyAddedMap.set(added, (dailyAddedMap.get(added) || 0) + 1);
+      if (hasNpm) dailyAddedNpmMap.set(added, (dailyAddedNpmMap.get(added) || 0) + 1);
+      if (!ownerAddedDates.has(owner)) ownerAddedDates.set(owner, []);
+      ownerAddedDates.get(owner).push(added);
       const month = added.slice(0, 7);
       if (/^\d{4}-\d{2}$/.test(month)) {
         if (!monthlyAddedMap.has(month)) monthlyAddedMap.set(month, { month, total: 0, has_npm: 0, github_only: 0 });
@@ -479,6 +516,11 @@ async function main() {
         mObj.total += 1;
         if (hasNpm) mObj.has_npm += 1;
         else mObj.github_only += 1;
+      }
+      if (dlM !== null) {
+        const ageDays = (snapshotAnchorMs - Date.parse(`${added}T00:00:00Z`)) / 86400000;
+        const vb = ageDays <= 7 ? '0-7d' : ageDays <= 30 ? '8-30d' : ageDays <= 60 ? '31-60d' : '60d+';
+        visibilityBuckets[vb].push(dlM);
       }
     }
 
@@ -526,12 +568,24 @@ async function main() {
   const totalPlugins = plugins.length || 1;
   const totalDlSum = dlRawVals.reduce((a, b) => a + b, 0) || 1;
   const totalMirrorSum = dlMirrorVals.reduce((a, b) => a + b, 0) || 1;
+  const totalMirrorTracked = dlMirrorVals.length || 1;
 
   const categories = [...catMap.values()]
     .map((c) => {
       const supplyPct = (c.count / totalPlugins) * 100;
       const dlSharePct = (c.dl_sum / totalDlSum) * 100;
       const mirrorSharePct = (c.mirror_sum / totalMirrorSum) * 100;
+      const sortedM = [...c.mirror_vals].sort((a, b) => b - a);
+      const top1M = sortedM[0] || 0;
+      const top3M = (sortedM[0] || 0) + (sortedM[1] || 0) + (sortedM[2] || 0);
+      const top1SharePct = c.mirror_sum > 0 ? Math.round((top1M / c.mirror_sum) * 1000) / 10 : 0;
+      const top3SharePct = c.mirror_sum > 0 ? Math.round((top3M / c.mirror_sum) * 1000) / 10 : 0;
+      const exTop3Sum = Math.max(0, c.mirror_sum - top3M);
+      const exTop3Total = Math.max(1, totalMirrorSum - top3M);
+      const exTop3Count = sortedM.length - 3;
+      const exTop3Ratio = exTop3Count > 0 && totalMirrorTracked > 3
+        ? Math.round(((exTop3Sum / exTop3Total) / (exTop3Count / (totalMirrorTracked - 3))) * 100) / 100
+        : null;
       return {
         category: c.category,
         count: c.count,
@@ -543,6 +597,9 @@ async function main() {
         mirror_sum: Math.round(c.mirror_sum),
         mirror_share_pct: Math.round(mirrorSharePct * 100) / 100,
         ratio_mirror: supplyPct > 0 ? Math.round((mirrorSharePct / supplyPct) * 100) / 100 : 0,
+        ratio_mirror_ex_top3: exTop3Ratio,
+        top1_mirror_share_pct: top1SharePct,
+        top3_mirror_share_pct: top3SharePct,
         median_downloads: computeQuantiles(c.dl_vals).median,
         median_mirror: computeQuantiles(c.mirror_vals).median,
         top_plugin: c.best?.name || null,
@@ -576,8 +633,77 @@ async function main() {
     };
   });
 
-  // Unique repo stars
+  // Unique repo stars + Top 5 external mega-repos share
   const uniqueStarVals = [...repoStars.values()];
+  const sortedRepoStars = [...repoStars.entries()].sort((a, b) => b[1] - a[1]);
+  const totalUniqueStarSum = uniqueStarVals.reduce((a, b) => a + b, 0) || 1;
+  const top5StarRepos = sortedRepoStars.slice(0, 5).map(([u, st]) => ({
+    repo: u.replace(/^https?:\/\/github\.com\//i, ''),
+    stars: st,
+  }));
+  const top5StarSharePct = Math.round((top5StarRepos.reduce((a, b) => a + b.stars, 0) / totalUniqueStarSum) * 1000) / 10;
+
+  // Visibility & Effective Plugins (>=500 npmmirror 30d downloads)
+  const VIS_THRESHOLD = 500;
+  const effectivePluginsCount = dlMirrorVals.filter((v) => v >= VIS_THRESHOLD).length;
+  const effectivePluginsPct = Math.round((effectivePluginsCount / totalMirrorTracked) * 1000) / 10;
+  const visCohortDefs = [
+    ['0-7d', '新上架 0–7 天', '0–7d old'],
+    ['8-30d', '上架 8–30 天', '8–30d old'],
+    ['31-60d', '上架 31–60 天', '31–60d old'],
+    ['60d+', '上架满 60 天+', '60d+ old'],
+  ];
+  const visibilitySummary = {
+    threshold: VIS_THRESHOLD,
+    tracked_npm: dlMirrorVals.length,
+    effective_plugins_count: effectivePluginsCount,
+    effective_plugins_pct: effectivePluginsPct,
+    cohorts: visCohortDefs.map(([id, label_zh, label_en]) => {
+      const arr = visibilityBuckets[id];
+      const over = arr.filter((v) => v >= VIS_THRESHOLD).length;
+      return {
+        id,
+        label_zh,
+        label_en,
+        total: arr.length,
+        median_mirror: computeQuantiles(arr).median,
+        over_threshold: over,
+        over_threshold_pct: arr.length ? Math.round((over / arr.length) * 1000) / 10 : 0,
+      };
+    }),
+  };
+
+  // Creator tenure cohorts (controlling for right-censoring of recent entrants)
+  let new30Owners = 0;
+  let mature60Owners = 0;
+  let mature60SingleOwners = 0;
+  let augOwners = 0;
+  let augReturnedOwners = 0;
+  for (const [ow, dates] of ownerAddedDates.entries()) {
+    const sortedDates = [...dates].sort();
+    const first = sortedDates[0];
+    const last = sortedDates[sortedDates.length - 1];
+    const ageDays = (snapshotAnchorMs - Date.parse(`${first}T00:00:00Z`)) / 86400000;
+    const cnt = ownerCounts.get(ow) || 1;
+    if (ageDays <= 30) new30Owners += 1;
+    if (ageDays >= 60) {
+      mature60Owners += 1;
+      if (cnt === 1) mature60SingleOwners += 1;
+    }
+    if (first.startsWith('2026-08')) {
+      augOwners += 1;
+      if (cnt >= 2 && daysBetween(first, last) >= 7) augReturnedOwners += 1;
+    }
+  }
+  const tenureCohorts = {
+    new_30d_owners: new30Owners,
+    new_30d_pct: Math.round((new30Owners / (ownerCounts.size || 1)) * 1000) / 10,
+    mature_60d_owners: mature60Owners,
+    mature_60d_single_pct: mature60Owners ? Math.round((mature60SingleOwners / mature60Owners) * 1000) / 10 : 0,
+    aug_cohort_owners: augOwners,
+    aug_return_after_7d_owners: augReturnedOwners,
+    aug_return_after_7d_pct: augOwners ? Math.round((augReturnedOwners / augOwners) * 1000) / 10 : 0,
+  };
 
   // Creator tiers + prolific list
   const ownerList = [...ownerCounts.entries()].sort((a, b) => b[1] - a[1]);
@@ -722,6 +848,12 @@ async function main() {
 
   const top200Mirror = [...indexEnriched].sort((a, b) => b.downloads_mirror - a.downloads_mirror).slice(0, 200);
   const top200Raw = [...indexEnriched].sort((a, b) => b.downloads - a.downloads).slice(0, 200);
+  const addedByNpm = new Map();
+  for (const p of plugins) {
+    if (typeof p.npm === 'string' && p.npm.trim() && typeof p.added === 'string') {
+      addedByNpm.set(p.npm.trim(), p.added.slice(0, 10));
+    }
+  }
 
   const compatSummary = {
     target_rc: latestRelTag,
@@ -729,8 +861,8 @@ async function main() {
     top_200_mirror: analyzeEngineBuckets(top200Mirror),
     top_200_raw: analyzeEngineBuckets(top200Raw),
     freshness,
-    rc_wave_liveness_all: computeRcLiveness(indexEnriched, rcWaveStartIso),
-    rc_wave_liveness_top200_mirror: computeRcLiveness(top200Mirror, rcWaveStartIso),
+    rc_wave_liveness_all: computeRcLiveness(indexEnriched, rcWaveStartIso, addedByNpm),
+    rc_wave_liveness_top200_mirror: computeRcLiveness(top200Mirror, rcWaveStartIso, addedByNpm),
     latest_rc_published_at: latestRcIso,
     top_engine_declarations: [...topEngineRanges.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10),
   };
@@ -757,7 +889,17 @@ async function main() {
   const underwaterGems = compactAllNpm
     .filter((p) => p.stars < 100 && (p.downloads_mirror || 0) >= 1500 && (p.mirror_ratio || 0) >= 0.15)
     .sort((a, b) => (b.downloads_mirror || 0) - (a.downloads_mirror || 0))
-    .slice(0, 40);
+    .slice(0, 40)
+    .map((p) => ({
+      ...p,
+      in_anomaly_cluster:
+        (p.downloads_mirror || 0) >= 4500 &&
+        (p.downloads_mirror || 0) <= 6000 &&
+        p.stars < 5 &&
+        (p.mirror_ratio || 0) >= 0.55,
+    }));
+  const underwaterGemsClusterCount = underwaterGems.filter((p) => p.in_anomaly_cluster).length;
+  const underwaterGemsZeroStarCount = underwaterGems.filter((p) => p.stars === 0).length;
 
   const channelSkewWatch = compactAllNpm
     .filter((p) => (p.downloads || 0) >= 30000 && p.mirror_ratio !== null && p.mirror_ratio < 0.04 && p.stars < 100)
@@ -913,10 +1055,19 @@ async function main() {
   }
 
   // Unbroken daily added bar series (last 60 days from plugins.json `added` field)
-  const dailyAddedSeries = [...dailyAddedMap.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0]))
+  const sortedAddedDates = [...dailyAddedMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const dailyAddedSeries = sortedAddedDates
     .slice(-60)
     .map(([date, count]) => ({ date, count }));
+
+  // Continuous cumulative series reconstructed from `added` (excludes ~3% delisted entries)
+  let cumTotal = 0;
+  let cumNpm = 0;
+  const cumulativeAddedSeries = sortedAddedDates.map(([date, count]) => {
+    cumTotal += count;
+    cumNpm += dailyAddedNpmMap.get(date) || 0;
+    return { date, total: cumTotal, has_npm: cumNpm };
+  });
 
   // Monthly creation wave (all valid YYYY-MM from plugins.json `added`)
   const monthlyAddedSeries = [...monthlyAddedMap.values()].sort((a, b) => a.month.localeCompare(b.month));
@@ -1019,7 +1170,12 @@ async function main() {
         lorenz: computeLorenzCurve(rawStars, 50),
       },
       oct22_unique_repos: oct22 ? oct22.stars_unique_repos : null,
+      top5_external_repos: {
+        share_pct: top5StarSharePct,
+        repos: top5StarRepos,
+      },
     },
+    visibility: visibilitySummary,
     downloads: {
       raw_total: {
         tracked_count: dlRawVals.length,
@@ -1052,6 +1208,7 @@ async function main() {
       oct22_unique_owners: oct22 ? oct22.unique_owners : null,
       top_prolific: topProlificEnriched,
       cohort_retention: cohortRetention,
+      tenure_cohorts: tenureCohorts,
     },
     compatibility: compatSummary,
     capabilities_spectrum: capabilitiesSpectrum,
@@ -1066,6 +1223,8 @@ async function main() {
     },
     radar: {
       underwater_gems: underwaterGems,
+      underwater_gems_cluster_count: underwaterGemsClusterCount,
+      underwater_gems_zero_star_count: underwaterGemsZeroStarCount,
       channel_skew_watch: channelSkewWatch,
       top_by_mirror: topByMirror,
       top_by_raw: topByRaw,
@@ -1076,6 +1235,7 @@ async function main() {
     timeline: {
       points: timelinePoints,
       gaps: timelineGaps,
+      cumulative_added: cumulativeAddedSeries,
       daily_added_60d: dailyAddedSeries,
       monthly_added: monthlyAddedSeries,
       events_by_date: eventsByDate,

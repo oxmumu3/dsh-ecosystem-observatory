@@ -22,7 +22,7 @@ function buildHtml(data, coordBase64 = '') {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DSH Ecosystem Observatory · DSH 插件生态日常观测台</title>
-<!-- artifact-meta: local-v3 -->
+<!-- artifact-meta: local-v4 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc.replace(/"/g, '&quot;')}" />
 <meta property="og:type" content="website" />
@@ -95,6 +95,17 @@ small,.note,.legend,footer { color:var(--muted); font-size:12px }
 .shell .masthead { padding:22px var(--pad); border-bottom:1px solid var(--line-strong) }
 .host { font-size:12px; gap:12px }
 .funnel,.band,.metrics,.hist { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.funnel { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.exec-strip { padding:12px var(--pad); background:var(--subtle); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 20px; font-size:12px; color:var(--ink-2) }
+.exec-item strong { color:var(--ink); display:block; font-size:12.5px; margin-bottom:2px }
+.tier.tier-muted .tier-num { color:var(--muted); font-size:clamp(32px,2.8vw,40px) }
+.vis-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:var(--rule); border-bottom:var(--rule); margin-top:12px }
+.vis-grid > div { padding:8px 9px; font-size:11.5px; color:var(--ink-2) }
+.vis-grid > div + div { border-left:var(--rule) }
+.vis-grid b { display:block; font:600 16px var(--mono); color:var(--ink); margin:2px 0 }
+.scroll-hint { display:none; font-size:11px; color:var(--muted); margin-top:8px }
+.glossary { margin-top:10px; padding-top:10px; border-top:var(--rule); font-size:11.5px; color:var(--muted); line-height:1.6 }
+.glossary b { color:var(--ink-2); font-weight:600 }
 .band { grid-template-columns:repeat(12,minmax(0,1fr)) }
 .band > * { grid-column:span 6 }
 .band > .wide { grid-column:span 7 }
@@ -102,7 +113,7 @@ small,.note,.legend,footer { color:var(--muted); font-size:12px }
 .band > * + *,.funnel > * + *,.metrics > * + * { border-left:var(--rule) }
 .panel,.tier { padding:20px var(--pad) }
 .tier { display:grid; gap:11px; align-content:start }
-.tier-num { font-size:clamp(44px,3.8vw,54px); font-weight:600; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums }
+.tier-num { font-size:clamp(38px,3.3vw,48px); font-weight:600; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap }
 .track { height:6px; display:flex; background:var(--subtle) }
 .track > span { display:block; height:100% }
 .tier .track { height:8px }
@@ -251,11 +262,15 @@ footer .row { margin-top:8px; gap:6px 16px }
 @media (max-width: 1120px) {
   :root { --pad:18px }
   h1 { font-size:23px }
-  .band,.funnel { grid-template-columns:minmax(0,1fr) }
+  .band,.exec-strip { grid-template-columns:minmax(0,1fr) }
+  .funnel { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .funnel > :nth-child(3) { border-left:0 }
+  .funnel > :nth-child(n+3) { border-top:var(--rule) }
   .band > :is(.panel,.wide,.narrow) { grid-column:1 }
-  .band > * + *,.funnel > * + * { border-left:0; border-top:var(--rule) }
-  .tier { grid-template-columns:minmax(138px,1fr) 2fr; gap:6px 14px; align-items:center; padding-block:13px }
-  .tier-num { font-size:38px; grid-row:1/4 }
+  .band > * + * { border-left:0; border-top:var(--rule) }
+  .tier { grid-template-columns:minmax(130px,auto) 1fr; gap:6px 14px; align-items:center; padding-block:13px }
+  .tier-num { font-size:34px; grid-row:1/4 }
+  .tier.tier-muted .tier-num { font-size:28px }
   .star-strip .hist { flex:1 1 300px }
   .panel { padding-block:17px }
   .watch-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -263,6 +278,8 @@ footer .row { margin-top:8px; gap:6px 16px }
 }
 @media (max-width: 600px) {
   :root { --pad:13px }
+  .funnel { grid-template-columns:minmax(0,1fr) }
+  .funnel > * + * { border-left:0; border-top:var(--rule) }
   .method-inner { gap:4px; padding-block:5px }
   .method-info { display:contents }
   .method-info > span:first-child { flex-basis:100% }
@@ -273,8 +290,9 @@ footer .row { margin-top:8px; gap:6px 16px }
   h2 { font-size:17px }
   .shell .masthead { padding-block:16px }
   .host { gap:4px 10px }
-  .tier { grid-template-columns:100px 1fr; gap:6px 9px }
-  .tier-num { font-size:31px; grid-row:1/3 }
+  .tier { grid-template-columns:minmax(112px,auto) 1fr; gap:6px 10px }
+  .tier-num { font-size:clamp(24px,7.2vw,31px); grid-row:1/3; white-space:nowrap }
+  .tier.tier-muted .tier-num { font-size:clamp(22px,6.4vw,27px) }
   .tier .note { grid-column:1/-1; font-size:11.5px }
   .tier .between { gap:2px 6px; font-size:12px }
   .stats { width:100%; justify-content:space-between; gap:5px }
@@ -282,6 +300,11 @@ footer .row { margin-top:8px; gap:6px 16px }
   .metrics > div { padding:7px 5px; font-size:11px }
   .metrics small { font-size:10.5px }
   .metrics b { font-size:17px }
+  .vis-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .vis-grid > div:nth-child(odd) { border-left:0 }
+  .vis-grid > div:nth-child(n+3) { border-top:var(--rule) }
+  .pkg { min-width:170px; max-width:240px }
+  .scroll-hint { display:block }
   .spectrum { grid-template-columns:86px 1fr 43px 51px 47px; font-size:11px; gap:3px }
   #rad-tab-seg { gap:0 12px }
   #rad-tab-seg button { font-size:12px; flex:auto }
@@ -300,6 +323,7 @@ footer .row { margin-top:8px; gap:6px 16px }
 <main class="shell">
   <section class="masthead between" id="masthead"></section>
   <section class="creator-dock" id="creator-dock"></section>
+  <section class="exec-strip" id="exec-strip"></section>
   <section class="funnel" id="funnel-row"></section>
   <section class="star-strip between" id="star-strip"></section>
   <section class="panel" id="timeline"></section>
@@ -337,13 +361,14 @@ function dashboard() {
     lang: 'zh',
     theme: 'light',
     sm: 'unique_repos',
-    tl: 'market',
+    tl: 'cumulative',
     date: null,
     bub: 'mirror',
     view: 'plot',
-    lor: 'stars',
+    lor: 'mirror',
     creator: 'tiers',
     tab: 'gems',
+    gemsMinStars: true,
     security: 'flags',
     query: '',
     category: 'all',
@@ -543,34 +568,75 @@ function dashboard() {
       <span>${starLabel()} <b>${fmt(f.host.stars)}</b></span><span>${tr('派生', 'Forks')} <b>${fmt(f.host.forks)}</b></span><code class="tag">${esc(f.host.latest_release)}</code></div>`;
     const base = f.github_topic_raw,
       indexed = pct(share(f.community_total, base)),
-      installable = pct(share(f.market_index_count, f.community_total));
+      npmRate = pct(share(f.market_index_count, f.community_total));
+    const vis = DATA.visibility;
+    const vis31 = vis?.cohorts?.find((c) => c.id === '31-60d');
+    const vis60 = vis?.cohorts?.find((c) => c.id === '60d+');
+    const mktCat = categories.find((c) => c.category === 'market');
+    const remCat = categories.find((c) => c.category === 'remote');
+    $('exec-strip').innerHTML = [
+      [
+        tr(`有效活跃包仅占 ${pct(vis?.effective_plugins_pct)}`, `Only ${pct(vis?.effective_plugins_pct)} reach 500+ mirror pulls`),
+        tr(
+          `${fmt(vis?.tracked_npm)} 个 npm 包中仅 ${fmt(vis?.effective_plugins_count)} 个月镜像 ≥500；各上架时长中位数均为 60–94（属镜像底数）。`,
+          `${fmt(vis?.effective_plugins_count)} of ${fmt(vis?.tracked_npm)} npm packages hit ≥500 monthly mirror pulls; 60–94 median across ages reflects mirror baseline.`,
+        ),
+      ],
+      [
+        tr(`新插件 31–60 天被看见率 ${pct(vis31?.over_threshold_pct)}`, `31–60d visibility rate: ${pct(vis31?.over_threshold_pct)}`),
+        tr(
+          `上架满 60 天后也仅 ${pct(vis60?.over_threshold_pct)} 突破 500 次；大多数新作品发布后缺乏分发反馈。`,
+          `Even after 60+ days, only ${pct(vis60?.over_threshold_pct)} cross 500 pulls; most long-tail packages lack distribution visibility.`,
+        ),
+      ],
+      [
+        tr('头部单品拉高类目供需比', 'Top-1 titles skew category ratios'),
+        tr(
+          `market 去 Top3 后由 ${ratio(mktCat?.ratio_mirror)} 降至 ${ratio(mktCat?.ratio_mirror_ex_top3)}，remote 由 ${ratio(remCat?.ratio_mirror)} 降至 ${ratio(remCat?.ratio_mirror_ex_top3)}。`,
+          `Excluding top 3 titles, market drops from ${ratio(mktCat?.ratio_mirror)} to ${ratio(mktCat?.ratio_mirror_ex_top3)} and remote from ${ratio(remCat?.ratio_mirror)} to ${ratio(remCat?.ratio_mirror_ex_top3)}.`,
+        ),
+      ],
+    ]
+      .map(([title, body]) => `<div class="exec-item"><strong>${esc(title)}</strong><span>${esc(body)}</span></div>`)
+      .join('');
     const strata = [
       [
         'GitHub · topic:dsh-plugin',
         base,
-        tr('主题仓库', 'Topic repos'),
-        fill(100, ink),
-        tr('含非插件仓库。各层比例为规模对比。', 'Includes non-plugin repos. Ratios compare layer sizes.'),
+        tr('外围参考', 'Outer topic'),
+        fill(100, muted),
+        tr('含非插件与空壳仓库，仅作外围热度参考。', 'Includes non-plugin repos; outer reference only.'),
+        true,
       ],
       [
-        tr('社区收录', 'Community index'),
+        tr('社区收录', 'Community catalog'),
         f.community_total,
-        tr(`收录比 ${indexed}`, `${indexed} indexed`),
+        tr(`收录比 ${indexed}`, `${indexed} of topic`),
         fill(share(f.has_npm_count, base), blue) + fill(share(f.github_only_count, base), muted),
         `${key('npm ' + fmt(f.has_npm_count), blue)}${key(ghOnly() + ' ' + fmt(f.github_only_count), muted)}`,
+        false,
       ],
       [
-        tr('可装索引', 'Installable index'),
+        tr('npm 标准包', 'npm Standard Catalog'),
         f.market_index_count,
-        tr(`可装比 ${installable}`, `${installable} installable`),
-        fill(share(f.market_index_count, base), teal),
-        tr('标准 npm 安装目录', 'Standard npm catalog') + ' · index.json',
+        tr(`占社区 ${npmRate}`, `${npmRate} of catalog`),
+        fill(share(f.market_index_count, f.community_total), teal),
+        tr('index.json 标准包（纯 GitHub 条目也提供安装命令）', 'index.json packages (GH-only entries also ship install commands)'),
+        false,
+      ],
+      [
+        tr('有效活跃包', 'Active Packages (≥500)'),
+        vis?.effective_plugins_count ?? 0,
+        tr(`占 npm ${pct(vis?.effective_plugins_pct)}`, `${pct(vis?.effective_plugins_pct)} of npm`),
+        fill(vis?.effective_plugins_pct ?? 0, green),
+        tr(`30 天 npmmirror ≥ ${fmt(vis?.threshold ?? 500)}（剔除 ~80 次同步底数）`, `30d npmmirror ≥ ${fmt(vis?.threshold ?? 500)} (above ~80 baseline)`),
+        false,
       ],
     ];
     $('funnel-row').innerHTML = strata
       .map(
-        ([label, n, rate, bar, note], i) => `<div class="tier">
-      <div class="between"><strong>${label}</strong><span style="color:${[muted, blue, teal][i]}">${rate}</span></div>
+        ([label, n, rate, bar, note, isMuted], i) => `<div class="tier${isMuted ? ' tier-muted' : ''}">
+      <div class="between"><strong>${label}</strong><span style="color:${[muted, blue, teal, green][i]}">${rate}</span></div>
       <div class="tier-num">${fmt(n)}</div><div class="track">${bar}</div><div class="note legend" style="margin:0">${note}</div></div>`,
       )
       .join('');
@@ -1214,7 +1280,8 @@ function dashboard() {
 
   function historyChart() {
     const modes = {
-      market: tr('可装索引', 'Installable Index'),
+      cumulative: tr('社区累计收录', 'Cumulative Added'),
+      market: tr('npm 实测快照', 'npm Snapshots'),
       topic: 'GitHub Topic',
       monthly: tr('月度收录', 'Monthly Wave'),
       added: tr('每日新增 · 60 天', 'Daily Added (60d)'),
@@ -1230,7 +1297,8 @@ function dashboard() {
       top = 32,
       bottom = W < 560 ? 206 : 224;
     const monthly = state.tl === 'monthly',
-      market = state.tl === 'market';
+      market = state.tl === 'market',
+      cumulative = state.tl === 'cumulative';
     let body = '',
       deck = '',
       keys = [],
@@ -1241,7 +1309,49 @@ function dashboard() {
         return line(left, y, right, y) + text(left - 7, y + 4, fmt(Math.round(lo + t * (hi - lo))), 'end');
       });
     }
-    if (monthly || state.tl === 'added') {
+    if (cumulative) {
+      const rows = timeline.cumulative_added || [];
+      if (!rows.length) {
+        $('timeline-chart').textContent = tr('暂无观测', 'No observations');
+        return;
+      }
+      const first = rows[0],
+        last = rows.at(-1),
+        start = day(first.date),
+        end = day(last.date);
+      const hi = Math.ceil(last.total / 2000) * 2000;
+      const x = (d) => left + (span * (d - start)) / Math.max(1, end - start);
+      const y = (v) => bottom - ((bottom - top) * v) / Math.max(1, hi);
+      deck = tr(
+        `按当前目录 added 收录日连续还原 ${first.date.slice(5)} → ${last.date.slice(5)} 累计轨迹（总 ${fmt(last.total)}，其中 npm ${fmt(last.has_npm)}；不含已下架约 3%，实测快照请切「npm 实测快照」）。`,
+        `Reconstructed ${first.date.slice(5)} → ${last.date.slice(5)} cumulative curve from catalog added dates (${fmt(last.total)} total, ${fmt(last.has_npm)} npm; excludes ~3% delisted entries).`,
+      );
+      body = grid(0, hi);
+      const totalPath = rows.map((r, i) => (i ? 'L' : 'M') + x(day(r.date)).toFixed(1) + ',' + y(r.total).toFixed(1)).join(' ');
+      const npmPath = rows.map((r, i) => (i ? 'L' : 'M') + x(day(r.date)).toFixed(1) + ',' + y(r.has_npm).toFixed(1)).join(' ');
+      body += `<path d="${totalPath}" stroke="${blue}" stroke-width="2.4" fill="none"/>`;
+      body += `<path d="${npmPath}" stroke="${teal}" stroke-width="2.2" fill="none"/>`;
+      const stepIdx = Math.max(1, Math.floor(rows.length / 28));
+      rows.forEach((r, i) => {
+        if (i !== 0 && i !== rows.length - 1 && i % stepIdx !== 0) return;
+        const cx = x(day(r.date));
+        const info = `${r.date}\n${tr('社区累计收录', 'Cumulative total')} ${fmt(r.total)}\nnpm ${fmt(r.has_npm)} (${pct(share(r.has_npm, r.total))})`;
+        body += `<circle class="tl-pt" ${tip(info)} cx="${cx}" cy="${y(r.total)}" r="${i === rows.length - 1 ? 4.5 : 2.5}" fill="${blue}" stroke="${sheet}" stroke-width="1.2"/>`;
+        body += `<circle class="tl-pt" ${tip(info)} cx="${cx}" cy="${y(r.has_npm)}" r="${i === rows.length - 1 ? 4.5 : 2.5}" fill="${teal}" stroke="${sheet}" stroke-width="1.2"/>`;
+      });
+      body += text(x(end), y(last.total) - 10, fmt(last.total), 'end', 'direct');
+      body += text(x(end), y(last.has_npm) - 10, fmt(last.has_npm), 'end', 'direct');
+      body += text(x(start), y(first.total) - 10, fmt(first.total), 'start', 'direct');
+      const dStep = 14 * Math.max(1, Math.ceil(((end - start) * 58) / span / 14));
+      for (let d = start; d < end; d += dStep)
+        if (x(end) - x(d) > 48) body += text(x(d), bottom + 18, dateLabel(d));
+      body += text(right, bottom + 18, dateLabel(end));
+      keys = [
+        key(tr('社区累计收录（含纯 GitHub）', 'Cumulative catalog total'), blue),
+        key(tr('其中 npm 包累计', 'Cumulative npm packages'), teal),
+        tr('基于现存条目 added 字段，不含已下架约 3%', 'Reconstructed from surviving added dates (~3% delisted excluded)'),
+      ];
+    } else if (monthly || state.tl === 'added') {
       const rows = monthly ? timeline.monthly_added : timeline.daily_added_60d;
       const amount = (r) => (monthly ? r.total : r.count);
       const peak = rows.reduce((a, b) => (amount(a) > amount(b) ? a : b));
@@ -1452,15 +1562,14 @@ function dashboard() {
   function supply() {
     const mirror = state.bub === 'mirror',
       plot = state.view === 'plot';
+    const mkt = categories.find((c) => c.category === 'market');
     const remote = categories.find((c) => c.category === 'remote');
-    const rawRatio = ratio(remote?.ratio_raw),
-      mirrorRatio = ratio(remote?.ratio_mirror);
     const deck = tr(
-      `remote 的下载份额是供给份额的 ${rawRatio}，只看镜像时为 ${mirrorRatio}。`,
-      `For remote, download share is ${rawRatio} its supply share overall and ${mirrorRatio} on npmmirror.`,
+      `单品垄断会放大类目供需比：market 总体 ${ratio(mkt?.ratio_mirror)}（去 Top3 仅 ${ratio(mkt?.ratio_mirror_ex_top3)}），remote 总体 ${ratio(remote?.ratio_mirror)}（去 Top3 为 ${ratio(remote?.ratio_mirror_ex_top3)}）。切明细表可对比全量与去 Top3。`,
+      `Single breakout packages skew category ratios: market is ${ratio(mkt?.ratio_mirror)} overall (${ratio(mkt?.ratio_mirror_ex_top3)} ex-Top3) and remote is ${ratio(remote?.ratio_mirror)} (${ratio(remote?.ratio_mirror_ex_top3)} ex-Top3).`,
     );
     $('supply').innerHTML =
-      head(tr('类目供需', 'Supply and demand'), deck) +
+      head(tr('类目供需与头部剥离', 'Supply, demand & ex-Top3'), deck) +
       `<div class="between">
       ${seg('view', { plot: tr('象限图', 'Quadrant Plot'), ledger: tr(`${categories.length} 类明细`, `${categories.length}-Category Ledger`) })}
       ${seg('bub', { mirror: tr('npmmirror 净量', 'npmmirror Net'), raw: tr('原始总量', 'Raw Total') })}</div>`;
@@ -1469,10 +1578,12 @@ function dashboard() {
       const ratioCol = (k, label, col) => [
         k,
         label,
-        (r) => measure(r[k], max, col, `<span class="tag">${ratio(r[k])}</span>`),
+        (r) => (r[k] == null ? '—' : measure(r[k], max, col, `<span class="tag">${ratio(r[k])}</span>`)),
       ];
       const pairs = [
         ratioCol('ratio_mirror', tr('镜像比', 'Mirror ratio'), teal),
+        ['ratio_mirror_ex_top3', tr('去 Top3', 'Ex-Top3'), (r) => (r.ratio_mirror_ex_top3 == null ? '—' : `<span class="tag">${ratio(r.ratio_mirror_ex_top3)}</span>`)],
+        ['top1_mirror_share_pct', tr('Top1 占类', 'Top1 share'), (r) => pct(r.top1_mirror_share_pct, 1)],
         ratioCol('ratio_raw', tr('原始比', 'Raw ratio'), blue),
       ];
       const cols = [
@@ -1481,15 +1592,14 @@ function dashboard() {
         ['supply_pct', supplyName(), (r) => pct(r.supply_pct, 2)],
         ...(mirror
           ? [['mirror_sum', mirrorLabel()], ...pairs]
-          : [['downloads_sum', tr('总下载', 'Raw DL')], ...pairs.reverse(), ['mirror_sum', mirrorLabel()]]),
+          : [['downloads_sum', tr('总下载', 'Raw DL')], ratioCol('ratio_raw', tr('原始比', 'Raw ratio'), blue), ratioCol('ratio_mirror', tr('镜像比', 'Mirror ratio'), teal), ['ratio_mirror_ex_top3', tr('去 Top3', 'Ex-Top3'), (r) => (r.ratio_mirror_ex_top3 == null ? '—' : `<span class="tag">${ratio(r.ratio_mirror_ex_top3)}</span>`)], ['mirror_sum', mirrorLabel()]]),
         ['median_mirror', tr('镜像中位', 'Median mirror')],
         ['top_plugin', topLabel(), (r) => `<code>${link(r.top_plugin_url, r.top_plugin)}</code>`, true],
-        ...(mirror ? [['downloads_sum', tr('总下载', 'Raw DL')]] : []),
         ['npm_count', 'npm'],
       ];
       $('supply').insertAdjacentHTML(
         'beforeend',
-        `<div class="table-wrap compact">${table('supply', categories, cols)}</div>`,
+        `<div class="scroll-hint">${tr('← 左右滑动查看去 Top3 与原始对比列 →', '← Swipe horizontally for ex-Top3 & raw columns →')}</div><div class="table-wrap compact">${table('supply', categories, cols)}</div>`,
       );
       return;
     }
@@ -1572,6 +1682,7 @@ function dashboard() {
         c.category,
         `${entriesLabel()} ${fmt(c.count)} · ${supplyName()} ${pct(c.supply_pct, 2)} · npm ${fmt(c.npm_count)}`,
         `${mirrorLabel()} ${fmt(c.mirror_sum)} · ${pct(c.mirror_share_pct, 2)} · ${ratio(c.ratio_mirror)}`,
+        `${tr('去 Top3 供需比', 'Ex-Top3 ratio')} ${ratio(c.ratio_mirror_ex_top3)} · Top1 ${pct(c.top1_mirror_share_pct, 1)}`,
         `${tr('总下载', 'Raw DL')} ${fmt(c.downloads_sum)} · ${pct(c.downloads_share_pct, 2)} · ${ratio(c.ratio_raw)}`,
         `${tr('镜像中位数', 'Median mirror')} ${fmt(c.median_mirror)}`,
       ].join('\n');
@@ -1591,13 +1702,13 @@ function dashboard() {
   function scenarios() {
     const rows = [...DATA.scenarios].sort((a, b) => b.count - a.count);
     const infra = rows.find((r) => r.id === 'dev_infra'),
-      v = pct(infra?.supply_pct);
+      uncl = rows.find((r) => r.id === 'unclassified');
     $('scenarios').innerHTML =
       head(
         tr(`${rows.length} 大使用场景`, `${rows.length} user scenarios`),
         tr(
-          `开发与宿主工具占 ${v}。展开查看代表插件，右侧为镜像下载占比与供给占比之比。`,
-          `Developer infrastructure accounts for ${v}. Expand for plugins. Ratios compare mirror share with supply share.`,
+          `显式开发与宿主工具占 ${pct(infra?.supply_pct)}，未命中垂直词的「未归类」单列占 ${pct(uncl?.supply_pct)}。右侧为镜像供需比。`,
+          `Explicit dev/host tooling is ${pct(infra?.supply_pct)}; unmatched entries are separated into Unclassified (${pct(uncl?.supply_pct)}). Right shows mirror ratio.`,
         ),
       ) +
       rows
@@ -1605,7 +1716,7 @@ function dashboard() {
           (
             r,
           ) => `<details><summary class="sc-btn" data-sc="${esc(r.id)}"><b>${esc(tr(r.label_zh, r.label_en))}<small>${fmt(r.count)} · ${pct(r.supply_pct, 2)}</small></b>
-        ${track(r.supply_pct, r === infra ? blue : teal)}<span class="tag num ${r.ratio_mirror > 1 ? 'teal' : ''}">${ratio(r.ratio_mirror)}</span></summary>
+        ${track(r.supply_pct, r === uncl ? muted : r === infra ? blue : teal)}<span class="tag num ${r.ratio_mirror > 1 ? 'teal' : ''}">${ratio(r.ratio_mirror)}</span></summary>
         <div class="samples">${r.top_plugins.map((p) => `<div class="entry between">${link(p.url, p.npm || p.name)}<small>${starLabel()} ${fmt(p.stars)} · ${mirrorLabel()} ${fmt(p.downloads_mirror)}</small></div>`).join('')}</div></details>`,
         )
         .join('');
@@ -1615,23 +1726,31 @@ function dashboard() {
   function concentration() {
     const mode = state.lor;
     const [now, base, col] = {
-      stars: [DATA.stars.unique_repos, DATA.stars.oct22_unique_repos, blue],
       mirror: [downloads.npmmirror, null, teal],
+      stars: [DATA.stars.unique_repos, DATA.stars.oct22_unique_repos, blue],
       raw: [downloads.raw_total, downloads.oct22_raw, blue],
     }[mode];
     const top = pct(now.pareto.top_1pct.pct);
     const unit = mode === 'stars' ? tr('仓库', 'repos') : tr('包', 'packages');
     const title = tr('集中度与洛伦兹曲线', 'Concentration and Lorenz curve');
+    const top5Share = DATA.stars.top5_external_repos?.share_pct;
+    const deck =
+      mode === 'stars' && top5Share
+        ? tr(
+            `头部 1% 的仓库集中了 ${top} 星标；注意前 5 个自带名气的大项目（archify、mole 等）即占全网星标 ${pct(top5Share)}。`,
+            `Top 1% of repos hold ${top} of stars; note the top 5 pre-existing mega-repos (archify, mole, etc.) alone hold ${pct(top5Share)}.`,
+          )
+        : tr(
+            `默认以 npmmirror 衡量真实使用集中度：头部 1% 的${unit}集中了 ${top} 的下载量（Gini 越接近 1 越集中）。`,
+            `Defaulting to npmmirror usage concentration: top 1% of ${unit} take ${top} of volume (Gini 1 = total monopoly).`,
+          );
     $('lorenz').innerHTML =
       head(
         title,
-        tr(
-          `头部 1% 的${unit}集中了 ${top} 的${mode === 'stars' ? '星标' : '下载量'}。`,
-          `The top 1% of ${unit} account for ${top} of ${mode === 'stars' ? 'stars' : 'downloads'}.`,
-        ),
+        deck,
         seg('lor', {
-          stars: tr('仓库去重星标', 'Unique repo stars'),
           mirror: 'npmmirror',
+          stars: tr('仓库去重星标', 'Unique repo stars'),
           raw: tr('原始总量', 'Raw total'),
         }),
       ) + chartBox('lorenz-chart');
@@ -1724,6 +1843,22 @@ function dashboard() {
         <div class="r">${pct(t.authors_pct)}<small>${pct(old?.authors_pct)}</small></div>`;
       })
       .join('');
+    const ten = creators.tenure_cohorts;
+    const vis = DATA.visibility;
+    const tenureNote = ten
+      ? `<div class="drawer" style="margin-top:10px">${tr(
+          `按入驻时长纠偏：${pct(ten.new_30d_pct)} 作者近 30 天新入驻；只看满 60 天老作者（${fmt(ten.mature_60d_owners)} 人），单插件占比为 <b>${pct(ten.mature_60d_single_pct)}</b>。8 月首批作者一周后再发新插件回流率 <b>${pct(ten.aug_return_after_7d_pct)}</b>。`,
+          `Controlling for tenure: ${pct(ten.new_30d_pct)} joined ≤30d ago; among 60d+ owners (${fmt(ten.mature_60d_owners)}), single-plugin share is <b>${pct(ten.mature_60d_single_pct)}</b>. Aug cohort 7d+ repeat-ship rate: <b>${pct(ten.aug_return_after_7d_pct)}</b>.`,
+        )}</div>`
+      : '';
+    const visBlock = vis
+      ? `<h3>${tr(`新插件被看见率（npmmirror ≥ ${fmt(vis.threshold)}）与底数对照`, `New-plugin visibility (npmmirror ≥ ${fmt(vis.threshold)})`)}</h3>
+         <div class="vis-grid">${vis.cohorts
+           .map(
+             (b) => `<div><span>${esc(tr(b.label_zh, b.label_en))}</span><b>${pct(b.over_threshold_pct)}</b><small>${fmt(b.over_threshold)}/${fmt(b.total)} · ${tr('中位', 'Med')} ${fmt(b.median_mirror)}</small></div>`,
+           )
+           .join('')}</div>`
+      : '';
     $('creators').insertAdjacentHTML(
       'beforeend',
       `<div class="tier-compare">${tiers}</div>` +
@@ -1731,6 +1866,8 @@ function dashboard() {
           key(`${c.current_date} · ${fmt(creators.unique_owners)}`, blue),
           key(`${c.baseline_date} · ${fmt(creators.oct22_unique_owners)}`, muted),
         ) +
+        tenureNote +
+        visBlock +
         metrics(
           [
             [tr('基期作者', 'Baseline owners'), n, c.baseline_date],
@@ -1800,9 +1937,22 @@ function dashboard() {
       ? tr('搜索短名、完整包名或作者', 'Search short name, package or owner')
       : tr('搜索插件、作者或描述', 'Search plugins, owners or descriptions');
     const all = tr('全部类目', 'All categories');
+    const isGems = state.tab === 'gems';
+    const gemsBanner =
+      isGems && radar.underwater_gems_cluster_count
+        ? `<div class="banner between"><span>${tr(
+            `数据复核提示：原始前 40 行中有 ${radar.underwater_gems_cluster_count} 行集中在 4,500–6,000 区间且星标 <5（含 ${radar.underwater_gems_zero_star_count} 个 0 星、镜像占比 60–94%），原因未明，已默认过滤 ★<5。`,
+            `Data hygiene note: ${radar.underwater_gems_cluster_count} of 40 raw rows cluster around 4,500–6,000 with <5 stars (${radar.underwater_gems_zero_star_count} zero-star, 60–94% mirror share). Filtering ★≥5 by default.`,
+          )}</span><button type="button" id="btn-gems-filter" class="chip-btn">${
+            state.gemsMinStars
+              ? tr('显示全部 40 行（含 ★<5）', 'Show all 40 (incl. ★<5)')
+              : tr('切回仅看 ★≥5', 'Filter to ★≥5')
+          }</button></div>`
+        : '';
     $('radar').innerHTML =
       head(tr('生态雷达', 'Ecosystem radar'), notes[state.tab], `<span class="tag">${esc(badge)}</span>`) +
       seg('tab', tabs, 'rad-tab-seg') +
+      gemsBanner +
       `<div class="filters row">
       <label class="search">${icon('search')}<input type="search" id="rad-search" placeholder="${placeholder}" aria-label="${placeholder}"></label>
       <select id="rad-cat" aria-label="${all}" ${coll ? 'hidden' : ''}><option value="all">${all}</option>
@@ -1811,7 +1961,7 @@ function dashboard() {
         .sort()
         .map((c) => `<option value="${esc(c)}">${esc(c)}</option>`)
         .join('')}</select>
-      <small id="result-count" aria-live="polite"></small></div><div class="table-wrap" id="radar-table-wrap"></div>`;
+      <small id="result-count" aria-live="polite"></small></div><div class="scroll-hint">${tr('← 左右滑动查看星标与下载列 →', '← Swipe horizontally for Stars & downloads →')}</div><div class="table-wrap" id="radar-table-wrap"></div>`;
     $('rad-search').value = state.query;
     $('rad-cat').value = state.category;
     $('rad-search').oninput = (e) => {
@@ -1830,6 +1980,7 @@ function dashboard() {
     const q = state.query.trim().toLowerCase();
     const rows = source
       .filter((r) => {
+        if (state.tab === 'gems' && state.gemsMinStars && (r.stars ?? 0) < 5) return false;
         if (!coll && state.category !== 'all' && r.category !== state.category) return false;
         const fields = coll
           ? [r.short_name, ...r.packages.flatMap((p) => [p.pkg, p.owner])]
@@ -1919,10 +2070,16 @@ function dashboard() {
     if (fr.unknown) fresh.push([tr('未知', 'Unknown'), fr.unknown]);
     const max = Math.max(...fresh.map((a) => a[1]), 1);
     const liveness = all && top;
+    const winDays = all?.actual_window_days ?? 7;
+    const winStr = winDays >= 7 ? '7d' : `${winDays}d`;
+    const exAllPct = all?.existing_published_since_anchor_pct ?? all?.published_within_7d_pct;
+    const exTopPct = top?.existing_published_since_anchor_pct ?? top?.published_within_7d_pct;
+    const exAll48 = all?.existing_published_within_48h_pct ?? all?.published_within_48h_pct;
+    const exTop48 = top?.existing_published_within_48h_pct ?? top?.published_within_48h_pct;
     const deck = liveness
       ? tr(
-          `RC.1 发布后 7 天内，镜像前 ${n} 的发版比例为 ${pct(top.published_within_7d_pct)}，全量为 ${pct(all.published_within_7d_pct)}。`,
-          `Within 7 days of RC.1, ${pct(top.published_within_7d_pct)} of the top ${n} by mirror volume published a version, versus ${pct(all.published_within_7d_pct)} overall.`,
+          `RC.1 发布后 ${winStr} 实际窗口内（仅统计 12-12 前已存在的老包，已剔除 ${fmt(all.new_added_since_anchor)} 个新上架包），镜像前 ${n} 存量跟进发版率为 ${pct(exTopPct)}，全量存量老包为 ${pct(exAllPct)}。`,
+          `In the ${winStr} since RC.1 (pre-RC.1 existing packages only, excluding ${fmt(all.new_added_since_anchor)} newly added), ${pct(exTopPct)} of top-${n} mirror packages updated vs ${pct(exAllPct)} overall.`,
         )
       : tr('按 engines.dsh 声明统计', 'Based on engines.dsh declarations');
     $('compat').innerHTML =
@@ -1932,11 +2089,18 @@ function dashboard() {
       legend(...buckets.map(([, col, label]) => key(label, col))) +
       (liveness
         ? metrics(
-            ['48h', '7d'].map((period) => [
-              `${topLabel} · RC.1 + ${period}`,
-              pct(top[`published_within_${period}_pct`]),
-              `${allLabel} ${pct(all[`published_within_${period}_pct`])}`,
-            ]),
+            [
+              [
+                `${topLabel} · RC.1 + 48h (${tr('存量', 'Existing')})`,
+                pct(exTop48),
+                `${allLabel} ${pct(exAll48)}`,
+              ],
+              [
+                `${topLabel} · RC.1 + ${winStr} (${tr('存量', 'Existing')})`,
+                pct(exTopPct),
+                `${allLabel} ${pct(exAllPct)}`,
+              ],
+            ],
             true,
           )
         : '') +
@@ -1960,14 +2124,14 @@ function dashboard() {
           `${count} of ${total} entries declare capabilities (${pct(caps.scanned_pct)}). Entries can declare several.`,
         )
       : tr(
-          '静态扫描结果供复核，同一条目可能命中多组。每组最多展示 20 条。',
-          'Static matches for review. Groups may overlap. Up to 20 examples per group.',
+          '静态规则命中结果仅作待复核信号，不构成风险或恶意判定。默认折叠，点击展开查看样本。',
+          'Static rule matches are review signals only, not verdicts. Collapsed by default; expand to inspect samples.',
         );
     const heading = head(
-      tr('能力声明与静态检查', 'Capabilities and static checks'),
+      tr('能力声明与待复核静态信号', 'Capabilities and static review signals'),
       deck,
       seg('security', {
-        flags: tr('静态红线标记', 'Static Red-Line Flags'),
+        flags: tr('待复核静态信号', 'Static Review Signals'),
         caps: tr('声明能力', 'Declared Capabilities'),
       }),
     );
@@ -2008,15 +2172,12 @@ function dashboard() {
     $('security').innerHTML =
       heading +
       `<div class="banner">${tr(
-        `原始标记 ${raw} 条，过滤 ${hits} 次 XML Schema 或文档地址误报，排除仅因此命中的 ${ex} 条，剩余 ${net} 条。`,
-        `Of ${raw} flagged entries, ${ex} matched only XML Schema or documentation URLs. Filtering ${hits} such hits leaves ${net} entries.`,
+        `原始命中 ${raw} 条，过滤 ${hits} 次 XML Schema 误报后余 ${net} 条；其中「凭据读取与联网」占 ${fmt(s.groups.cred_plus_network)} 条（常规调用 API Key 的插件多会命中），默认折叠防误伤。`,
+        `${net} entries remain after filtering ${hits} XML Schema false positives (${raw} raw). ${fmt(s.groups.cred_plus_network)} match routine API-key + network usage; collapsed by default.`,
       )}</div>` +
       Object.entries(groups)
         .map(
-          (
-            [k, label],
-            i,
-          ) => `<details class="sec-box" ${i === 0 ? 'open' : ''}><summary><b>${label}</b><span class="tag">${fmt(s.groups[k])}</span></summary>
+          ([k, label]) => `<details class="sec-box"><summary><b>${label}</b><span class="tag">${fmt(s.groups[k])}</span></summary>
         <div class="samples">${s.details[k]
           .map(
             (p) => `<div class="entry"><div class="between">${link(p.url, p.npm || p.name)}
@@ -2034,6 +2195,10 @@ function dashboard() {
       '公开口径 · 默认按 GitHub 仓库去重星标。滚动下载含自动化请求，无法据此推算独立用户数。兼容性依据版本声明，未做逐包运行测试。',
       'Open methodology · Stars default to unique GitHub repositories. Rolling downloads include automated requests and cannot identify unique users. Compatibility reflects declared ranges only.',
     )}</p>
+      <div class="glossary">${tr(
+        '<b>术语速查</b> · <b>npmmirror</b>：国内镜像源近 30 天拉取量（各上架时长中位数 60–94 属同步底数，≥500 更接近真实使用） · <b>Gini</b>：集中度系数，0 为完全均分、1 为单包垄断 · <b>P90</b>：超过 90% 样本的门槛值 · <b>去 Top3</b>：剥离该类目下载前 3 名后的剩余供需比。',
+        '<b>Glossary</b> · <b>npmmirror</b>: 30d China mirror pulls (60–94 median across ages reflects sync baseline; ≥500 indicates active usage) · <b>Gini</b>: concentration index (0 = equal, 1 = monopoly) · <b>P90</b>: 90th-percentile threshold · <b>Ex-Top3</b>: category ratio excluding its top 3 titles.',
+      )}</div>
       <div class="row">${esc(win.start)} – ${esc(win.end)} · ${tr('MIT 许可', 'MIT License')} · ${link('https://github.com/oxmumu3/dsh-ecosystem-observatory', 'GitHub')} · ${tr('数据来源', 'Sources')}
       ${meta.data_sources.map((s) => link(s.url, s.label)).join('')}</div>`;
   }
@@ -2128,6 +2293,11 @@ function dashboard() {
       saveWatchlist();
       renderWatchlist();
       if (state.dropOpen) renderSearchDrop();
+      return;
+    }
+    if (button.id === 'btn-gems-filter') {
+      state.gemsMinStars = !state.gemsMinStars;
+      radarPanel();
       return;
     }
     if (button.id === 'btn-theme') {
