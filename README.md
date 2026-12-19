@@ -11,7 +11,7 @@ An independent, zero-dependency observatory for tracking the DeepSeek Harness (D
 
 ## Key Methodology & Denoising Rules
 
-1. **Three-tier scale separation**: Strictly separates `topic:dsh-plugin` GitHub repositories (noisy raw total), community-indexed entries (`plugins.json`, including GitHub-only entries without npm), and standard `format: 1` npm-installable catalog entries (`index.json`).
+1. **Four-tier scale separation**: Strictly separates `topic:dsh-plugin` GitHub repositories (noisy raw total), community-indexed entries (`plugins.json`, including GitHub-only entries without npm), and standard `format: 1` npm-installable catalog entries (`index.json`), and active packages (at least 500 mirror downloads in 30 days). The active share uses only packages with mirror data.
 2. **Monorepo deduplication**: Entries sharing a normalized GitHub `repo_base` (e.g. `#subpath` packages) are deduplicated when computing Star quantiles, buckets, and Lorenz/Pareto curves; standalone and raw views remain toggleable.
 3. **Dual download signal (30-day rolling window)**: `plugins.json` reports a 30-day rolling download window alongside `downloadsNpm` and `downloadsNpmmirror`. Because global npm counts carry substantial mirror/CI/scanner baseline noise, the observatory surfaces `npmmirror` side-by-side as a lower-noise domestic desktop usage proxy and neutrally tracks high-raw / low-mirror skew.
 4. **Honest historical timeline**: Real historical observation dates are connected with solid segments across consecutive days and dashed bridges with hatched `Data Gap` bands across missing intervals — zero linear interpolation and zero fabricated points.
@@ -51,7 +51,9 @@ npm test
 
 ## Acknowledgments & Design Inspiration
 
-This observatory builds on public community data and open interfaces (zero third-party source code copied; standalone clean-room implementation):
+The dashboard draws on Edward Tufte’s data-ink principles, the Financial Times Visual Vocabulary, the single-page clarity of Plausible and Umami, Observable Framework’s approach to interactive charts, and the architectural grids of Vercel and Tremor. This is a clean-room implementation. No upstream source code was copied.
+
+We thank these projects for their public data and interfaces.
 
 - [awesome-dsh-plugin.com](https://awesome-dsh-plugin.com/) (`plugins.json` and `index.json` community catalog & static capability scanning)
 - [npm Registry](https://www.npmjs.com/) / `dsh-plugin-catalog` mirror index

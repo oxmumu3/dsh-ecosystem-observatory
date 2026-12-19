@@ -22,7 +22,7 @@ function buildHtml(data, coordBase64 = '') {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DSH Ecosystem Observatory · DSH 插件生态日常观测台</title>
-<!-- artifact-meta: local-v4 -->
+<!-- artifact-meta: local-v5 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc.replace(/"/g, '&quot;')}" />
 <meta property="og:type" content="website" />
@@ -38,18 +38,18 @@ function buildHtml(data, coordBase64 = '') {
 <meta name="twitter:image" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/og-card.png" />
 <style>
 :root {
-  --canvas:#FAFAFA; --sheet:#FFFFFF; --subtle:#F4F5F7; --line:#E4E7EC; --line-strong:#171717;
-  --ink:#111318; --ink-2:#3F4652; --muted:#667080;
-  --signal-blue:#0062FF; --signal-teal:#0A8577; --signal-amber:#C2410C; --signal-green:#067647;
+  --canvas:#F6F5F0; --sheet:#FFFFFF; --subtle:#F4F3EE; --subtle-2:#ECEAE3; --line:#E2E0D8; --line-strong:#171614;
+  --ink:#141413; --ink-2:#3D3B37; --muted:#69665F;
+  --signal-blue:#0B57D0; --signal-teal:#0B7A6C; --signal-amber:#B84309; --signal-green:#0E6F46;
   --sans:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
   --rule:1px solid var(--line); --pad:24px;
 }
 [data-theme="dark"] {
   color-scheme:dark;
-  --canvas:#08090B; --sheet:#0E1014; --subtle:#14171D; --line:#22262F; --line-strong:#ECEFF4;
-  --ink:#F3F5F8; --ink-2:#B8C0CC; --muted:#788292;
-  --signal-blue:#4D94FF; --signal-teal:#2DD4BF; --signal-amber:#FB923C; --signal-green:#34D399;
+  --canvas:#08090B; --sheet:#0E1014; --subtle:#14171D; --subtle-2:#1B1F28; --line:#232732; --line-strong:#EEF1F6;
+  --ink:#F2F4F8; --ink-2:#B6BECA; --muted:#7C8596;
+  --signal-blue:#5B9BFF; --signal-teal:#2DD4BF; --signal-amber:#FB923C; --signal-green:#34D399;
 }
 * { box-sizing:border-box; min-width:0 }
 [hidden] { display:none !important }
@@ -63,9 +63,12 @@ h3 { font-size:13px; margin:15px 0 7px }
 a { color:var(--signal-blue); text-decoration:none }
 a:hover { text-decoration:underline }
 button,input,select { font:inherit; color:inherit; background:var(--sheet); border:var(--rule); border-radius:3px; padding:5px 9px }
+input::placeholder { color:var(--muted); opacity:1 }
+[data-theme="dark"] :is(input,select,.tag,.kbd-hint,.pill-compat.is-muted,.chip-btn,.coord-inline-btn,.seg button.active,.watch-mini:not(.watched),.coord-close,#btn-theme) { border-color:#39404D }
 button,summary,select,.ev-pin { cursor:pointer }
 :focus-visible { outline:2px solid var(--signal-blue); outline-offset:1px }
-button:hover,summary:hover,tr:hover td { background:var(--subtle); color:var(--ink) }
+button:hover,summary:hover { background:var(--subtle-2); color:var(--ink) }
+tr:hover td { background:var(--subtle); color:var(--ink) }
 code,.num,.axis { font-family:var(--mono); font-variant-numeric:tabular-nums }
 small,.note,.legend,footer { color:var(--muted); font-size:12px }
 .icon { vertical-align:-2px; flex:none }
@@ -89,16 +92,30 @@ small,.note,.legend,footer { color:var(--muted); font-size:12px }
 .teal { color:var(--signal-teal) }
 .amber { color:var(--signal-amber) }
 .method-bar { position:sticky; top:0; z-index:5; background:var(--sheet); border-bottom:var(--rule); font-size:12px; color:var(--ink-2) }
-.method-inner { max-width:1380px; margin:auto; padding:7px var(--pad) }
+.method-inner { max-width:1380px; margin:auto; padding:5px var(--pad) }
+.jump-nav { display:none }
+@media (min-width:1080px) {
+  .method-inner { flex-wrap:nowrap }
+  .method-inner > .row:last-child { flex:none }
+  .jump-nav { display:flex; flex:none; align-self:stretch; gap:clamp(12px,1.4vw,20px); margin-block:-5px }
+  .jump-nav a { display:flex; align-items:center; color:var(--ink-2); padding:2px 1px 0; border-bottom:2px solid transparent; font-weight:500 }
+  .jump-nav a:hover,.jump-nav a[aria-current] { text-decoration:none; color:var(--ink); border-color:var(--line-strong) }
+  .panel { scroll-margin-top:var(--bar-height,42px) }
+}
+@media (min-width:1080px) and (prefers-reduced-motion:no-preference) {
+  html { scroll-behavior:smooth }
+}
 .shell { max-width:1380px; margin:0 auto; border-left:1px solid var(--line); border-right:1px solid var(--line); background:var(--sheet) }
 .shell > * { border-bottom:var(--rule) }
-.shell .masthead { padding:22px var(--pad); border-bottom:1px solid var(--line-strong) }
+.shell .masthead { padding:14px var(--pad); border-bottom:1px solid var(--line-strong) }
 .host { font-size:12px; gap:12px }
 .funnel,.band,.metrics,.hist { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
 .funnel { grid-template-columns:repeat(4,minmax(0,1fr)) }
-.exec-strip { padding:12px var(--pad); background:var(--subtle); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 20px; font-size:12px; color:var(--ink-2) }
-.exec-item strong { color:var(--ink); display:block; font-size:12.5px; margin-bottom:2px }
-.tier.tier-muted .tier-num { color:var(--muted); font-size:clamp(32px,2.8vw,40px) }
+.exec-strip { background:var(--subtle); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); font-size:12px; color:var(--ink-2) }
+.exec-item { padding:10px var(--pad) 11px }
+.exec-item + .exec-item { border-left:var(--rule) }
+.exec-item strong { display:flex; align-items:center; gap:10px; color:var(--ink); font-size:13px; line-height:1.3; margin-bottom:4px }
+.exec-figure { flex:none; font:600 clamp(22px,1.85vw,27px)/1.1 var(--mono); letter-spacing:-.045em; font-variant-numeric:tabular-nums }
 .vis-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:var(--rule); border-bottom:var(--rule); margin-top:12px }
 .vis-grid > div { padding:8px 9px; font-size:11.5px; color:var(--ink-2) }
 .vis-grid > div + div { border-left:var(--rule) }
@@ -111,13 +128,36 @@ small,.note,.legend,footer { color:var(--muted); font-size:12px }
 .band > .wide { grid-column:span 7 }
 .band > .narrow { grid-column:span 5 }
 .band > * + *,.funnel > * + *,.metrics > * + * { border-left:var(--rule) }
-.panel,.tier { padding:20px var(--pad) }
-.tier { display:grid; gap:11px; align-content:start }
-.tier-num { font-size:clamp(38px,3.3vw,48px); font-weight:600; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap }
+.panel { padding:16px var(--pad) }
+.tier { position:relative; display:grid; gap:8px; padding:14px var(--pad); align-items:center }
+.tier:not(.tier-muted)::before { content:""; position:absolute; inset:0 0 auto; height:2px; background:var(--tier-color) }
+.tier .between { row-gap:2px }
+.tier .between span { color:var(--tier-color); font-size:12px }
+.tier.tier-muted .tier-num { color:var(--muted); font-size:clamp(32px,2.65vw,38px); font-weight:500 }
+@media (min-width:1121px) {
+  .funnel { row-gap:8px }
+  .tier { grid-row:span 4; grid-template-rows:subgrid }
+  .tier .note { align-self:start }
+  #timeline .head { display:grid; grid-template-columns:auto 1fr; gap:5px 16px; margin-bottom:6px }
+  #timeline .head > div:first-child { display:contents }
+  #timeline .deck { grid-area:2 / 1 / 3 / -1; margin:0 }
+  #timeline .seg { justify-self:end }
+  #creators .pair { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  #creators .pair > div:nth-child(3) { border-left:var(--rule) }
+  #creators .pair > div:nth-child(n+3) { border-top:0 }
+}
+:is(#lorenz,#creators,#compat,#security) .head { margin-bottom:10px; row-gap:8px }
+:is(#lorenz,#creators,#compat,#security) h3 { margin-top:10px }
+.band .metrics,.vis-grid { margin-top:9px }
+.band .metrics > div { padding:7px 9px }
+.band .metrics b { line-height:1.3; margin-block:2px }
+#creators .drawer,#security .banner { padding:8px 11px }
+#security summary { padding-block:9px }
+.tier-num { font-size:clamp(40px,3.45vw,50px); font-weight:600; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap }
 .track { height:6px; display:flex; background:var(--subtle) }
 .track > span { display:block; height:100% }
 .tier .track { height:8px }
-.star-strip { padding:12px var(--pad); gap:12px 20px }
+.star-strip { padding:9px var(--pad); gap:12px 20px }
 .stats { gap:16px }
 .stats b { display:block; font-size:16px }
 .hist { grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; flex:0 1 350px; text-align:center; align-items:end; font-size:11px; color:var(--muted) }
@@ -125,7 +165,7 @@ small,.note,.legend,footer { color:var(--muted); font-size:12px }
 .chart svg { width:100%; height:auto; display:block; font-size:11px; fill:var(--muted) }
 .chart text { pointer-events:none }
 .chart .direct { font:600 12px var(--mono); fill:var(--ink); paint-order:stroke; stroke:var(--sheet); stroke-width:3px; stroke-linejoin:round }
-.chart .bub-pt.highlight,.bub-pt:focus,.chart .tl-pt:hover { stroke:var(--ink); stroke-width:2px; fill-opacity:1 }
+.chart .bub-pt.highlight,.bub-pt:focus,.chart .tl-pt:is(:hover,:focus) { stroke:var(--ink); stroke-width:2px; fill-opacity:1 }
 .chart [data-tip] { cursor:crosshair }
 .chart .ev-pin[data-tip] { cursor:pointer }
 #tooltip { position:fixed; pointer-events:none; z-index:10; background:var(--ink); color:var(--sheet); padding:9px 12px; border-radius:3px; font-size:12px; max-width:min(320px,90vw); white-space:pre-line }
@@ -148,7 +188,7 @@ summary .track { flex:0 0 30% }
 .pair { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .pair > div:nth-child(odd) { border-left:0 }
 .pair > div:nth-child(n+3) { border-top:var(--rule) }
-.tier-compare { display:grid; grid-template-columns:100px 1fr auto; align-items:center; gap:12px; font-size:12px }
+.tier-compare { display:grid; grid-template-columns:100px 1fr auto; align-items:center; gap:7px 12px; font-size:12px }
 .tier-compare .track + .track { margin-top:5px }
 .tier-compare small { display:block }
 .table-wrap { width:100%; max-width:100%; max-height:540px; overflow:auto; border-block:var(--rule); margin-top:12px }
@@ -164,8 +204,11 @@ td.r { font:12px var(--mono) }
 .compact td,.compact th { padding:6px 7px; font-size:11.5px }
 td code { font-size:12px }
 .compact code { white-space:nowrap; font-size:11.5px }
-.measure { display:block; min-width:52px; font-weight:600 }
-.measure .track { margin-top:3px; height:3px }
+.measure,td .tag { vertical-align:middle }
+.measure { position:relative; display:block; min-width:52px; font-weight:600 }
+.measure .track { position:absolute; inset:auto 0 -5px; height:3px }
+.measure.positive .track > span { min-width:2px }
+td .tag.collapse { color:var(--signal-amber); border-color:currentColor; font-weight:600; background:var(--sheet) }
 .pkg { min-width:265px; max-width:510px; overflow-wrap:anywhere }
 .pkg small { display:block; margin-top:3px; line-height:1.45 }
 #rad-tab-seg { gap:0 18px; background:none; padding:0; border-radius:0; border-bottom:var(--rule) }
@@ -175,13 +218,13 @@ td code { font-size:12px }
 .search { position:relative; flex:0 1 300px; max-width:100% }
 .search svg { position:absolute; top:50%; left:9px; transform:translateY(-50%); color:var(--muted) }
 .search input { width:100%; padding-left:29px }
-.compat { margin-top:12px }
+.compat { margin-top:9px }
 .compat .track { height:15px; margin-top:5px }
 .fresh { display:flex; text-align:center; gap:6px; align-items:end; font-size:11.5px }
 .fresh div { flex:1; color:var(--ink-2) }
 .fresh i { display:block; margin:3px auto; width:70%; background:var(--signal-blue) }
 .spectrum { display:grid; grid-template-columns:minmax(95px,1fr) 1fr 55px 70px 62px; align-items:center; gap:6px; border-bottom:var(--rule); padding:7px 0; font-size:12px }
-.creator-dock { padding:16px var(--pad); background:var(--sheet) }
+.creator-dock { padding:13px var(--pad); background:var(--sheet) }
 .dock-top { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap }
 .dock-label { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap }
 .dock-label strong { font-size:13.5px }
@@ -204,13 +247,19 @@ td code { font-size:12px }
 .watch-mini { padding:4px 6px; border:var(--rule); background:var(--sheet); color:var(--muted); line-height:1 }
 .watch-mini.watched { background:var(--ink); color:var(--sheet); border-color:var(--ink) }
 .drop-empty { padding:14px 12px; font-size:12px; color:var(--muted); text-align:center }
-.watchlist-area { margin-top:13px; padding-top:12px; border-top:var(--rule) }
+.watchlist-area { margin-top:9px; padding-top:9px; border-top:var(--rule) }
 .watch-empty { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; font-size:12px; color:var(--muted) }
-.chip-btn { font-size:11.5px; padding:3px 8px; background:var(--subtle); color:var(--ink-2); font-family:var(--mono) }
+.watch-empty > .row { gap:6px }
+@media (min-width:1080px) {
+  .watch-empty { flex-wrap:nowrap }
+  .watch-empty > .row { flex:none }
+}
+.chip-btn { font-size:11.5px; padding:3px 8px; background:var(--subtle); color:var(--ink-2); font-family:var(--mono); white-space:nowrap; flex:none }
 .watch-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:12px; color:var(--ink-2) }
 .watch-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
-.watch-tile { border:var(--rule); border-radius:3px; padding:11px 12px; background:var(--sheet); cursor:pointer; display:grid; gap:7px; align-content:start }
-.watch-tile:hover { background:var(--subtle); border-color:var(--line-strong) }
+.watch-tile { transition:background-color .12s ease, border-color .12s ease; border:var(--rule); border-radius:3px; padding:11px 12px; background:var(--sheet); cursor:pointer; display:grid; gap:7px; align-content:start }
+.watch-tile:is(:hover,:focus-visible) { background:var(--subtle); border-color:var(--line-strong) }
+.watch-tile:active,.chip-btn:hover,.drop-item.active { background:var(--subtle-2); border-color:var(--muted) }
 .watch-tile-top { display:flex; align-items:flex-start; justify-content:space-between; gap:6px }
 .watch-tile-name { font:600 12.5px var(--mono); color:var(--ink); overflow-wrap:anywhere; line-height:1.3 }
 .watch-unpin { border:0; background:none; padding:1px 3px; color:var(--muted); line-height:1; flex:none }
@@ -225,10 +274,12 @@ td code { font-size:12px }
 .pill-compat.is-open { color:var(--signal-blue); border-color:var(--signal-blue) }
 .pill-compat.is-cap { color:var(--signal-amber); border-color:var(--signal-amber) }
 .pill-compat.is-muted { color:var(--muted); border-color:var(--line) }
-.coord-inline-btn { font-size:11px; padding:1px 6px; margin-left:6px; color:var(--ink-2); background:var(--subtle); vertical-align:baseline }
+.coord-inline-btn { display:inline-flex; align-items:center; gap:3px; margin-left:6px; padding:2px 6px; font:500 11.5px/1.4 var(--sans); vertical-align:middle; color:var(--ink-2); background:var(--sheet) }
+.coord-inline-btn .icon { width:12px; height:12px }
+td .coord-inline-btn:is(:hover,:focus-visible) { color:var(--sheet); background:var(--ink); border-color:var(--ink) }
 .coord-backdrop { position:fixed; inset:0; z-index:50; background:rgba(17,19,24,.56); display:flex; align-items:center; justify-content:center; padding:18px }
-.coord-card { width:100%; max-width:740px; max-height:min(90vh,820px); overflow:auto; background:var(--sheet); border:1px solid var(--line-strong); border-radius:3px }
-.coord-head { padding:16px 20px; border-bottom:var(--rule); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.coord-card { --gutter:22px; width:100%; max-width:740px; max-height:min(90vh,820px); overflow:auto; background:var(--sheet); border:1px solid var(--line-strong); border-radius:3px }
+.coord-head { padding:18px var(--gutter) 14px; border-bottom:var(--rule); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap }
 .coord-title-wrap { min-width:0; flex:1 1 320px }
 .coord-title-wrap h2 { font:600 18px var(--mono); letter-spacing:-.02em; display:flex; align-items:center; gap:6px; flex-wrap:wrap }
 .coord-meta-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px; font-size:12px }
@@ -238,8 +289,8 @@ td code { font-size:12px }
 .watch-btn.watched { background:var(--ink); color:var(--sheet); border-color:var(--ink) }
 .watch-btn.watched:hover { background:var(--ink-2); color:var(--sheet) }
 .coord-close { padding:6px 8px; line-height:1 }
-.coord-strip { padding:10px 20px; background:var(--subtle); border-bottom:var(--rule); display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; font-size:12px; color:var(--ink-2) }
-.coord-body { padding:18px 20px; display:grid; gap:16px }
+.coord-strip { padding:9px var(--gutter); background:var(--subtle); border-bottom:var(--rule); display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; font-size:12px; color:var(--ink-2) }
+.coord-body { padding:16px var(--gutter) 20px; display:grid; gap:14px }
 .coord-rulers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 .ruler-box { border:var(--rule); border-radius:3px; padding:11px 13px; background:var(--sheet) }
 .ruler-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:12px; color:var(--ink-2) }
@@ -250,7 +301,13 @@ td code { font-size:12px }
 .ruler-bar { position:relative; height:6px; background:var(--subtle); margin-top:9px }
 .ruler-fill { position:absolute; left:0; top:0; bottom:0 }
 .ruler-pin { position:absolute; top:-3px; width:2px; height:12px; background:var(--ink); transform:translateX(-1px) }
-.ruler-axis { display:flex; justify-content:space-between; margin-top:4px; font:10.5px var(--mono); color:var(--muted) }
+.ruler-axis { display:grid; grid-template-columns:repeat(3,1fr); margin-top:7px; font:11px var(--mono); color:var(--muted) }
+.ruler-axis span { position:relative }
+.ruler-axis span::before { content:""; position:absolute; top:-6px; left:0; height:4px; border-left:1px solid var(--muted) }
+.ruler-axis span:nth-child(2) { text-align:center }
+.ruler-axis span:nth-child(2)::before { left:50% }
+.ruler-axis span:last-child { text-align:right }
+.ruler-axis span:last-child::before { left:auto; right:0 }
 .coord-summary { padding:10px 13px; background:var(--subtle); border-left:2px solid var(--signal-blue); font-size:12px; color:var(--ink-2); display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap }
 .coord-trend { border:var(--rule); border-radius:3px; padding:12px 14px }
 .coord-trend-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px }
@@ -262,7 +319,7 @@ footer .row { margin-top:8px; gap:6px 16px }
 @media (max-width: 1120px) {
   :root { --pad:18px }
   h1 { font-size:23px }
-  .band,.exec-strip { grid-template-columns:minmax(0,1fr) }
+  .band { grid-template-columns:minmax(0,1fr) }
   .funnel { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .funnel > :nth-child(3) { border-left:0 }
   .funnel > :nth-child(n+3) { border-top:var(--rule) }
@@ -274,7 +331,16 @@ footer .row { margin-top:8px; gap:6px 16px }
   .star-strip .hist { flex:1 1 300px }
   .panel { padding-block:17px }
   .watch-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .global-search { flex:1 1 100%; max-width:none }
+  .global-search { max-width:none }
+}
+@media (max-width:900px) {
+  .global-search { flex:1 1 100% }
+  .exec-strip { grid-template-columns:minmax(0,1fr) }
+  .exec-item { display:grid; grid-template-columns:74px 1fr; column-gap:10px; padding-block:9px }
+  .exec-item + .exec-item { border-left:0; border-top:var(--rule) }
+  .exec-item strong { display:contents }
+  .exec-item strong > span:last-child { color:var(--ink); font-size:13px }
+  .exec-figure { grid-row:1/3; align-self:center }
 }
 @media (max-width: 600px) {
   :root { --pad:13px }
@@ -314,7 +380,7 @@ footer .row { margin-top:8px; gap:6px 16px }
   .watch-grid { grid-template-columns:minmax(0,1fr) }
   .coord-rulers { grid-template-columns:minmax(0,1fr) }
   .coord-backdrop { padding:10px }
-  .coord-head,.coord-strip,.coord-body { padding-inline:14px }
+  .coord-card { --gutter:14px }
 }
 </style>
 </head>
@@ -475,6 +541,7 @@ function dashboard() {
   const icon = (name) => {
     const paths = {
       search: 'M10.5 10.5m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M16 16l5 5',
+      arrow: 'M4 12h16m-6-6 6 6-6 6',
       external: 'M6 18 18 6M6 6h12v12',
       moon: 'M21 14a9 9 0 0 1-11-11A9.2 9.2 0 1 0 21 14Z',
       sun: 'M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5m13-13L20 4',
@@ -502,8 +569,9 @@ function dashboard() {
     `<span style="width:${Math.min(100, Math.max(0, Number(width)))}%;background:${color}"${title ? ` title="${esc(title)}"` : ''}></span>`;
   const track = (width, color) => `<span class="track">${fill(width, color)}</span>`;
   const key = (label, col, shape = '') =>
-    `<span><i class="key ${shape}" style="color:${col}"></i>${esc(label)}</span>`;
-  const legend = (...keys) => `<div class="legend">${keys.join('')}</div>`;
+    `<i class="key ${shape}" style="color:${col}"></i>${esc(label)}`;
+  const legendItems = (...keys) => keys.filter(Boolean).map((item) => `<span>${item}</span>`).join('');
+  const legend = (...keys) => `<div class="legend">${legendItems(...keys)}</div>`;
   const metrics = (items, pair = false) =>
     `<div class="metrics${pair ? ' pair' : ''}">${items
       .map(([label, value, detail]) => `<div>${esc(label)}<b>${esc(value)}</b><small>${esc(detail)}</small></div>`)
@@ -512,7 +580,7 @@ function dashboard() {
   const starLabel = () => tr('星标', 'Stars');
   const tip = (text) => `data-tip="${esc(text)}" aria-label="${esc(text)}" tabindex="0"`;
   const tooltip = $('tooltip');
-  let highlighted;
+  let highlighted, crosshair;
   function showTip(e) {
     let node = e.target.closest('[data-tip]');
     if (!node) return;
@@ -534,6 +602,11 @@ function dashboard() {
       highlighted = node;
       highlighted.classList.add('highlight');
     }
+    if (node.matches('.tl-pt')) {
+      crosshair = node.ownerSVGElement.querySelector('.tl-crosshair');
+      crosshair.setAttribute('transform', `translate(${node.getAttribute('cx')} 0)`);
+      crosshair.setAttribute('visibility', 'visible');
+    }
     tooltip.textContent = node.dataset.tip;
     tooltip.hidden = false;
     const rect = node.getBoundingClientRect();
@@ -545,6 +618,7 @@ function dashboard() {
   }
   function hideTip() {
     tooltip.hidden = true;
+    crosshair?.setAttribute('visibility', 'hidden');
     highlighted?.classList.remove('highlight');
   }
   document.addEventListener('pointermove', showTip);
@@ -552,16 +626,49 @@ function dashboard() {
   for (const event of ['pointerout', 'focusout', 'scroll', 'click'])
     document.addEventListener(event, hideTip, true);
 
+  const sections = [
+    ['timeline', '规模', 'Scale'],
+    ['supply', '供需', 'Supply'],
+    ['lorenz', '创作者', 'Creators'],
+    ['radar', '雷达', 'Radar'],
+    ['compat', '兼容', 'Compat'],
+  ];
+  function updateNav() {
+    if (innerWidth < 1080) return;
+    const bar = $('method').parentElement;
+    const edge = bar.offsetHeight + 2;
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const active = atEnd ? sections.at(-1) : sections.findLast(([id]) => $(id).getBoundingClientRect().top <= edge);
+    for (const a of bar.querySelectorAll('.jump-nav a')) {
+      if (a.hash === '#' + (active || sections[0])[0]) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  }
+  if (window.ResizeObserver) {
+    const navObserver = new ResizeObserver(() => {
+      const height = $('method').parentElement.offsetHeight;
+      document.documentElement.style.setProperty('--bar-height', height + 'px');
+      updateNav();
+    });
+    navObserver.observe($('method'));
+    navObserver.observe(document.querySelector('.shell'));
+  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+
   function header() {
     document.documentElement.lang = tr('zh-CN', 'en');
     document.documentElement.dataset.theme = state.theme;
     const light = state.theme === 'light',
       win = meta.downloads_window;
     $('method').innerHTML = `<div class="row method-info">
-      <span>${tr('独立第三方观测 · 与 DeepSeek 无官方隶属关系', 'Independent observatory · Unaffiliated with DeepSeek')}</span>
+      <span>${tr('独立第三方观测 · 与 DeepSeek 无官方隶属关系', 'Independent · Unaffiliated with DeepSeek')}</span>
       <span class="tag">${tr('快照', 'Snapshot')} ${esc(meta.snapshot_date)}</span>
       <span class="tag">${fmt(win.days)}${tr(' 天下载', 'd downloads')}<span class="window-range"> · ${esc(win.start.slice(5))} – ${esc(win.end.slice(5))}</span></span></div>
+      <nav class="jump-nav" aria-label="${tr('跳转到章节', 'Sections')}">${sections
+        .map(([id, zh, en]) => `<a href="#${id}">${tr(zh, en)}</a>`)
+        .join('')}</nav>
       <div class="row">${seg('lang', { zh: '中', en: 'EN' })}<button id="btn-theme">${icon(light ? 'moon' : 'sun')} ${light ? tr('深色', 'Dark') : tr('浅色', 'Light')}</button></div>`;
+    updateNav();
     $('masthead').innerHTML =
       `<h1><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>${tr('DSH 插件生态日常观测台', 'DSH Ecosystem Observatory')}</h1>
       <div class="row host">${link('https://github.com/' + f.host.repo, f.host.repo)}
@@ -574,30 +681,33 @@ function dashboard() {
     const vis60 = vis?.cohorts?.find((c) => c.id === '60d+');
     const mktCat = categories.find((c) => c.category === 'market');
     const remCat = categories.find((c) => c.category === 'remote');
+    const threshold = fmt(vis?.threshold ?? 500);
+    const medians = vis?.cohorts.map((c) => c.median_mirror).filter(Number.isFinite) || [];
+    const spread = medians.length ? `${fmt(Math.min(...medians))}–${fmt(Math.max(...medians))}` : '—';
     $('exec-strip').innerHTML = [
       [
-        tr(`有效活跃包仅占 ${pct(vis?.effective_plugins_pct)}`, `Only ${pct(vis?.effective_plugins_pct)} reach 500+ mirror pulls`),
+        pct(vis?.effective_plugins_pct), green, tr('有效活跃包占比', 'Active package share'),
         tr(
-          `${fmt(vis?.tracked_npm)} 个 npm 包中仅 ${fmt(vis?.effective_plugins_count)} 个月镜像 ≥500；各上架时长中位数均为 60–94（属镜像底数）。`,
-          `${fmt(vis?.effective_plugins_count)} of ${fmt(vis?.tracked_npm)} npm packages hit ≥500 monthly mirror pulls; 60–94 median across ages reflects mirror baseline.`,
+          `有镜像数据的 ${fmt(vis?.tracked_npm)} 个 npm 包中，${fmt(vis?.effective_plugins_count)} 个近 30 天下载至少 ${threshold} 次。各上架时长组中位数为 ${spread} 次。`,
+          `${fmt(vis?.effective_plugins_count)} of ${fmt(vis?.tracked_npm)} tracked npm packages reached ${threshold} mirror downloads in 30 days. Medians by age range from ${spread}.`,
         ),
       ],
       [
-        tr(`新插件 31–60 天被看见率 ${pct(vis31?.over_threshold_pct)}`, `31–60d visibility rate: ${pct(vis31?.over_threshold_pct)}`),
+        pct(vis31?.over_threshold_pct), amber, tr('上架 31–60 天的插件被看见率', 'Visibility at 31–60 days'),
         tr(
-          `上架满 60 天后也仅 ${pct(vis60?.over_threshold_pct)} 突破 500 次；大多数新作品发布后缺乏分发反馈。`,
-          `Even after 60+ days, only ${pct(vis60?.over_threshold_pct)} cross 500 pulls; most long-tail packages lack distribution visibility.`,
+          `这一组有 ${fmt(vis31?.over_threshold)} 个包达到 ${threshold} 次镜像下载。上架满 60 天的包中，达标比例为 ${pct(vis60?.over_threshold_pct)}。`,
+          `${fmt(vis31?.over_threshold)} packages reached ${threshold} mirror downloads. Among packages aged 60+ days, ${pct(vis60?.over_threshold_pct)} reached that mark.`,
         ),
       ],
       [
-        tr('头部单品拉高类目供需比', 'Top-1 titles skew category ratios'),
+        ratio(mktCat?.ratio_mirror_ex_top3), teal, tr('market 去掉前三名后的供需比', 'Market ratio excluding top 3'),
         tr(
-          `market 去 Top3 后由 ${ratio(mktCat?.ratio_mirror)} 降至 ${ratio(mktCat?.ratio_mirror_ex_top3)}，remote 由 ${ratio(remCat?.ratio_mirror)} 降至 ${ratio(remCat?.ratio_mirror_ex_top3)}。`,
-          `Excluding top 3 titles, market drops from ${ratio(mktCat?.ratio_mirror)} to ${ratio(mktCat?.ratio_mirror_ex_top3)} and remote from ${ratio(remCat?.ratio_mirror)} to ${ratio(remCat?.ratio_mirror_ex_top3)}.`,
+          `剔除各类下载量前三名，market 从 ${ratio(mktCat?.ratio_mirror)} 降至 ${ratio(mktCat?.ratio_mirror_ex_top3)}，remote 从 ${ratio(remCat?.ratio_mirror)} 降至 ${ratio(remCat?.ratio_mirror_ex_top3)}。`,
+          `Without each category’s top three, market falls from ${ratio(mktCat?.ratio_mirror)} to ${ratio(mktCat?.ratio_mirror_ex_top3)} and remote from ${ratio(remCat?.ratio_mirror)} to ${ratio(remCat?.ratio_mirror_ex_top3)}.`,
         ),
       ],
     ]
-      .map(([title, body]) => `<div class="exec-item"><strong>${esc(title)}</strong><span>${esc(body)}</span></div>`)
+      .map(([figure, color, title, body]) => `<div class="exec-item"><strong><span class="exec-figure" style="color:${color}">${esc(figure)}</span><span>${esc(title)}</span></strong><span>${esc(body)}</span></div>`)
       .join('');
     const strata = [
       [
@@ -613,7 +723,7 @@ function dashboard() {
         f.community_total,
         tr(`收录比 ${indexed}`, `${indexed} of topic`),
         fill(share(f.has_npm_count, base), blue) + fill(share(f.github_only_count, base), muted),
-        `${key('npm ' + fmt(f.has_npm_count), blue)}${key(ghOnly() + ' ' + fmt(f.github_only_count), muted)}`,
+        legendItems(key('npm ' + fmt(f.has_npm_count), blue), key(ghOnly() + ' ' + fmt(f.github_only_count), muted)),
         false,
       ],
       [
@@ -627,16 +737,16 @@ function dashboard() {
       [
         tr('有效活跃包', 'Active Packages (≥500)'),
         vis?.effective_plugins_count ?? 0,
-        tr(`占 npm ${pct(vis?.effective_plugins_pct)}`, `${pct(vis?.effective_plugins_pct)} of npm`),
+        tr(`占可测包 ${pct(vis?.effective_plugins_pct)}`, `${pct(vis?.effective_plugins_pct)} tracked`),
         fill(vis?.effective_plugins_pct ?? 0, green),
-        tr(`30 天 npmmirror ≥ ${fmt(vis?.threshold ?? 500)}（剔除 ~80 次同步底数）`, `30d npmmirror ≥ ${fmt(vis?.threshold ?? 500)} (above ~80 baseline)`),
+        tr(`30 天 npmmirror ≥ ${threshold} 次（高于约 80 次同步底数）`, `30d npmmirror ≥ ${threshold} (above ~80 baseline)`),
         false,
       ],
     ];
     $('funnel-row').innerHTML = strata
       .map(
-        ([label, n, rate, bar, note, isMuted], i) => `<div class="tier${isMuted ? ' tier-muted' : ''}">
-      <div class="between"><strong>${label}</strong><span style="color:${[muted, blue, teal, green][i]}">${rate}</span></div>
+        ([label, n, rate, bar, note, isMuted], i) => `<div class="tier${isMuted ? ' tier-muted' : ''}" style="--tier-color:${[muted, blue, teal, green][i]}">
+      <div class="between"><strong>${label}</strong><span>${rate}</span></div>
       <div class="tier-num">${fmt(n)}</div><div class="track">${bar}</div><div class="note legend" style="margin:0">${note}</div></div>`,
       )
       .join('');
@@ -799,12 +909,12 @@ function dashboard() {
     if (!dock) return;
     const totalCount = fmt(f.community_total);
     const placeholder = tr(
-      `搜索全部 ${totalCount} 款插件或作者（支持 @作者名，按 / 聚焦）`,
-      `Search all ${totalCount} plugins or owners (try @owner, press /)`,
+      `搜索 ${totalCount} 款插件或 @作者名`,
+      `Search ${totalCount} plugins or @owner`,
     );
     const readyHint =
       coord.status === 'ready'
-        ? tr(`全量 ${fmt(coord.items.length)} 款索引已就绪`, `${fmt(coord.items.length)} plugins indexed locally`)
+        ? tr(`已收录 ${fmt(coord.items.length)} 款插件`, `${fmt(coord.items.length)} plugins indexed locally`)
         : coord.status === 'error'
           ? tr('索引加载失败', 'Index unavailable')
           : tr('正在解压全量坐标索引…', 'Decoding full coordinate index…');
@@ -816,10 +926,10 @@ function dashboard() {
       <div class="global-search" id="global-search-box">
         <div class="search-wrap">
           ${icon('search')}
-          <input type="search" id="global-search-input" autocomplete="off" spellcheck="false"
+          <input type="search" id="global-search-input" aria-keyshortcuts="/" autocomplete="off" spellcheck="false"
             placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}"
             aria-expanded="${state.dropOpen}" aria-controls="global-search-drop">
-          <kbd class="kbd-hint" id="global-kbd-hint"${state.globalQuery ? ' hidden' : ''}>/</kbd>
+          <kbd class="kbd-hint" id="global-kbd-hint" title="${tr('按 / 聚焦搜索', 'Press / to search')}"${state.globalQuery ? ' hidden' : ''}>/</kbd>
         </div>
         <div class="search-drop" id="global-search-drop" role="listbox" ${state.dropOpen ? '' : 'hidden'}></div>
       </div>
@@ -907,7 +1017,7 @@ function dashboard() {
     if (!valid.length) {
       const samples = ['dshmarket', 'billion-context', 'dsh-mobile-plugin', 'dsh-m'];
       area.innerHTML = `<div class="watch-empty">
-        <span>${tr('搜索任意插件查看全网/类目百分位坐标，并可点击右上角「订阅追踪」将关注作品固定在顶部（localStorage 持久保存）。', 'Search any plugin to inspect global/category percentile coordinates, or pin watched plugins here via localStorage.')}</span>
+        <span>${tr('查看插件的全网和类目百分位，点「订阅追踪」在本机置顶。', 'See global and category percentiles. Pin plugins on this device.')}</span>
         <div class="row">${tr('快速定位', 'Quick inspect')}${samples
           .map((q) => `<button type="button" class="chip-btn" data-quick-search="${esc(q)}">${esc(q)}</button>`)
           .join('')}</div>
@@ -1025,7 +1135,7 @@ function dashboard() {
       <div class="ruler-top"><span>${esc(label)}</span><span class="ruler-pct" style="color:${color}">Top ${stats.topPct}%</span></div>
       <div class="ruler-val"><b>${fmt(val)}</b><small>#${fmt(stats.rank)} / ${fmt(stats.total)}</small></div>
       <div class="ruler-bar"><span class="ruler-fill" style="width:${pos}%;background:${color};opacity:.24"></span><span class="ruler-pin" style="left:${pos}%"></span></div>
-      <div class="ruler-axis"><span>100%</span><span>Top 50%</span><span>Top 1%</span></div>
+      <div class="ruler-axis"><span>100%</span><span>50%</span><span>Top 1%</span></div>
     </div>`;
   }
   function renderCoordModal() {
@@ -1130,6 +1240,11 @@ function dashboard() {
     </div>`;
   }
   function openCoord(key) {
+    // The radar is usable before the offline index finishes decompressing.
+    if (coord.status === 'loading') {
+      state.coordKey = key;
+      return;
+    }
     if (coord.status !== 'ready' || !coord.byKey.has(key)) return;
     state.coordKey = key;
     state.dropOpen = false;
@@ -1234,8 +1349,11 @@ function dashboard() {
       }
       coord.status = 'ready';
       creatorDock();
-      if (state.coordKey) renderCoordModal();
+      const pending = state.coordKey;
+      state.coordKey = null;
+      if (pending) openCoord(pending);
     } catch {
+      state.coordKey = null;
       coord.status = 'error';
       creatorDock();
     }
@@ -1294,7 +1412,7 @@ function dashboard() {
       left = 48,
       right = W - 24,
       span = right - left,
-      top = 32,
+      top = state.tl === 'cumulative' ? (W < 560 ? 54 : 40) : 32,
       bottom = W < 560 ? 206 : 224;
     const monthly = state.tl === 'monthly',
       market = state.tl === 'market',
@@ -1329,6 +1447,22 @@ function dashboard() {
       body = grid(0, hi);
       const totalPath = rows.map((r, i) => (i ? 'L' : 'M') + x(day(r.date)).toFixed(1) + ',' + y(r.total).toFixed(1)).join(' ');
       const npmPath = rows.map((r, i) => (i ? 'L' : 'M') + x(day(r.date)).toFixed(1) + ',' + y(r.has_npm).toFixed(1)).join(' ');
+      for (const [path, color] of [[totalPath, blue], [npmPath, teal]]) {
+        body += `<path d="${path} L${x(end)},${bottom} L${x(start)},${bottom} Z" fill="${color}" fill-opacity="0.055"/>`;
+      }
+      const milestones = [
+        ['2026-10-22', tr('快照基线', 'Baseline')],
+        ['2026-12-12', '0.3.0-rc.1'],
+      ];
+      for (const [date, label] of milestones) {
+        const d = day(date);
+        if (d < start || d > end) continue;
+        const cx = x(d);
+        const stagger = W < 560 && date === '2026-12-12';
+        const anchor = cx > right - 115 ? 'end' : cx < left + 115 ? 'start' : 'middle';
+        body += text(cx, stagger ? 31 : 15, `${date.slice(5)} · ${label}`, anchor);
+        body += line(cx, top - 6, cx, bottom, muted, 1, '3 4');
+      }
       body += `<path d="${totalPath}" stroke="${blue}" stroke-width="2.4" fill="none"/>`;
       body += `<path d="${npmPath}" stroke="${teal}" stroke-width="2.2" fill="none"/>`;
       const stepIdx = Math.max(1, Math.floor(rows.length / 28));
@@ -1341,7 +1475,7 @@ function dashboard() {
       });
       body += text(x(end), y(last.total) - 10, fmt(last.total), 'end', 'direct');
       body += text(x(end), y(last.has_npm) - 10, fmt(last.has_npm), 'end', 'direct');
-      body += text(x(start), y(first.total) - 10, fmt(first.total), 'start', 'direct');
+      body += text(x(start), Math.min(bottom - 14, y(first.total) - 10), fmt(first.total), 'start', 'direct');
       const dStep = 14 * Math.max(1, Math.ceil(((end - start) * 58) / span / 14));
       for (let d = start; d < end; d += dStep)
         if (x(end) - x(d) > 48) body += text(x(d), bottom + 18, dateLabel(d));
@@ -1512,6 +1646,9 @@ function dashboard() {
         tr('点选标记查看当日详情', 'Select a marker for details'),
       ];
     }
+    if (cumulative || market || state.tl === 'topic') {
+      body += `<line class="tl-crosshair" y1="${top}" y2="${bottom}" stroke="${ink}" stroke-opacity=".55" pointer-events="none" visibility="hidden"/>`;
+    }
     $('timeline').querySelector('.deck').textContent = deck;
     $('timeline-chart').innerHTML = svg(W, height, body, modes[state.tl]);
     $('timeline-legend').innerHTML = legend(...keys);
@@ -1554,7 +1691,7 @@ function dashboard() {
     return `<table><thead><tr>${headers}</tr></thead><tbody>${body || `<tr><td colspan="${columns.length}">${tr('没有匹配的记录', 'No matching entries')}</td></tr>`}</tbody></table>`;
   }
   const measure = (value, max, col, label = fmt(value)) =>
-    value == null ? '—' : `<span class="measure">${label}${track(share(value, max), col)}</span>`;
+    value == null ? '—' : `<span class="measure${value > 0 ? ' positive' : ''}">${label}${track(share(value, max), col)}</span>`;
   const supplyName = () => tr('供给占比', 'Supply %');
   const mirrorLabel = () => tr('镜像下载', 'Mirror DL');
   const entriesLabel = () => tr('条目', 'Entries');
@@ -1580,9 +1717,15 @@ function dashboard() {
         label,
         (r) => (r[k] == null ? '—' : measure(r[k], max, col, `<span class="tag">${ratio(r[k])}</span>`)),
       ];
+      const exTop3 = ['ratio_mirror_ex_top3', tr('去 Top3', 'Ex-Top3'), (r) => {
+        const value = r.ratio_mirror_ex_top3;
+        if (value == null) return '—';
+        const collapse = r.ratio_mirror >= 1.5 && value < 0.7;
+        return `<span class="tag${collapse ? ' collapse' : ''}">${ratio(value)}</span>`;
+      }];
       const pairs = [
         ratioCol('ratio_mirror', tr('镜像比', 'Mirror ratio'), teal),
-        ['ratio_mirror_ex_top3', tr('去 Top3', 'Ex-Top3'), (r) => (r.ratio_mirror_ex_top3 == null ? '—' : `<span class="tag">${ratio(r.ratio_mirror_ex_top3)}</span>`)],
+        exTop3,
         ['top1_mirror_share_pct', tr('Top1 占类', 'Top1 share'), (r) => pct(r.top1_mirror_share_pct, 1)],
         ratioCol('ratio_raw', tr('原始比', 'Raw ratio'), blue),
       ];
@@ -1592,7 +1735,7 @@ function dashboard() {
         ['supply_pct', supplyName(), (r) => pct(r.supply_pct, 2)],
         ...(mirror
           ? [['mirror_sum', mirrorLabel()], ...pairs]
-          : [['downloads_sum', tr('总下载', 'Raw DL')], ratioCol('ratio_raw', tr('原始比', 'Raw ratio'), blue), ratioCol('ratio_mirror', tr('镜像比', 'Mirror ratio'), teal), ['ratio_mirror_ex_top3', tr('去 Top3', 'Ex-Top3'), (r) => (r.ratio_mirror_ex_top3 == null ? '—' : `<span class="tag">${ratio(r.ratio_mirror_ex_top3)}</span>`)], ['mirror_sum', mirrorLabel()]]),
+          : [['downloads_sum', tr('总下载', 'Raw DL')], ratioCol('ratio_raw', tr('原始比', 'Raw ratio'), blue), ratioCol('ratio_mirror', tr('镜像比', 'Mirror ratio'), teal), exTop3, ['mirror_sum', mirrorLabel()]]),
         ['median_mirror', tr('镜像中位', 'Median mirror')],
         ['top_plugin', topLabel(), (r) => `<code>${link(r.top_plugin_url, r.top_plugin)}</code>`, true],
         ['npm_count', 'npm'],
@@ -1741,8 +1884,8 @@ function dashboard() {
             `Top 1% of repos hold ${top} of stars; note the top 5 pre-existing mega-repos (archify, mole, etc.) alone hold ${pct(top5Share)}.`,
           )
         : tr(
-            `默认以 npmmirror 衡量真实使用集中度：头部 1% 的${unit}集中了 ${top} 的下载量（Gini 越接近 1 越集中）。`,
-            `Defaulting to npmmirror usage concentration: top 1% of ${unit} take ${top} of volume (Gini 1 = total monopoly).`,
+            `${mode === 'mirror' ? 'npmmirror' : '原始总量'} 中，前 1% 的${unit}占下载量的 ${top}（Gini 越接近 1 越集中）。`,
+            `The top 1% of ${unit} account for ${top} of ${mode === 'mirror' ? 'npmmirror' : 'raw'} downloads. Higher Gini means greater concentration.`,
           );
     $('lorenz').innerHTML =
       head(
@@ -2018,7 +2161,7 @@ function dashboard() {
               const cKey = `${String(r.owner || '').toLowerCase()}/${String(r.name || '').toLowerCase()}`;
               return `<div class="pkg"><code>${link(r.url, r.plugin)}</code>
         ${r.npm == null ? `<span class="tag">${ghOnly()}</span>` : ''} · ${esc(r.owner)}
-        <button type="button" class="coord-inline-btn" data-open-coord="${esc(cKey)}">${tr('坐标', 'Coord')}</button>
+        <button type="button" class="coord-inline-btn" data-open-coord="${esc(cKey)}">${tr('坐标', 'Coord')}${icon('arrow')}</button>
         <small>${esc(tr(r.desc_zh, r.desc_en))}</small></div>`;
             },
             true,
@@ -2389,6 +2532,7 @@ function dashboard() {
   window.addEventListener('resize', () => {
     if (innerWidth === lastWidth) return;
     lastWidth = innerWidth;
+    updateNav();
     hideTip();
     historyChart();
     concentration();
