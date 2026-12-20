@@ -3,8 +3,18 @@
   --mx-signal: var(--signal-blue);
   --mx-mark: var(--tint-blue);
   display: grid;
-  gap: 18px;
+  gap: 20px;
   container: mx / inline-size;
+}
+.mx-guide14 {
+  margin: 10px 0 8px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: var(--subtle);
+  border-left: 2.5px solid var(--signal-blue);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 #macro9[data-source='dlMirror'] {
   --mx-signal: var(--signal-teal);

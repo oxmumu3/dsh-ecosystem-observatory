@@ -1,31 +1,27 @@
-# DSH Ecosystem Observatory · V13 Design System
+# DSH Ecosystem Observatory · V14 Design System
 
-## Reading Order & Product Architecture
+## Reading Order & 4-Chapter Editorial Storyline
 
-1. **Focused Creator Search Command Card (`#creator-dock`).**
-   - Dedicated single-purpose top search card: any plugin creator or evaluator can search **their own plugin** across all `16,552` catalog entries and `8,512` aligned npm packages by product title, `@scope/package`, user task, or `@owner` (`/` shortcut, `42px` command input with `3px` `--tint-blue` focus ring and 1-click author portfolio claim).
-   - Keep `#creator-dock` free of detached switcher pills so the search action and the specimen workbench below never compete visually.
+1. **Unboxed Editorial Methodology Opening (`#hero-intro.hero-intro14`).**
+   - Sits directly on the warm `--canvas` paper without card borders so the page opens with calm visual breathing room rather than stacked boxes.
+   - Explains in plain language why raw catalog totals mislead (nearly half lack installable npm packages, mirror sync adds ~80 baseline pulls, and coarse categories mix unrelated tools) and presents the **3-Step Denoising Methodology** via four clickable reading chapters (`.story-rail14`: `STEP 01` → `STEP 02` → `STEP 03` → `STEP 04`).
 
-2. **Integrated Workbench Folder-Tab Switcher & Specimen Header (`#plugin-workbench`, `.wb-switcher13`, `.title9`).**
-   - Physically attach the plugin switcher rail (`.wb-switcher13`) as the top header strip of `#plugin-workbench` (`0px` gap, connected top-accented white active tab merging directly into the specimen canvas below).
-   - **Unsubscribed Sample Mode (`watchlist.length === 0`):** Label the rail **`示例预览 · 点击切换`** with 5 connected cross-track tabs (`DSH Dot · 私人助理`, `dsh-mobile-plugin · 远程交办`, `usage-billing · 用量计费`, `dsh-memory · 跨会话记忆`, `发现好插件 · 选型发现`), paired with **`随机换一款`** and **`搜我自己的插件 ↑`**.
-   - **Watched Portfolio Mode (`watchlist.length >= 1`):** Convert the same top rail on `#plugin-workbench` into **`我的关注`** with 30-day portfolio totals, repository-deduplicated stars, and connected tabs for watched plugins.
+2. **STEP 01 — Unified Single-Card Plugin Workbench (`#chapter-workbench`, `#plugin-workbench`).**
+   - **Eliminated the detached two-card split:** Both the plugin folder-tab switcher and the inline global search input (`#global-search-box`, `/` shortcut, `@scope/package`, `@owner` 1-click claim) live together on **one unified top control header (`.wb-switcher13`)** directly attached to `#plugin-workbench`.
+   - **Unsubscribed Sample Mode (`watchlist.length === 0`):** Left side displays **`示例体验`** + 4 connected cross-track folder tabs (`DSH Dot · 私人助理`, `mobile-plugin · 远程交办`, `usage-billing · 用量计费`, `发现好插件 · 选型发现`) + compact `换一个` shuffle button; right side of the exact same bar provides the inline search input to switch immediately to any of the `16,552` plugins.
+   - **Watched Portfolio Mode (`watchlist.length >= 1`):** Converts the same header into **`我的关注`** with 30-day portfolio totals, repository-deduplicated stars, connected watched tabs, and the inline search box on the top right.
+   - **Plain-Human Column Guides & Decluttered Two-Column Balance (`.split9`: `.downloads9` × `.near9`):** Both columns open with a concise `怎么看` beginner callout (`.col-guide14`). Left combines the 30-day dual-registry equation, daily npm release-context bars, and 3-scope percentile rank cards (with snapshot backfill notes tucked into expandable drawers); Right pairs AI-verified task tracks, README evidence, **By volume vs. Closest match** peers, and a calm 1-line collapsible **Boundary review (`.boundary12`)** disclosure.
 
-3. **Balanced Two-Column Specimen Workbench (`.split9`: `.downloads9` × `.near9`).**
-   - **Left Column (`.downloads9` — Complete Quantitative Story):** Pair the 30-day dual-registry equation (`npm 官方源 + 第三方镜像站 = 两站合计`), 30-day daily npm release-context bar chart, and **Ecosystem Download Ranks (`.rank9`)** (`全部可比包`, `下载 ≥ 500 次`, `目录类目`) inside a single cohesive column, eliminating bottom-left whitespace voids. Keep category bucket distributions, rank step-up milestones, and historical snapshot footnotes in compact expandable drawers at the column baseline.
-   - **Right Column (`.near9` — Evidence-Backed Task Tracks & True Peers):** Present verified primary/secondary tasks and delivery channels, quoted README evidence (`查看判断依据`), matched-sample rank and higher-volume Pro review coverage, peer ordering toggle (**`按下载规模` `By volume`** vs. **`按任务相关度` `Closest match`**), and a compact **Boundary Contenders (`.boundary12`)** sensitivity strip with 1-click inline comparison (`并排对比`) and multi-pass **Review trail** (`Flash 初判 → Pro 初核 → 最终核定`).
+3. **STEP 02 — True Four-Tier Population Funnel & 4-Month Trajectory (`#chapter-scale`).**
+   - Leads visually with the strictly monotonic **4-Tier Population Funnel (`#funnel-row`)**: `① GitHub 外围原始仓` (`40,946`) → `② 社区目录全量收录` (`16,552`) → `③ 官方索引标准 npm 包` (`8,685`) → `④ 跨过底噪有效活跃包` (`1,017` with `≥ 500` 30d mirror pulls).
+   - Follows with the 3-KPI takeaway strip (`#exec-strip`) and tucks the 6-bar GitHub star histogram into a 1-line collapsible drawer (`#star-drawer`) so secondary charts do not crowd first-time scanning, paired `20px` below with the 4-month growth trajectory (`#timeline`) and its plain-human reading guide.
 
-4. **True Four-Tier Monotonic Population Funnel (`#exec-strip`, `#funnel-row`).**
-   - Separate 30-day request volume (`48.18M` npm pulls), 31–60d new-plugin visibility (`9.6%` crossing `500` mirror pulls), and repository deduplication (`15,950` unique repos) into the top **KPI Summary Strip (`#exec-strip`)**.
-   - Keep all four columns of `#funnel-row` strictly monotonic in repository/package count units:
-     1. `① GitHub 外围原始仓` (`topic:dsh-plugin`)
-     2. `② 社区目录全量收录` (`plugins.json`: npm vs. GitHub-only split)
-     3. `③ 官方索引标准 npm 包` (`index.json` format-1 installable packages)
-     4. `④ 跨过底噪有效活跃包` (`30d 镜像下载 ≥ 500 次`, above ~80 mirror sync baseline)
+4. **STEP 03 — Category Supply-Demand Gaps, Concentration & Explorer (`#chapter-supply`, `#macro9`).**
+   - Guides creators to check **two rulers together** (`下载占比 vs 包数占比` + `去前三均值`) via `.mx-guide14` callouts across `#supply`, `#lorenz`, and `#radar`, separating winner-take-all mirages from genuinely healthy categories.
 
-5. **Plain-Language Host 0.3.x Readiness & Permission Audit (`#compat`, `#security`).**
-   - **Left (`#compat`):** Compare all `8,685` standard packages against the top `200` core packages across four plain-language states (`明确支持 0.3.x`, `开放旧版区间`, `旧版封顶 <0.3.0`, `未声明兼容范围`), paired with a 4-bin **Maintenance Freshness** grid (`近 7 天内更新`, `8–30 天内`, `31–60 天内`, `超 60 天未更`).
-   - **Right (`#security`):** Default to **`常用宿主权限`** with human-readable bilingual capability names (`读取本地文件 fs-read`, `访问外部网络 network`, `执行终端命令 shell`, etc.), alongside **`高权限体检`** explaining each static rule signal in plain language (`读取密钥并访问外网`, `明文 HTTP 或直连 IP`, `安装脚本 postinstall`, `云主机内网元数据地址`) after filtering Office XML namespace false positives.
+5. **STEP 04 — Plain-Language Host 0.3.x Readiness & Permission Audit (`#chapter-health`, `#compat`, `#security`).**
+   - **Left (`#compat`):** Compares all `8,685` standard packages against the top `200` core packages across four plain-language states (`明确支持 0.3.x`, `开放旧版区间`, `旧版封顶 <0.3.0`, `未声明兼容范围`), paired with a 4-bin **Maintenance Freshness** grid.
+   - **Right (`#security`):** Defaults to **`常用宿主权限`** with human-readable bilingual capability names (`读取本地文件 fs-read`, `访问外部网络 network`, `执行终端命令 shell`, etc.), alongside **`高权限体检`** explaining each denoised static signal in plain language.
 
 ## Visual, Performance & Engineering Tokens
 

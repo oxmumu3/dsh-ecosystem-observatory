@@ -154,7 +154,8 @@ export function renderMacro({
               'Only npmmirror downloads are counted, including automated requests.',
             );
     return `<section class="card panel" id="supply">
-      <div class="head"><div><h2>${tr('各类插件的下载分布', 'Downloads by directory category')}</h2>${meta}</div>${sourceSwitcher()}</div>
+      <div class="head"><div><h2>${tr('各类目供需对比（找真蓝海 vs 假热门）', 'Category supply vs. demand')}</h2>${meta}</div>${sourceSwitcher()}</div>
+      <div class="mx-guide14">${tr('怎么看：① 蓝条（下载占比）长于灰条（包数占比），说明该类目需求高于供给；② 再看最右列「去前三均值」——如果总均值很高、但去掉前 3 名后均值骤降，说明流量被单款巨头独吞；去前三后依然坚挺的才是对新作者友好的赛道。', 'How to read: Blue bar > gray bar indicates demand outpacing package share. Always check the right-most column (mean excluding top 3): if it collapses, traffic is monopolized by 1–3 leaders; if it holds up, newcomers still earn organic pulls.')}</div>
       ${active ? `<p class="mx-anchor"><b>${esc(titleOf(active))}</b> <span>${tr('在本次快照中计入', 'contributes')} <strong>${fmt(active[metric])}</strong> ${tr('次下载', 'downloads in this snapshot')}</span></p>` : ''}
       <p class="mx-note">${statement} ${tr('仅比较两站日期一致的包，按 npm 包名去重。最后一天可能有延迟，排名保留同一批快照。', 'One row per npm package observed on both registries over the same period. Rankings use the catalog snapshot. The final day may be revised. Individual rechecks stay separate.')}</p>
       <div class="mx-toolbar"><span class="mx-legend"><span class="mx-dl">${tr('下载次数占比', 'Share of downloads')}</span><span class="mx-pkg">${tr('包数占比', 'Share of packages')}</span></span>
@@ -197,8 +198,8 @@ export function renderMacro({
       'Packages go from least to most downloaded. X shows cumulative packages and Y cumulative downloads. The dashed line marks equality.',
     );
     const median = (ordered[Math.floor(count / 2)][metric] + ordered[Math.floor((count - 1) / 2)][metric]) / 2;
-    return `<div class="mx-curve"><h2>${tr('下载集中度', 'Download concentration')}</h2>${meta}
-      <p class="mx-fact">${tr(`前 1% 的包（${fmt(topN)} 个）占下载量的 <b>${topShare(topN)}</b>，单包中位数 <b>${number(median)}</b> 次。`, `The top 1% (${fmt(topN)} packages) account for <b>${topShare(topN)}</b> of downloads. Median per package is <b>${number(median)}</b>.`)}</p>
+    return `<div class="mx-curve"><h2>${tr('流量集中度（头部效应有多强？）', 'Download concentration')}</h2>${meta}
+      <p class="mx-fact">${tr(`前 1% 的包（${fmt(topN)} 个）拿走了全网 <b>${topShare(topN)}</b> 的下载量，而普通单包中位数仅 <b>${number(median)}</b> 次。`, `The top 1% (${fmt(topN)} packages) account for <b>${topShare(topN)}</b> of downloads. Median per package is <b>${number(median)}</b>.`)}</p>
       ${
         total
           ? `<svg class="mx-lorenz" role="img" viewBox="0 0 446 226" aria-label="${explanation} Gini ${gini.toFixed(3)}">${ticks}
@@ -235,7 +236,7 @@ export function renderMacro({
   }
   function authorPanel() {
     const c = creators?.cohort_retention;
-    return `<div id="creators"><div class="head"><h2>${tr('作者排行', 'Creator rankings')}</h2>
+    return `<div id="creators"><div class="head"><h2>${tr('高产与头部创作者', 'Creator rankings')}</h2>
       <label>${tr('按', 'By')} <select id="mx-owner-sort">${options(
         [
           ['value', headings.value],
@@ -244,7 +245,7 @@ export function renderMacro({
         state.authors || 'value',
       )}</select></label></div>
       <div class="mx-context"><strong>${label}</strong>${period}<span>${tr(`${fmt(owners.length)} 个作者账号`, `${fmt(owners.length)} owner accounts`)}</span></div>
-      <p class="mx-note">${tr('仅汇总可比包，点作者查看明细。高亮行是当前插件所属账号。', 'Only comparable packages are included. Select an owner to see their packages. Highlighting marks the current owner.')}</p>
+      <p class="mx-note">${tr('点任意作者可筛选其名下全部可比插件；全目录超七成作者目前仅发布过 1 款作品。', 'Select any owner to inspect all their comparable packages; over 70% of catalog authors have published a single plugin.')}</p>
       <div id="mx-owner-rows">${authorRows()}</div>
       ${
         c?.oct22_owners_total
@@ -266,7 +267,8 @@ export function renderMacro({
   function radarHeader() {
     const tasksAvailable = [...taskCounts.keys()].sort((a, b) => taskCounts.get(b) - taskCounts.get(a));
     const name = tr('搜索插件、包名或作者', 'Search plugins, packages or owners');
-    return `<div class="head"><div><h2>${tr('插件排行', 'Plugin rankings')}</h2>${meta}</div>${sourceSwitcher()}</div>
+    return `<div class="head"><div><h2>${tr('全量可比插件淘金榜', 'Plugin explorer & rankings')}</h2>${meta}</div>${sourceSwitcher()}</div>
+      <div class="mx-guide14">${tr('怎么用：可按「产品赛道」找同行，或在右侧筛选框选「下载 ≥1,500 且星标 <100」捕捉低星高用的水下刚需黑马；点任意插件即可送回顶部体检台深度对标。', 'How to use: Filter by product track or choose "1,500+ downloads & <100 stars" to spot quiet high-utility dark horses. Click any row to load it into the top workbench.')}</div>
       <div class="mx-filters">
         <input id="mx-search" type="search" value="${esc(state.query)}" placeholder="${name}" aria-label="${name}" />
         <select id="mx-cat" aria-label="${tr('目录类目', 'Directory category')}">${options([['', tr('全部类目', 'All categories')], ...[...byCategory.keys()].sort().map((k) => [k, catName(k)])], state.category)}</select>

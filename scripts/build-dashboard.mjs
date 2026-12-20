@@ -453,14 +453,13 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
       : String(f.host.stars);
   const hostRel = f.host.latest_release.replace(/^dsh-/, '');
   const snapShort = data.meta.snapshot_date.slice(5);
-  const placeholder = '输入你的插件名、@scope/包名 或 @作者…';
+  const placeholder = '搜你的插件名、@scope/包名 或 @作者…';
   const navStatic = [
-    ['creator-dock', '插件工作台'],
-    ['macro-scale', '生态大盘'],
-    ['supply', '类目分布'],
-    ['lorenz', '创作者与集中度'],
-    ['radar', '插件排行'],
-    ['compat', '兼容与权限'],
+    ['chapter-workbench', '01 插件体检'],
+    ['chapter-scale', '02 真实规模'],
+    ['chapter-supply', '03 赛道红蓝海'],
+    ['radar', '插件淘金榜'],
+    ['chapter-health', '04 兼容与权限'],
   ]
     .map(([id, label]) => `<a href="#${id}">${label}</a>`)
     .join('');
@@ -477,7 +476,6 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
     ['oxmumu3/dsh-project-companion', 'DSH Dot', '私人助理'],
     ['wnluo/dsh-mobile-plugin', 'mobile-plugin', '远程交办'],
     ['kenz1117/dsh-ui-usage-billing', 'usage-billing', '用量计费'],
-    ['furongjun-1999/dsh-memory', 'dsh-memory', '跨会话记忆'],
     ['oxmumu3/dsh-plugin-finder', '发现好插件', '选型发现'],
   ]
     .map(
@@ -486,25 +484,42 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
     )
     .join('');
 
+  const ssrSearchBox = `<div class="global-search" id="global-search-box">
+          <div class="search-wrap">
+            <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 10.5m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M16 16l5 5"/></svg>
+            <input type="search" id="global-search-input" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" placeholder="${h(placeholder)}" aria-label="${h(placeholder)}" aria-expanded="false" aria-controls="global-search-drop">
+            <kbd class="kbd-hint" id="global-kbd-hint">/</kbd>
+          </div>
+          <div class="search-drop" id="global-search-drop" role="listbox" hidden></div>
+        </div>`;
+
+  const ssrHeroIntro = `<span class="hero-kicker14">DSH 插件生态全景观测 · 三道除噪方法论</span>
+    <h1 class="hero-title14">把水分挤干，看清 DSH 插件生态的真实供需与你的位置</h1>
+    <p class="hero-lead14">直接看原始目录很容易误判：<b>近半数条目没发标准 npm 包</b>、<b>镜像站自动同步自带约 80 次底噪</b>、<b>粗放类目还会把不同用途的工具混在一桌</b>。我们用「四层漏斗筛活跃 → 双源同窗对齐下载 → AI 读文档按真实任务找同行」三道除噪，带你按下面 4 步从单款插件一路读懂全生态：</p>
+    <div class="story-rail14">
+      <a class="story-step14" href="#chapter-workbench"><small>STEP 01 · 单插件体检</small><strong>查你关心的插件</strong><span>先看示例或搜你的包，查双源下载与真实同行</span></a>
+      <a class="story-step14" href="#chapter-scale"><small>STEP 02 · 大盘除噪漏斗</small><strong>看大盘真实规模</strong><span>从 ${h(f.github_topic_raw.toLocaleString('en-US'))} 外围仓筛出 ${h(vis.effective_plugins_count.toLocaleString('en-US'))} 款真活跃包</span></a>
+      <a class="story-step14" href="#chapter-supply"><small>STEP 03 · 赛道红蓝海</small><strong>找高缺口真赛道</strong><span>避开巨头通吃的假热门，看去前三均值验成色</span></a>
+      <a class="story-step14" href="#chapter-health"><small>STEP 04 · 兼容与权限</small><strong>查升级与权限底线</strong><span>核对宿主 0.3.x 兼容声明与本地权限静态体检</span></a>
+    </div>`;
+
   const ssrWorkbench = `<div class="wb-switcher13">
-      <div class="wb-sample-grid13">
-        <span class="wb-mode-tag13"><span class="dot-mark"></span>示例预览</span>
-        <div class="wb-tabs13" role="group" aria-label="示例插件切换">${ssrTabs}</div>
-        <div class="wb-switcher-actions13">
-          <button type="button" id="btn-shuffle-sample" class="btn-ghost"><span class="act-txt13">随机换一款</span></button>
-          <button type="button" id="btn-focus-my-plugin" class="btn-soft-blue12" data-focus-search="1">搜我的插件 ↑</button>
-        </div>
+      <div class="wb-unified-bar14">
+        <span class="wb-mode-tag13"><span class="dot-mark"></span>示例体验</span>
+        <div class="wb-tabs13" role="group" aria-label="切换插件">${ssrTabs}<button type="button" id="btn-shuffle-sample" class="wb-shuffle-icon14"><span>换一个</span></button></div>
+        ${ssrSearchBox}
       </div>
     </div>
     <div class="title9">
       <div class="product9">
         <div class="row"><h2><a href="${h(dotSeed?.url || '#')}" target="_blank" rel="noopener noreferrer">DSH Dot · 随身参谋</a></h2><span class="muted9">★ ${h(dotSeed?.stars ?? 8)}</span><span class="sample-badge12">示例插件</span></div>
-        <div class="row sub9"><code>@oxmumu3/dsh-project-companion</code><span>v${h(dotSeed?.version || '')}</span><span>目录 · workflow</span><span class="pill-compat is-ok">声明 0.3.x</span></div>
+        <div class="row sub9"><code>@oxmumu3/dsh-project-companion</code><span>v${h(dotSeed?.version || '')}</span><span>目录类目 · workflow</span><span class="pill-compat is-ok">声明 0.3.x</span></div>
       </div>
     </div>
     <div class="split9">
       <section class="downloads9">
         <div class="between"><h3>近 30 天下载</h3></div>
+        <p class="col-guide14"><b>怎么看：</b>官方源与国内镜像站各自独立记请求，不能直接相加当用户人数；下方蓝柱代表当天发过新版本。</p>
         <div class="formula">
           <div class="measure9 primary9"><div>npm 官方源</div><strong>${h(dotNpm)}</strong><small>npmjs.org</small></div>
           <span class="math9" aria-hidden="true">+</span>
@@ -521,6 +536,7 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
       </section>
       <section class="near9">
         <div class="between track-heading10"><h3>产品赛道 <span class="origin10">Pro 已复核</span></h3></div>
+        <p class="col-guide14"><b>怎么看：</b>目录原分类较粗，这里按 AI 通读文档识别的「真实用户任务」找同行；点任意对手右侧「对比」可并排核验。</p>
         <div class="summary10"><div>${h(dotSeed?.ai?.evidence?.[0] || dotSeed?.desc || '')}</div></div>
       </section>
     </div>`;
@@ -550,13 +566,13 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DSH 生态观测台 · V13</title>
-<!-- artifact-meta: local-v13 -->
+<title>DSH 生态观测台 · V14</title>
+<!-- artifact-meta: local-v14 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
-<meta property="og:title" content="DSH 生态观测台 · V13" />
+<meta property="og:title" content="DSH 生态观测台 · V14" />
 <meta property="og:description" content="${desc}" />
 <meta property="og:image" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/og-card.png" />
 <meta property="og:image:width" content="1200" />
@@ -978,7 +994,7 @@ ${css}
   <div class="brand-group">
     <div class="brand-mark">
       <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-      <span>DSH 生态观测台 <small class="edition11">V13</small></span>
+      <span>DSH 生态观测台 <small class="edition11">V14</small></span>
     </div>
     <div class="host-pill"><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer" title="${h(f.host.repo)}">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span></div>
   </div>
@@ -988,37 +1004,43 @@ ${css}
   </div>
 </div></header>
 <main class="shell">
-  <section class="creator-dock card" id="creator-dock">
-    <div class="dock-row">
-      <div class="dock-copy">
-        <span class="eyebrow12">插件创作者与生态对标台</span>
-        <h1 class="dock-headline">搜你的插件，查双源下载与真实同任务对手</h1>
-        <p class="dock-sub">覆盖 ${h(communityFmt)} 款目录收录与 ${h(univFmt)} 个同窗 npm 包 · 支持产品名、@scope/包名 或 @GitHub 作者名一键认领</p>
-      </div>
-      <div class="global-search" id="global-search-box">
-        <div class="search-wrap">
-          <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
-          <input type="search" id="global-search-input" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" placeholder="${h(placeholder)}" aria-label="${h(placeholder)}" aria-expanded="false" aria-controls="global-search-drop">
-          <kbd class="kbd-hint" id="global-kbd-hint">/</kbd>
-        </div>
-        <div class="search-drop" id="global-search-drop" role="listbox" hidden></div>
+  <section class="hero-intro14" id="hero-intro">${ssrHeroIntro}</section>
+  <section class="ch14 is-first" id="chapter-workbench">
+    <div class="ch-head14" id="ch1-head">
+      <div class="ch-head-copy14">
+        <span class="ch-step14">STEP 01 · 单插件深度体检</span>
+        <h2 class="ch-title14">先看一款你关心的插件：真实下载有多少，真正抢同一批用户的对手是谁？</h2>
+        <p class="ch-desc14">默认先展示「DSH Dot」等 4 款代表性插件供体验；直接在卡片右上角输入你的插件名或 @GitHub 作者名即可切换认领，点「关注」可固定在标签栏长期追踪。</p>
       </div>
     </div>
+    <section class="plugin-workbench card" id="plugin-workbench">${ssrWorkbench}</section>
   </section>
-  <section class="plugin-workbench card" id="plugin-workbench">${ssrWorkbench}</section>
-  <div class="macro-opener" id="macro-scale"></div>
-  <section class="card macro-overview-card">
-    <section class="exec-strip exec-strip13" id="exec-strip">${ssrExec}</section>
-    <section class="funnel" id="funnel-row">${ssrFunnel}</section>
-    <section class="star-strip between" id="star-strip"></section>
-  </section>
-  <section class="card panel" id="timeline"></section>
-  <div id="macro9"></div>
-  <section class="card">
-    <div class="band">
-      <section class="panel" id="compat"></section>
-      <section class="panel" id="security"></section>
+  <section class="ch14" id="chapter-scale">
+    <div class="ch-head14" id="macro-scale"></div>
+    <div class="ch-stack14">
+      <section class="card macro-overview-card">
+        <section class="funnel" id="funnel-row">${ssrFunnel}</section>
+        <section class="exec-strip exec-strip13" id="exec-strip">${ssrExec}</section>
+        <details class="star-drawer14" id="star-drawer">
+          <summary id="star-summary"><b>GitHub 星标分档与单仓多包去重</b><small>${h(f.unique_github_repos.toLocaleString('en-US'))} 个独立仓库 · 展开分档直方图</small></summary>
+          <section class="star-strip between" id="star-strip"></section>
+        </details>
+      </section>
+      <section class="card panel" id="timeline"></section>
     </div>
+  </section>
+  <section class="ch14" id="chapter-supply">
+    <div class="ch-head14" id="ch3-head"></div>
+    <div id="macro9"></div>
+  </section>
+  <section class="ch14" id="chapter-health">
+    <div class="ch-head14" id="ch4-head"></div>
+    <section class="card">
+      <div class="band">
+        <section class="panel" id="compat"></section>
+        <section class="panel" id="security"></section>
+      </div>
+    </section>
   </section>
   <footer id="site-footer"></footer>
 </main>
@@ -1288,12 +1310,11 @@ function dashboard() {
     document.addEventListener(event, hideTip, true);
 
   const sections = [
-    ['creator-dock', '插件工作台', 'Workbench'],
-    ['macro-scale', '生态大盘', 'Overview'],
-    ['supply', '类目分布', 'Categories'],
-    ['lorenz', '创作者与集中度', 'Creators'],
-    ['radar', '插件排行', 'Ranking'],
-    ['compat', '兼容与权限', 'Compat & Perms'],
+    ['chapter-workbench', '01 插件体检', '01 Workbench'],
+    ['chapter-scale', '02 真实规模', '02 True Scale'],
+    ['chapter-supply', '03 赛道红蓝海', '03 Categories'],
+    ['radar', '插件淘金榜', 'Explorer'],
+    ['chapter-health', '04 兼容与权限', '04 Health'],
   ];
   function updateNav() {
     if (innerWidth < 1080) return;
@@ -1322,7 +1343,7 @@ function dashboard() {
     $('topbar-inner').innerHTML = `<div class="brand-group">
       <div class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V13</small></span>
+        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V14</small></span>
       </div>
       <div class="host-pill"><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span></div>
     </div>
@@ -1389,57 +1410,103 @@ function dashboard() {
     };
     return map[code] || map.undeclared;
   }
-  function creatorDock() {
-    const dock = $('creator-dock');
-    if (!dock) return;
-    const placeholder = tr('输入你的插件名、@scope/包名 或 @作者…', 'Your plugin, @scope/pkg, or @owner…');
-    const c = coord.counts || BOOT.counts;
-    const univLen = coord.universe?.length || BOOT.macro.universeTotal;
-    dock.innerHTML = `<div class="dock-row">
-      <div class="dock-copy">
-        <span class="eyebrow12">${tr('插件创作者与生态对标台', 'Creator & Peer Benchmark')}</span>
-        <h1 class="dock-headline">${tr('搜你的插件，查双源下载与真实同任务对手', 'Search your plugin for verified pulls & true task peers')}</h1>
-        <p class="dock-sub">${tr(
-          `覆盖 ${fmt(f.community_total)} 款目录收录与 ${fmt(univLen)} 个同窗 npm 包 · 支持产品名、@scope/包名 或 @GitHub 作者名一键认领`,
-          `Covering ${fmt(f.community_total)} listings & ${fmt(univLen)} matched npm packages · Claim by name, @scope/pkg, or @owner`,
-        )}${c?.pending ? `<span class="pending11"> · ${tr(`${fmt(c.pending)} 条待分析`, `${fmt(c.pending)} pending`)}</span>` : ''}</p>
-      </div>
-      <div class="global-search" id="global-search-box">
-        <div class="search-wrap">
-          ${icon('search')}
-          <input type="search" id="global-search-input" aria-keyshortcuts="/" autocomplete="off" spellcheck="false"
-            placeholder="${esc(state.custom ? tr('选择要比较的另一款插件', 'Select a comparison') : placeholder)}" aria-label="${esc(placeholder)}"
-            aria-expanded="${state.dropOpen}" aria-controls="global-search-drop">
-          <kbd class="kbd-hint" id="global-kbd-hint" title="${tr('按 / 聚焦搜索', 'Press / to search')}"${state.globalQuery ? ' hidden' : ''}>/</kbd>
-        </div>
-        <div class="search-drop" id="global-search-drop" role="listbox" ${state.dropOpen ? '' : 'hidden'}></div>
-      </div>
-    </div>`;
-    const input = $('global-search-input');
-    if (state.custom) {
-      input.setAttribute('aria-label', input.placeholder);
-      const ey = dock.querySelector('.eyebrow12');
-      if (ey) ey.hidden = true;
-      dock.querySelector('h1').textContent = tr('为以下插件选择对比对象', 'Compare a plugin with');
-      dock.querySelector('p').textContent = getItem() ? named(getItem()) : '';
+  function renderStoryChapters14() {
+    const vis = DATA.visibility;
+    const hero = $('hero-intro');
+    if (hero) {
+      hero.innerHTML = `<span class="hero-kicker14">${tr('DSH 插件生态全景观测 · 三道除噪方法论', 'DSH Ecosystem Observatory · 3-Step Denoising Methodology')}</span>
+        <h1 class="hero-title14">${tr('把水分挤干，看清 DSH 插件生态的真实供需与你的位置', 'Strip out the noise to see true supply, demand, and where your plugin stands')}</h1>
+        <p class="hero-lead14">${tr(
+          '直接看原始目录很容易误判：<b>近半数条目没发标准 npm 包</b>、<b>镜像站自动同步自带约 80 次底噪</b>、<b>粗放类目还会把不同用途的工具混在一桌</b>。我们用「四层漏斗筛活跃 → 双源同窗对齐下载 → AI 读文档按真实任务找同行」三道除噪，带你按下面 4 步从单款插件一路读懂全生态：',
+          'Raw catalog totals mislead: <b>nearly half lack installable npm packages</b>, <b>mirror sync adds ~80 baseline pulls</b>, and <b>coarse categories mix unrelated tools</b>. Our 3-step denoising pipeline guides you from any single plugin to the full ecosystem in 4 steps:',
+        )}</p>
+        <div class="story-rail14">
+          <a class="story-step14" href="#chapter-workbench"><small>${tr('STEP 01 · 单插件体检', 'STEP 01 · WORKBENCH')}</small><strong>${tr('查你关心的插件', 'Inspect your plugin')}</strong><span>${tr('先看示例或搜你的包，查双源下载与真实同行', 'Check verified dual-registry pulls & true task peers')}</span></a>
+          <a class="story-step14" href="#chapter-scale"><small>${tr('STEP 02 · 大盘除噪漏斗', 'STEP 02 · TRUE SCALE')}</small><strong>${tr('看大盘真实规模', 'Filter true scale')}</strong><span>${tr(`从 ${fmt(f.github_topic_raw)} 外围仓筛出 ${fmt(vis.effective_plugins_count)} 款真活跃包`, `From ${fmt(f.github_topic_raw)} repos down to ${fmt(vis.effective_plugins_count)} active packages`)}</span></a>
+          <a class="story-step14" href="#chapter-supply"><small>${tr('STEP 03 · 赛道红蓝海', 'STEP 03 · SUPPLY & DEMAND')}</small><strong>${tr('找高缺口真赛道', 'Spot real blue oceans')}</strong><span>${tr('避开巨头通吃的假热门，看去前三均值验成色', 'Separate winner-take-all mirages from healthy categories')}</span></a>
+          <a class="story-step14" href="#chapter-health"><small>${tr('STEP 04 · 兼容与权限', 'STEP 04 · COMPAT & PERMS')}</small><strong>${tr('查升级与权限底线', 'Audit 0.3.x & permissions')}</strong><span>${tr('核对宿主 0.3.x 兼容声明与本地权限静态体检', 'Verify host 0.3.x readiness & declared local capabilities')}</span></a>
+        </div>`;
     }
+    const ch1 = $('ch1-head');
+    if (ch1) {
+      ch1.innerHTML = `<div class="ch-head-copy14">
+        <span class="ch-step14">${tr('STEP 01 · 单插件深度体检', 'STEP 01 · SINGLE-PLUGIN BENCHMARK')}</span>
+        <h2 class="ch-title14">${tr('先看一款你关心的插件：真实下载有多少，真正抢同一批用户的对手是谁？', 'Start with a plugin you care about: what are its real downloads and true task peers?')}</h2>
+        <p class="ch-desc14">${tr('默认先展示「DSH Dot」等 4 款代表性插件供体验；直接在卡片右上角输入你的插件名或 @GitHub 作者名即可切换认领，点「关注」可固定在标签栏长期追踪。', 'Pre-loaded with 4 representative plugins so you can explore right away; use the inline search at the top-right of the card to switch to your own plugin or @owner, and click Watch to pin.')}</p>
+      </div>`;
+    }
+    const ch3 = $('ch3-head');
+    if (ch3) {
+      ch3.innerHTML = `<div class="ch-head-copy14">
+        <span class="ch-step14">${tr('STEP 03 · 赛道供需错配与马太效应', 'STEP 03 · CATEGORY GAPS & CONCENTRATION')}</span>
+        <h2 class="ch-title14">${tr('做新插件该选哪个方向？避开「巨头通吃」的假热门，找去头部后依然健康的赛道', 'Choosing a direction? Avoid winner-take-all mirages and find categories healthy beyond the top 3')}</h2>
+        <p class="ch-desc14">${tr('有的类目看似总下载极高，其实九成流量被前两款头部插件吃掉，新作者进去很难被看见。下面先对比 23 个类目的「下载占比 vs 包数占比」与「去前三均值」，再看流量集中度，最后到淘金榜按赛道筛具体包。', 'Some categories look huge in aggregate only because 1–2 giants take 90%+ of traffic. Compare download share vs. package share alongside the ex-top-3 average, inspect concentration, then filter individual plugins.')}</p>
+      </div>`;
+    }
+    const ch4 = $('ch4-head');
+    if (ch4) {
+      ch4.innerHTML = `<div class="ch-head-copy14">
+        <span class="ch-step14">${tr('STEP 04 · 宿主升级兼容与本地权限底线', 'STEP 04 · UPGRADE READINESS & PERMISSIONS')}</span>
+        <h2 class="ch-title14">${tr('装插件与发插件前的最后两道体检：宿主升上 0.3.x 会不会断联？申请了哪些本地权限？', 'Two final checks before shipping or installing: 0.3.x host compatibility and declared local permissions')}</h2>
+        <p class="ch-desc14">${tr('左边核对 package.json 版本声明能否跟上宿主 0.3.x 升级（锁死 <0.3.0 的旧包升级后会被拦截）以及近期发版活跃度；右边把插件声明的本地读写、联网、凭据等能力翻译成大白话，方便装前排查。', 'Left: check package.json engines.dsh ranges for 0.3.x readiness and release freshness. Right: plain-language breakdown of declared host permissions and denoised static review signals.')}</p>
+      </div>`;
+    }
+  }
+  function searchBoxHtml14(p) {
+    const basePh = tr('搜你的插件名、@scope/包名 或 @作者…', 'Search your plugin, @scope/pkg, or @owner…');
+    const activePh = state.custom
+      ? tr(`为「${p ? named(p) : ''}」选择对比插件…`, `Choose a plugin to compare with ${p ? named(p) : ''}…`)
+      : basePh;
+    return `<div class="global-search${state.custom ? ' is-custom-mode' : ''}" id="global-search-box">
+      <div class="search-wrap">
+        ${icon('search')}
+        <input type="search" id="global-search-input" aria-keyshortcuts="/" autocomplete="off" spellcheck="false"
+          placeholder="${esc(activePh)}" aria-label="${esc(activePh)}"
+          aria-expanded="${state.dropOpen}" aria-controls="global-search-drop">
+        <kbd class="kbd-hint" id="global-kbd-hint" title="${tr('按 / 聚焦搜索', 'Press / to search')}"${state.globalQuery || state.dropOpen ? ' hidden' : ''}>/</kbd>
+      </div>
+      <div class="search-drop" id="global-search-drop" role="listbox" ${state.dropOpen ? '' : 'hidden'}></div>
+    </div>`;
+  }
+  function bindSearchBox14({ restoreFocus = false, cursorPos = null } = {}) {
+    const box = $('global-search-box');
+    const input = $('global-search-input');
+    if (!input) return;
+    const p = getItem();
+    const basePh = tr('搜你的插件名、@scope/包名 或 @作者…', 'Search your plugin, @scope/pkg, or @owner…');
+    const activePh = state.custom
+      ? tr(`为「${p ? named(p) : ''}」选择对比插件…`, `Choose a plugin to compare with ${p ? named(p) : ''}…`)
+      : basePh;
+    box?.classList.toggle('is-custom-mode', Boolean(state.custom));
+    input.placeholder = activePh;
+    input.setAttribute('aria-label', activePh);
     input.value = state.globalQuery;
+    const kbd = $('global-kbd-hint');
+    if (kbd) kbd.hidden = Boolean(state.globalQuery || state.dropOpen);
     input.oninput = (e) => {
       state.globalQuery = e.target.value;
       state.dropIdx = 0;
       state.dropOpen = true;
-      $('global-kbd-hint').hidden = Boolean(state.globalQuery);
+      if ($('global-kbd-hint')) $('global-kbd-hint').hidden = true;
       renderSearchDrop();
     };
     input.onfocus = () => {
-      $('global-kbd-hint').hidden = true;
+      if ($('global-kbd-hint')) $('global-kbd-hint').hidden = true;
       state.dropOpen = true;
       renderSearchDrop();
     };
     input.onblur = () => {
-      $('global-kbd-hint').hidden = Boolean(state.globalQuery);
+      if ($('global-kbd-hint')) $('global-kbd-hint').hidden = Boolean(state.globalQuery);
     };
     renderSearchDrop();
+    if (restoreFocus) {
+      input.focus({ preventScroll: true });
+      if (cursorPos != null) {
+        try {
+          input.setSelectionRange(cursorPos, cursorPos);
+        } catch {}
+      }
+    }
   }
   function renderSearchDrop() {
     const drop = $('global-search-drop');
@@ -1478,9 +1545,9 @@ function dashboard() {
     }
     const capSuffix = author && author.count > MAX_WATCH ? ` (${tr(`前 ${MAX_WATCH}`, `top ${MAX_WATCH}`)})` : '';
     const headBar = state.custom
-      ? '<button class="btn-ghost" id="cancel-custom9">' + tr('取消选择', 'Cancel') + '</button>'
+      ? `<div class="drop-head"><span>${tr('点选任意插件进行并排对比', 'Pick any plugin to compare side by side')}</span><button type="button" class="btn-ghost" id="cancel-custom9">${tr('取消选择', 'Cancel')}</button></div>`
       : qEmpty
-        ? `<div class="drop-item-empty-hint">${tr('常用示例 · 支持完整 npm 包名或 @作者', 'Examples · Search a package or @owner')}</div>`
+        ? `<div class="drop-item-empty-hint">${tr('常用示例 · 直接输入你的包名、关键词或 @作者名切换', 'Examples · Type your package name, keyword, or @owner to switch')}</div>`
         : author
           ? `<div class="drop-head"><span>${tr('匹配作者', 'Matched')} <code>@${esc(author.owner)}</code> · ${fmt(author.count)} ${tr('款', 'plugins')}</span>
             <div class="drop-head-actions">
@@ -1570,12 +1637,15 @@ function dashboard() {
   }
 
   const stripBullet = (s) => String(s ?? '').replace(/^(?:[-*+•]|\d+\.)\s+/, '').trim();
-  const sampleDefs13 = () => [
+  const sampleTabDefs14 = () => [
     ['oxmumu3/dsh-project-companion', tr('DSH Dot', 'DSH Dot'), tr('私人助理', 'Assistant')],
     ['wnluo/dsh-mobile-plugin', 'mobile-plugin', tr('远程交办', 'Remote')],
     ['kenz1117/dsh-ui-usage-billing', 'usage-billing', tr('用量计费', 'Billing')],
-    ['furongjun-1999/dsh-memory', 'dsh-memory', tr('跨会话记忆', 'Memory')],
     ['oxmumu3/dsh-plugin-finder', tr('发现好插件', 'Plugin Finder'), tr('选型发现', 'Discovery')],
+  ];
+  const sampleDefs13 = () => [
+    ...sampleTabDefs14(),
+    ['furongjun-1999/dsh-memory', 'dsh-memory', tr('跨会话记忆', 'Memory')],
   ];
   function getSamplePool() {
     return sampleDefs13()
@@ -1596,30 +1666,27 @@ function dashboard() {
     return { results, author: owner?.length ? { owner: coord.items[owner[0]].owner, count: owner.length } : null };
   }
   function renderWatchlist() {
-    // Watchlist & sample switcher are now physically attached as the top rail of #plugin-workbench.
+    // Watchlist, sample tabs & inline search are unified in the top rail of #plugin-workbench.
   }
   function workbenchSwitcher13(p) {
     const valid = coord.watchlist.map((k) => coord.byKey.get(k)).filter(Boolean);
-    const sampleList = sampleDefs13().filter(([k]) => coord.byKey.has(k));
-    const inSamples = sampleList.some(([k]) => k === p.key);
+    const tabSamples = sampleTabDefs14().filter(([k]) => coord.byKey.has(k));
+    const inTabSamples = tabSamples.some(([k]) => k === p.key);
     if (!valid.length) {
-      const customLead = !inSamples
+      const customLead = !inTabSamples
         ? `<button type="button" class="wb-tab13 is-active" data-select-plugin="${esc(p.key)}" aria-pressed="true">${esc(named(p))} <small>${esc(p.primary ? taskName(p.primary) : p.cat)}</small></button>`
         : '';
-      const tabs = sampleList
+      const tabs = tabSamples
         .map(([k, shortTitle, roleLabel]) => {
           const active = p.key === k;
           return `<button type="button" class="wb-tab13${active ? ' is-active' : ''}" data-sample-pick="${esc(k)}" aria-pressed="${active}">${esc(shortTitle)} <small>${esc(roleLabel)}</small></button>`;
         })
         .join('');
       return `<div class="wb-switcher13">
-        <div class="wb-sample-grid13">
-          <span class="wb-mode-tag13"><span class="dot-mark"></span>${inSamples ? tr('示例预览', 'Samples') : tr('当前查看', 'Viewing')}</span>
-          <div class="wb-tabs13" role="group" aria-label="${esc(tr('示例插件切换', 'Sample plugin switcher'))}">${customLead}${tabs}</div>
-          <div class="wb-switcher-actions13">
-            <button type="button" id="btn-shuffle-sample" class="btn-ghost" title="${esc(tr('随机换一款', 'Shuffle'))}">${icon('shuffle')} <span class="act-txt13">${tr('随机换一款', 'Shuffle')}</span></button>
-            <button type="button" id="btn-focus-my-plugin" class="btn-soft-blue12" data-focus-search="1">${icon('search')} ${tr('搜我的插件 ↑', 'My plugin ↑')}</button>
-          </div>
+        <div class="wb-unified-bar14">
+          <span class="wb-mode-tag13"><span class="dot-mark"></span>${inTabSamples ? tr('示例体验', 'Examples') : tr('当前查看', 'Viewing')}</span>
+          <div class="wb-tabs13" role="group" aria-label="${esc(tr('切换插件', 'Switch plugin'))}">${customLead}${tabs}<button type="button" id="btn-shuffle-sample" class="wb-shuffle-icon14" title="${esc(tr('随机换一款真实插件看看', 'Shuffle another plugin'))}">${icon('shuffle')} <span>${tr('换一个', 'Shuffle')}</span></button></div>
+          ${searchBoxHtml14(p)}
         </div>
       </div>`;
     }
@@ -1649,17 +1716,15 @@ function dashboard() {
       })
       .join('');
     return `<div class="wb-switcher13">
-      <div class="wb-switcher-top13">
+      <div class="wb-watch-top14">
         <div class="wb-rollup-meta13">
           <span class="wb-mode-tag13 is-watch" style="margin:0"><span class="dot-mark"></span>${tr(`我的关注 · ${valid.length}`, `Watching · ${valid.length}`)}</span>
           <span>${metricName()} ${tr('30 天合计', '30d total')} <b>${names.size ? fmt(sum) : '—'}</b></span>
           <span>★ <b>${fmt(starSum)}</b></span>
-        </div>
-        <div class="row" style="gap:4px">
-          <button type="button" class="btn-soft-blue12" data-focus-search="1">+ ${tr('添加插件', 'Add plugin')}</button>
           <button type="button" id="btn-shuffle-sample" class="btn-ghost">${icon('shuffle')} ${tr('随机逛', 'Explore')}</button>
           <button type="button" class="btn-ghost" id="btn-clear-watch">${tr('清空', 'Clear')}</button>
         </div>
+        ${searchBoxHtml14(p)}
       </div>
       <div class="row" style="gap:6px">
         <div class="wb-tabs13" style="flex:1 1 auto" role="group" aria-label="${esc(tr('已关注插件切换', 'Watched plugins'))}">${tempLead}${watchTabs}</div>
@@ -1795,6 +1860,7 @@ function dashboard() {
     const repo = encodeURIComponent(p.npm);
     return `<div class="between"><h3>${tr('近 30 天下载', 'Last 30 days')} <small>${range} UTC</small></h3><div class="row">
       <span class="source9">${v?.cached ? tr('保留上次核对值', 'Cached') : ok(v?.npm) && ok(v?.mirror) ? tr('两站已核对', 'Both verified') : v?.status === 'partial' ? tr('部分已核对', 'Partial') : comparable(p) ? tr('目录快照', 'Snapshot') : tr('暂无同期数据', 'Unavailable')}</span>${button}</div></div>
+      <p class="col-guide14">${tr('<b>怎么看：</b>官方源与国内镜像站各自独立记请求，不能直接相加当用户人数；下方蓝柱代表当天发过新版本。', '<b>How to read:</b> npmjs and npmmirror log requests independently (do not sum as unique users); dark blue bars mark release days.')}</p>
       <div class="formula">
       ${qty(tr('npm 官方源', 'npm registry'), npm, 'npmjs.org', 'primary9')}
       ${sep}+</span>${qty(tr('第三方镜像站', 'Third-party mirror'), mirror, 'npmmirror.com')}
@@ -1934,18 +2000,17 @@ function dashboard() {
         ? tr(`初判曾归入「${taskName(id)}」，严格复核按主 README 改归其他主赛道。`, `Matched "${taskName(id)}" in initial passes, reclassified per primary README on strict review.`)
         : tr(`Pro 初核曾判入「${taskName(id)}」，严格复核按主 README 改归其他主赛道。`, `Matched "${taskName(id)}" in first Pro pass, reclassified per primary README.`);
       const higherCountNum = sample.bootBoundary ? sample.bootBoundary.higherCount : higherDisputed.length;
-      return `<div class="boundary12 has-higher">
-        <div class="boundary-head12">
-          <strong>${tr(`边界复核候选（${totalDisputed} 款）`, `Boundary contenders (${totalDisputed})`)}</strong>
-          ${rankWithHigher ? `<span class="boundary-sens12">${tr('若纳入高量候选', 'If included')} <b>#${rankWithHigher} / ${fmt(sample.group.total + higherCountNum)}</b></span>` : ''}
-        </div>
-        <div class="boundary-actions12"><small>${tr('一键对比：', 'Compare:')}</small>${leadBtns}</div>
-        <details class="more9 boundary-list12"${openByCompare ? ' open' : ''}>
-          <summary>${tr(`展开 ${Math.min(totalDisputed, 6)} 款边界候选与改判说明`, `Inspect ${Math.min(totalDisputed, 6)} contenders & notes`)}</summary>
+      return `<details class="boundary12 has-higher"${openByCompare ? ' open' : ''}>
+        <summary>
+          <span class="boundary-sum-left14"><strong>${tr(`边界复核候选 ${totalDisputed} 款`, `Boundary review · ${totalDisputed}`)}</strong><span>${tr('初判同赛道、严格复核改归他类', 'Reclassified on strict review')}</span></span>
+          ${rankWithHigher ? `<span class="boundary-sens12">${tr('含高量候选', 'If included')} <b>#${rankWithHigher} / ${fmt(sample.group.total + higherCountNum)}</b></span>` : ''}
+        </summary>
+        <div class="boundary-body14">
           <p class="boundary-note13">${esc(passDesc)}</p>
-          ${listHtml}
-        </details>
-      </div>`;
+          <div class="boundary-actions12"><small>${tr('快捷并排对比：', 'Quick compare:')}</small>${leadBtns}</div>
+          <div>${listHtml}</div>
+        </div>
+      </details>`;
     }
     return `<div class="boundary12">
       <details class="more9 boundary-list12"${openByCompare ? ' open' : ''}>
@@ -2063,6 +2128,7 @@ function dashboard() {
       : '';
     const card = (v) => comparisonCard11(v,sample);
     return `<div class="between track-heading10"><h3>${tr('产品赛道','Product tracks')} <span class="origin10 ${custom ? 'manual10' : waiting ? 'pending11' : ''}">${label}</span></h3><button class="link10" data-edit10>${icon('edit10')}${tr('修改赛道','Edit tracks')}</button></div>
+      <p class="col-guide14">${tr('<b>怎么看：</b>目录原分类较粗，这里按 AI 通读文档识别的「真实用户任务」找同行；点任意对手右侧「对比」可并排核验。', '<b>How to read:</b> Raw directory categories are coarse; peers here are matched by AI-verified user tasks from READMEs. Click Compare to inspect side by side.')}</p>
       ${trackNotice ? `<div class="notice10" role="status">${esc(trackNotice)}</div>` : ''}
       ${id ? `<div class="tasks9" role="group" aria-label="${tr('按任务或方式找同类','Find peers by task or channel')}">${switches}</div>` : ''}
       <div class="summary10">
@@ -2326,12 +2392,13 @@ function dashboard() {
     })();
 
     return `<section class="rank9"><div class="between"><h3>${tr('生态下载排位', 'Ecosystem rank')}</h3>${opts9()}</div>
-      <p class="deck explain9">${esc(note)}</p>
+      ${!comparable(p) ? `<p class="deck explain9">${esc(note)}</p>` : ''}
       <div class="ranks9">${renderBox(tr('全部可比包', 'All eligible'), rGlobal)}
         ${renderBox(tr('下载 ≥ 500 次', 'Pulls ≥ 500'), rOver500)}
         ${renderBox(catTitle, rCat)}</div>
       <div class="wb-foot-links13">
-        <details class="method9"><summary>${tr('类目分布与晋级差距', 'Category distribution & milestones')}</summary>
+        <details class="method9"><summary>${tr('类目分布、晋级差距与排位口径', 'Category distribution, milestones & snapshot note')}</summary>
+        ${comparable(p) ? `<p>${esc(note)}</p>` : ''}
         ${p.ambiguous ? tr('同包存在多种分类，已排除类目排名。', 'Multiple categories. Excluded from category ranking.') : distHtml + ladderHtml}
         <p>${tr('相同起止日、两站都有数据、按 npm 包名去重，同分并列。目录类目仅作统计分组。', 'Same dates and both feeds, deduplicated by package, ties share rank.')}</p></details>
         ${downloadFootnotes13(p)}
@@ -2358,6 +2425,9 @@ function dashboard() {
         : `<div class="skeleton12" aria-busy="true"><div class="sk-line12 w40"></div><div class="sk-line12 w70"></div><div class="sk-grid12"><div class="sk-block12"></div><div class="sk-block12"></div></div><small>${tr('正在定位所选插件…', 'Locating requested plugin…')}</small></div>`;
       return;
     }
+    const prevInput = $('global-search-input');
+    const hadSearchFocus = Boolean(prevInput && document.activeElement === prevInput);
+    const prevCursor = hadSearchFocus ? prevInput.selectionStart : null;
     if (animate) {
       wb.classList.remove('is-refreshing');
       void wb.offsetWidth;
@@ -2404,6 +2474,7 @@ function dashboard() {
       <details class="prompt9"><summary>${tr('带着这些依据去 Harness 继续分析', 'Continue in Harness')}</summary>
       <p>${tr('复制后在项目会话中使用。网页不会发送项目资料或调用模型。', 'Copy into your project chat. This page does not send project data or call a model.')}</p>
       <textarea readonly rows="7">${esc(buildDshPrompt(p, sample))}</textarea><button id="btn-wb-copy-dsh" class="btn-accent" data-copy-dsh="${esc(p.key)}">${icon('copy')} ${tr('复制分析问题', 'Copy analysis request')}</button></details>`;
+    bindSearchBox14({ restoreFocus: hadSearchFocus, cursorPos: prevCursor });
   }
   function paintOverview() {
     const a = coord.universe;
@@ -2433,9 +2504,12 @@ function dashboard() {
         ? tr(`（部分包缺 ${fmtDay(end)} 当日增量，全榜统一按目录快照排位）`, ` (some packages lack ${fmtDay(end)} npm pulls; ranks use common snapshot)`)
         : '';
 
-    $('macro-scale').innerHTML = `<div><h2>${tr('全生态分析', 'Ecosystem overview')}</h2>
-      <p>${tr('从 GitHub 外围仓库到跨过同步底噪的有效活跃包四层规模漏斗；下方下载图表与上方排位口径联动。', 'Four-tier population funnel from GitHub repositories to active packages above mirror sync noise.')} ${period} UTC</p></div>
-      <div class="row">${opts9()}<button class="btn-secondary" id="btn-jump-top-wb">${icon('arrowUp')} ${tr('工作台', 'Workbench')}</button></div>`;
+    $('macro-scale').innerHTML = `<div class="ch-head-copy14">
+        <span class="ch-step14">${tr('STEP 02 · 大盘除噪漏斗与增长轨迹', 'STEP 02 · TRUE ECOSYSTEM SCALE & GROWTH')}</span>
+        <h2 class="ch-title14">${tr(`别拿「4 万个 GitHub 仓库」当生态规模：四层筛完，真跨过底噪的活跃包是 ${fmt(vis.effective_plugins_count)} 款`, `Don't mistake 40k GitHub repos for true scale: after 4 filters, ${fmt(vis.effective_plugins_count)} active packages clear the noise floor`)}</h2>
+        <p class="ch-desc14">${tr('外围话题仓含大量空壳模板，社区目录近半数未发标准 npm 包，而镜像同步又会给每个包垫出约 80 次基础下载。逐层筛掉水分，才能看清真实的生态底座。', 'Outer topic repos include empty templates, nearly half of community listings lack npm packages, and mirror sync adds ~80 baseline pulls per package.')} <small>(${period} UTC)</small></p>
+      </div>
+      <div class="row">${opts9()}<button class="btn-secondary" id="btn-jump-top-wb">${icon('arrowUp')} ${tr('回到工作台', 'Workbench')}</button></div>`;
 
     $('exec-strip').className = 'exec-strip exec-strip13';
     $('exec-strip').innerHTML = `<div class="exec-kpi13">
@@ -2558,7 +2632,6 @@ function dashboard() {
     state.dropOpen = false;
     state.globalQuery = '';
     state.dropIdx = 0;
-    creatorDock();
     renderPluginWorkbench(true);
     paintOverview();
     remember();
@@ -2590,7 +2663,7 @@ function dashboard() {
     state.custom = false;
     state.globalQuery = '';
     state.dropOpen = false;
-    creatorDock();
+    bindSearchBox14();
   }
   function workClick(e) {
     const btn = e.target.closest('button');
@@ -2649,9 +2722,8 @@ function dashboard() {
       state.dropOpen = true;
       state.dropIdx = 0;
       state.globalQuery = '';
-      creatorDock();
-      $('global-search-input').focus({ preventScroll: true });
-      $('creator-dock').scrollIntoView({ block: 'start' });
+      bindSearchBox14({ restoreFocus: true });
+      $('plugin-workbench')?.scrollIntoView({ block: 'start' });
       return true;
     }
     if ('task9' in d || 'close9' in d || d.compare9) {
@@ -3043,6 +3115,13 @@ function dashboard() {
     const s = DATA.stars[state.sm],
       q = s.quantiles,
       max = Math.max(...s.buckets.map((b) => b.count), 1);
+    const sumEl = $('star-summary');
+    if (sumEl) {
+      sumEl.innerHTML = `<b>${tr('GitHub 星标分档与单仓多包去重', 'GitHub star distribution & monorepo deduplication')}</b><small>${tr(
+        `${fmt(f.unique_github_repos)} 个独立仓库 · 中位数 ${fmt(q.median)} 星 · P90 ${fmt(q.p90)} 星 · 零星标 ${pct(s.buckets[0].pct)}`,
+        `${fmt(f.unique_github_repos)} unique repos · Median ${fmt(q.median)}★ · P90 ${fmt(q.p90)}★ · Zero-star ${pct(s.buckets[0].pct)}`,
+      )}</small>`;
+    }
     $('star-strip').innerHTML = `<div><div class="row"><strong>${starLabel()}</strong>${seg(
       'sm',
       {
@@ -3085,7 +3164,11 @@ function dashboard() {
       added: tr('每日新增 · 60 天', 'Daily Added (60d)'),
     };
     $('timeline').innerHTML =
-      head(tr('生态规模与新增', 'Growth and additions'), '', seg('tl', modes)) +
+      head(tr('生态是怎么长到 1.65 万款的？（4 个月演进轨迹）', 'How the ecosystem grew to 16.5k listings (4-month trajectory)'), '', seg('tl', modes)) +
+      `<div class="mx-guide14">${tr(
+        '<b>怎么看：</b>默认按现存条目的收录日还原连续增长轨迹；切到「npm 实测快照」可查看本机历史存档点（中间未采集日诚实标为斜纹空窗，绝不插值伪造），点底部标记可看当日宿主发版。',
+        '<b>How to read:</b> Default reconstructs continuous growth from catalog added dates; switch to npm Snapshots to inspect archived captures (unmeasured days are honestly hatched without interpolation).',
+      )}</div>` +
       chartBox('timeline-chart') +
       '<div id="timeline-legend"></div><div id="event-drawer" class="drawer" hidden></div>';
     const W = width('timeline-chart', 1230),
@@ -3550,7 +3633,7 @@ function dashboard() {
 
   function renderAll() {
     header();
-    creatorDock();
+    renderStoryChapters14();
     renderPluginWorkbench();
     stars();
     historyChart();

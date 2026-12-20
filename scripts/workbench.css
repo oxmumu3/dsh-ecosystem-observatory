@@ -34,15 +34,16 @@
   --signal-green: #34D399;
 }
 .shell {
-  gap: 16px;
+  gap: 0;
+  padding: 22px var(--pad) 76px;
 }
 .brand-mark svg {
   color: var(--signal-blue);
   width: 24px;
   height: 24px;
 }
-.plugin-workbench {
-  overflow: hidden;
+.plugin-workbench.card {
+  overflow: visible;
 }
 .creator-dock {
   position: relative;
@@ -131,7 +132,7 @@
 .rank9,
 .prompt9,
 .loader9 {
-  padding: 20px var(--pad);
+  padding: 22px 26px;
 }
 .title9 {
   display: grid;
