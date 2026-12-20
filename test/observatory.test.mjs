@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { classifyDshEngine, satisfiesRange } from '../scripts/lib/semver.mjs';
 import { analyzePluginRedLines } from '../scripts/lib/redlines.mjs';
 import { classifyScenario } from '../scripts/lib/scenarios.mjs';
-import { buildCoordIndex, computeRankStats, updateHistoryRing } from '../scripts/lib/coords.mjs';
+import { buildCoordIndex, classifyCategoryOcean, computeRankStats, computeStepUpLadder, updateHistoryRing } from '../scripts/lib/coords.mjs';
 import { assertCleanBranding, assertPublicText, daysBetween, extractShortName, normalizeRepoBase } from '../scripts/lib/utils.mjs';
 
 test('semver classifies real DSH engines.dsh edge cases accurately', () => {
@@ -160,4 +160,34 @@ test('buildCoordIndex compiles compact tuples with npm encoding and Oct-22 histo
   assert.equal(beta[2], '');
   assert.equal(index.compats[beta[7]], 'gh_only');
   assert.equal(beta[14], 0);
+});
+
+test('classifyCategoryOcean separates red crowded, head monopoly, blue gap, and balanced tracks', () => {
+  assert.equal(classifyCategoryOcean({ count: 3313, ratio_mirror: 0.5, ratio_mirror_ex_top3: 0.38 }), 'red_crowded');
+  assert.equal(classifyCategoryOcean({ count: 865, ratio_mirror: 1.11, ratio_mirror_ex_top3: 0.25 }), 'red_crowded');
+  assert.equal(classifyCategoryOcean({ count: 189, ratio_mirror: 13.24, ratio_mirror_ex_top3: 0.43 }), 'head_monopoly');
+  assert.equal(classifyCategoryOcean({ count: 145, ratio_mirror: 1.76, ratio_mirror_ex_top3: 1.15 }), 'blue_gap');
+  assert.equal(classifyCategoryOcean({ count: 448, ratio_mirror: 3.17, ratio_mirror_ex_top3: 0.92 }), 'blue_gap');
+  assert.equal(classifyCategoryOcean({ count: 835, ratio_mirror: 1.0, ratio_mirror_ex_top3: 0.58 }), 'balanced');
+});
+
+test('computeStepUpLadder calculates exact gaps across Top 10%, Top 3, #1, leader, and invalid inputs', () => {
+  const sorted = [1000, 700, 500, 400, 300, 200, 150, 100, 80, 60, 50, 40, 30, 20, 10, 5, 3, 2, 1, 0];
+  // total=20 -> top10Idx = ceil(2)-1 = 1 (value 700, rank 2)
+  assert.deepEqual(computeStepUpLadder(100, sorted), {
+    rank: 8, total: 20, top_pct: 40, target_tier: 'top10', target_value: 700, gap: 600,
+  });
+  // Inside Top 10% aiming for Top 3 (if total larger)
+  const big = [1000, 900, 800, 700, 600, 500, 400, 300, 200, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  assert.deepEqual(computeStepUpLadder(700, big), {
+    rank: 4, total: 40, top_pct: 10, target_tier: 'top3', target_value: 800, gap: 100,
+  });
+  assert.deepEqual(computeStepUpLadder(900, big), {
+    rank: 2, total: 40, top_pct: 5, target_tier: 'top1', target_value: 1000, gap: 100,
+  });
+  assert.deepEqual(computeStepUpLadder(1000, big), {
+    rank: 1, total: 40, top_pct: 2.5, target_tier: 'leader', target_value: 1000, gap: 0,
+  });
+  assert.equal(computeStepUpLadder(-1, big), null);
+  assert.equal(computeStepUpLadder(NaN, big), null);
 });

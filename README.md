@@ -16,6 +16,7 @@ An independent, zero-dependency observatory for tracking the DeepSeek Harness (D
 3. **Dual download signal (30-day rolling window)**: `plugins.json` reports a 30-day rolling download window alongside `downloadsNpm` and `downloadsNpmmirror`. Because global npm counts carry substantial mirror/CI/scanner baseline noise, the observatory surfaces `npmmirror` side-by-side as a lower-noise domestic desktop usage proxy and neutrally tracks high-raw / low-mirror skew.
 4. **Honest historical timeline**: Real historical observation dates are connected with solid segments across consecutive days and dashed bridges with hatched `Data Gap` bands across missing intervals — zero linear interpolation and zero fabricated points.
 5. **Compatibility & denoised static flags**: Parses `index.json` `versions[0].engines.dsh` using SemVer ranges (separating explicit `0.3.x`, open legacy ranges, `<0.3.0` capped packages, and undeclared engines). Known XML namespace false positives (`schemas.openxmlformats.org`, etc.) are filtered out of static capability flags and counted separately for transparency.
+6. **Supply-side Creator BI & zero-key DSH handoff (0-AI public rules)**: Classifies each category into deterministic tracks (`red_crowded`, `head_monopoly`, `blue_gap`, `balanced`), computes exact rank-ladder gaps to category Top 10% / Top 3 / #1, surfaces `0.3.x` half-open range (`>=0.3.0-rc.1 <0.4.0-0`) and npm distribution checks, and provides a 1-click prompt builder to hand the plugin's metrics and top peer exemplars to a creator's local DSH session without asking for any API key on the web.
 
 ## Local Usage
 
@@ -47,7 +48,7 @@ npm test
 ## Public Content & Automation Readiness
 
 - `scripts/validate.mjs` enforces `assertPublicText()` across generated datasets, reports, HTML builds, and docs to prevent accidental leakage of local paths or private metadata.
-- `.github/workflows/daily-observatory.yml` provides a ready-to-enable GitHub Actions workflow template for scheduled daily refreshes and Pages publishing (not pushed or activated until publishing is explicitly enabled).
+- `.github/workflows/daily-observatory.yml` refreshes snapshots twice daily (`09:30` & `21:30 CST`), runs validation and tests, updates `docs/og-card.png`, and deploys `docs/` to GitHub Pages.
 
 ## Acknowledgments & Design Inspiration
 

@@ -32,6 +32,42 @@ export function computeRankStats(value, sortedDescValues) {
 }
 
 /**
+ * Deterministic Red/Blue Ocean tier classification for a plugin category.
+ * Uses supply count, headline mirror demand/supply ratio, and ex-Top3 ratio.
+ */
+export function classifyCategoryOcean({ count = 0, ratio_mirror = 0, ratio_mirror_ex_top3 = null } = {}) {
+  const r = Number.isFinite(ratio_mirror) ? ratio_mirror : 0;
+  const ex = Number.isFinite(ratio_mirror_ex_top3) ? ratio_mirror_ex_top3 : null;
+  if (r >= 1.35 && (ex === null || ex < 0.70)) return 'head_monopoly';
+  if ((ex !== null && ex >= 0.70) || (r >= 1.15 && count < 700)) return 'blue_gap';
+  if ((count >= 650 && (r < 0.85 || (ex ?? 0) < 0.50)) || (r < 0.65 && (ex ?? 0) < 0.45)) return 'red_crowded';
+  return 'balanced';
+}
+
+/**
+ * Computes exact gap to the next milestone rank (Top 10% -> Top 3 -> #1 -> Leader).
+ */
+export function computeStepUpLadder(value, sortedDescValues) {
+  const stats = computeRankStats(value, sortedDescValues);
+  if (!stats) return null;
+  const { rank, total, top_pct } = stats;
+  const top10Idx = Math.max(0, Math.ceil(total * 0.10) - 1);
+  if (rank > top10Idx + 1) {
+    const target_value = sortedDescValues[top10Idx];
+    return { rank, total, top_pct, target_tier: 'top10', target_value, gap: Math.max(1, target_value - value) };
+  }
+  if (rank > 3) {
+    const target_value = sortedDescValues[Math.min(2, total - 1)];
+    return { rank, total, top_pct, target_tier: 'top3', target_value, gap: Math.max(1, target_value - value) };
+  }
+  if (rank > 1) {
+    const target_value = sortedDescValues[0];
+    return { rank, total, top_pct, target_tier: 'top1', target_value, gap: Math.max(1, target_value - value) };
+  }
+  return { rank, total, top_pct, target_tier: 'leader', target_value: value, gap: 0 };
+}
+
+/**
  * Maintains a rolling N-date delta-compressed history ring per plugin key ("owner/name" lowercased).
  * Each plugin stores [[dateIdx, stars, dlMirror, dlRaw], ...] keeping only points where metrics changed
  * (plus always preserving the earliest point inside the window and updating same-day reruns idempotently).

@@ -25,7 +25,7 @@ import {
 import { classifyDshEngine } from './lib/semver.mjs';
 import { SCENARIOS, classifyScenario } from './lib/scenarios.mjs';
 import { analyzePluginRedLines } from './lib/redlines.mjs';
-import { buildCoordIndex, updateHistoryRing } from './lib/coords.mjs';
+import { buildCoordIndex, classifyCategoryOcean, updateHistoryRing } from './lib/coords.mjs';
 
 const STAR_BUCKETS = [
   { label: '0', min: 0, max: 0 },
@@ -429,7 +429,7 @@ async function main() {
 
     const cat = String(p.category || 'other').trim() || 'other';
     if (!catMap.has(cat)) {
-      catMap.set(cat, { category: cat, count: 0, npm_count: 0, dl_sum: 0, mirror_sum: 0, dl_vals: [], mirror_vals: [], best: null });
+      catMap.set(cat, { category: cat, count: 0, npm_count: 0, dl_sum: 0, mirror_sum: 0, dl_vals: [], mirror_vals: [], best: null, samples: [] });
     }
     const cObj = catMap.get(cat);
     cObj.count += 1;
@@ -438,6 +438,17 @@ async function main() {
     if (dlM !== null) { cObj.mirror_sum += dlM; cObj.mirror_vals.push(dlM); }
     const catScoreM = dlM ?? -1;
     const catScoreS = typeof p.stars === 'number' && Number.isFinite(p.stars) ? p.stars : 0;
+    if (hasNpm || catScoreS >= 10) {
+      const d = pickDesc(p.description);
+      cObj.samples.push({
+        name: hasNpm ? p.npm.trim() : name,
+        owner: String(p.owner || ''),
+        stars: catScoreS,
+        downloads_mirror: catScoreM,
+        desc_zh: clip(d.zh, 80),
+        desc_en: clip(d.en, 100),
+      });
+    }
     if (
       !cObj.best ||
       catScoreM > cObj.best.mirror ||
@@ -586,6 +597,15 @@ async function main() {
       const exTop3Ratio = exTop3Count > 0 && totalMirrorTracked > 3
         ? Math.round(((exTop3Sum / exTop3Total) / (exTop3Count / (totalMirrorTracked - 3))) * 100) / 100
         : null;
+      const ratioMirror = supplyPct > 0 ? Math.round((mirrorSharePct / supplyPct) * 100) / 100 : 0;
+      const oceanTier = classifyCategoryOcean({
+        count: c.count,
+        ratio_mirror: ratioMirror,
+        ratio_mirror_ex_top3: exTop3Ratio,
+      });
+      const topExemplars = [...c.samples]
+        .sort((a, b) => b.downloads_mirror - a.downloads_mirror || b.stars - a.stars)
+        .slice(0, 4);
       return {
         category: c.category,
         count: c.count,
@@ -596,8 +616,10 @@ async function main() {
         ratio_raw: supplyPct > 0 ? Math.round((dlSharePct / supplyPct) * 100) / 100 : 0,
         mirror_sum: Math.round(c.mirror_sum),
         mirror_share_pct: Math.round(mirrorSharePct * 100) / 100,
-        ratio_mirror: supplyPct > 0 ? Math.round((mirrorSharePct / supplyPct) * 100) / 100 : 0,
+        ratio_mirror: ratioMirror,
         ratio_mirror_ex_top3: exTop3Ratio,
+        ocean_tier: oceanTier,
+        top_exemplars: topExemplars,
         top1_mirror_share_pct: top1SharePct,
         top3_mirror_share_pct: top3SharePct,
         median_downloads: computeQuantiles(c.dl_vals).median,
@@ -1201,6 +1223,46 @@ async function main() {
     },
     categories,
     scenarios,
+    blue_ocean_guide: {
+      blue_categories: categories
+        .filter((c) => c.ocean_tier === 'blue_gap')
+        .sort((a, b) =>
+          ((b.ratio_mirror_ex_top3 ?? 0) * 0.65 + Math.min(3, b.ratio_mirror) * 0.35) -
+          ((a.ratio_mirror_ex_top3 ?? 0) * 0.65 + Math.min(3, a.ratio_mirror) * 0.35),
+        )
+        .slice(0, 5)
+        .map(({ category, count, supply_pct, ratio_mirror, ratio_mirror_ex_top3, top1_mirror_share_pct }) => ({
+          category,
+          count,
+          supply_pct,
+          ratio_mirror,
+          ratio_mirror_ex_top3,
+          top1_mirror_share_pct,
+        })),
+      crowded_categories: categories
+        .filter((c) => c.ocean_tier === 'red_crowded')
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 4)
+        .map(({ category, count, supply_pct, ratio_mirror, ratio_mirror_ex_top3 }) => ({
+          category,
+          count,
+          supply_pct,
+          ratio_mirror,
+          ratio_mirror_ex_top3,
+        })),
+      underserved_scenarios: scenarios
+        .filter((s) => s.id !== 'dev_infra' && s.id !== 'unclassified')
+        .sort((a, b) => a.supply_pct - b.supply_pct)
+        .slice(0, 5)
+        .map(({ id, label_zh, label_en, count, supply_pct, ratio_mirror }) => ({
+          id,
+          label_zh,
+          label_en,
+          count,
+          supply_pct,
+          ratio_mirror,
+        })),
+    },
     creators: {
       unique_owners: ownerCounts.size,
       tiers: creatorTiers,

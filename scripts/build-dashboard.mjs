@@ -22,7 +22,7 @@ function buildHtml(data, coordBase64 = '') {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DSH Ecosystem Observatory · DSH 插件生态日常观测台</title>
-<!-- artifact-meta: local-v5 -->
+<!-- artifact-meta: local-v6 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc.replace(/"/g, '&quot;')}" />
 <meta property="og:type" content="website" />
@@ -314,6 +314,50 @@ td .coord-inline-btn:is(:hover,:focus-visible) { color:var(--sheet); background:
 .coord-trend-empty { padding:18px 10px; text-align:center; font-size:12px; color:var(--muted); background:var(--subtle); border-radius:2px }
 .coord-author { border-top:var(--rule); padding-top:12px }
 .coord-author-list { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px }
+.sample-bi-card { border:var(--rule); border-radius:3px; background:var(--sheet); overflow:hidden }
+.sample-bi-head { padding:9px 13px; background:var(--subtle); border-bottom:var(--rule); display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap }
+.sample-bi-id { display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; min-width:0 }
+.sample-bi-name { font:600 13.5px var(--mono); color:var(--ink) }
+.sample-bi-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.cta-primary { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; font-size:12px; font-weight:600; background:var(--ink); color:var(--sheet); border:1px solid var(--ink); border-radius:3px; white-space:nowrap }
+.cta-primary:hover { background:var(--ink-2); color:var(--sheet); border-color:var(--ink-2) }
+.btn-inline { display:inline-flex; align-items:center; gap:4px; padding:4px 9px; font-size:11.5px; font-weight:500; background:var(--sheet); color:var(--ink); border:var(--rule); border-radius:3px; white-space:nowrap }
+.btn-inline:hover { background:var(--subtle-2); border-color:var(--line-strong) }
+.btn-inline.watched { background:var(--ink); color:var(--sheet); border-color:var(--ink) }
+.btn-inline .icon,.cta-primary .icon,.watch-btn .icon { width:13px; height:13px }
+.sample-bi-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.sample-bi-col { padding:11px 13px; display:grid; gap:6px; align-content:start; font-size:12px; color:var(--ink-2) }
+.sample-bi-col + .sample-bi-col { border-left:var(--rule) }
+.bi-kicker { font-size:11.5px; font-weight:600; color:var(--ink); display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap }
+.bi-nums { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px }
+.bi-nums b { display:block; font:600 16px var(--mono); color:var(--ink); letter-spacing:-.02em; line-height:1.25 }
+.bi-nums small { display:block; font-size:11px; color:var(--muted) }
+.bi-line { font-size:11.5px; color:var(--ink-2); line-height:1.45 }
+.bi-ladder { font:500 11.5px var(--mono); color:var(--signal-blue); background:var(--subtle); border-left:2px solid var(--signal-blue); padding:4px 7px; border-radius:2px }
+.bi-links { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px }
+.ocean-pill { display:inline-block; padding:1px 6px; border:var(--rule); border-radius:3px; font-size:11px; font-weight:500; white-space:nowrap }
+.ocean-pill.is-red { color:var(--signal-amber); border-color:var(--signal-amber); background:var(--sheet) }
+.ocean-pill.is-head { color:var(--ink-2); border-color:var(--muted); background:var(--subtle) }
+.ocean-pill.is-blue { color:var(--signal-teal); border-color:var(--signal-teal); background:var(--sheet) }
+.ocean-pill.is-bal { color:var(--muted); border-color:var(--line); background:var(--subtle) }
+.bi-gate { border:var(--rule); border-radius:3px; padding:12px 14px; background:var(--sheet); display:grid; gap:10px }
+.bi-gate-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+.bi-gate-head strong { font-size:13px; color:var(--ink) }
+.diag-list { display:grid; gap:8px }
+.diag-row { border-top:var(--rule); padding-top:8px; font-size:12px; color:var(--ink-2); display:grid; gap:5px }
+.diag-row:first-child { border-top:0; padding-top:0 }
+.diag-title { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-weight:600; color:var(--ink) }
+.diag-chips { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:2px }
+.ocean-chip { font:500 11.5px var(--mono); padding:2px 7px; border:1px solid var(--signal-teal); color:var(--signal-teal); background:var(--sheet); border-radius:3px; white-space:nowrap }
+.ocean-chip:hover { background:var(--signal-teal); color:var(--sheet) }
+.dsh-handoff { border:1px solid var(--line-strong); border-radius:3px; padding:12px 14px; background:var(--subtle); display:grid; gap:9px }
+.dsh-handoff p { font-size:12px; color:var(--ink-2); line-height:1.5 }
+.prompt-preview { border-top:var(--rule); padding-top:6px }
+.prompt-preview summary { padding:4px 0; font-size:11.5px; color:var(--ink-2) }
+.prompt-preview textarea { width:100%; font:11.5px/1.5 var(--mono); background:var(--sheet); color:var(--ink-2); border:var(--rule); border-radius:3px; padding:8px 10px; resize:vertical }
+.drop-item-empty-hint { padding:6px 11px; background:var(--subtle); border-bottom:var(--rule); font-size:11.5px; color:var(--ink-2) }
+.watch-tile-ladder { font:11px var(--mono); color:var(--signal-blue) }
+.global-search.pulse input { border-color:var(--signal-blue); outline:2px solid var(--signal-blue); outline-offset:1px }
 footer { padding:18px var(--pad) 28px }
 footer .row { margin-top:8px; gap:6px 16px }
 @media (max-width: 1120px) {
@@ -331,6 +375,8 @@ footer .row { margin-top:8px; gap:6px 16px }
   .star-strip .hist { flex:1 1 300px }
   .panel { padding-block:17px }
   .watch-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .sample-bi-grid { grid-template-columns:minmax(0,1fr) }
+  .sample-bi-col + .sample-bi-col { border-left:0; border-top:var(--rule) }
   .global-search { max-width:none }
 }
 @media (max-width:900px) {
@@ -440,6 +486,8 @@ function dashboard() {
     category: 'all',
     globalQuery: '',
     coordKey: null,
+    sampleKey: null,
+    copiedKey: null,
     trendMetric: 'stars',
     dropOpen: false,
     dropIdx: 0,
@@ -547,6 +595,10 @@ function dashboard() {
       sun: 'M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5m13-13L20 4',
       bookmark: 'M6 3h12v18l-6-4-6 4V3Z',
       close: 'M6 6l12 12M18 6 6 18',
+      shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
+      copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+      check: 'M4 12.5 9.5 18 20 6.5',
+      terminal: 'M4 6l6 6-6 6M12 18h8',
     };
     const fillAttr = name === 'bookmarkFill' ? 'currentColor' : 'none';
     const d = name === 'bookmarkFill' ? paths.bookmark : paths[name];
@@ -681,6 +733,10 @@ function dashboard() {
     const vis60 = vis?.cohorts?.find((c) => c.id === '60d+');
     const mktCat = categories.find((c) => c.category === 'market');
     const remCat = categories.find((c) => c.category === 'remote');
+    const uiCat = categories.find((c) => c.category === 'ui');
+    const usageCat = categories.find((c) => c.category === 'usage');
+    const agiCat = categories.find((c) => c.category === 'agi');
+    const lifeSc = (DATA.scenarios || []).find((s) => s.id === 'life_family');
     const threshold = fmt(vis?.threshold ?? 500);
     const medians = vis?.cohorts.map((c) => c.median_mirror).filter(Number.isFinite) || [];
     const spread = medians.length ? `${fmt(Math.min(...medians))}–${fmt(Math.max(...medians))}` : '—';
@@ -688,22 +744,22 @@ function dashboard() {
       [
         pct(vis?.effective_plugins_pct), green, tr('有效活跃包占比', 'Active package share'),
         tr(
-          `有镜像数据的 ${fmt(vis?.tracked_npm)} 个 npm 包中，${fmt(vis?.effective_plugins_count)} 个近 30 天下载至少 ${threshold} 次。各上架时长组中位数为 ${spread} 次。`,
-          `${fmt(vis?.effective_plugins_count)} of ${fmt(vis?.tracked_npm)} tracked npm packages reached ${threshold} mirror downloads in 30 days. Medians by age range from ${spread}.`,
+          `有镜像数据的 ${fmt(vis?.tracked_npm)} 个 npm 包中，${fmt(vis?.effective_plugins_count)} 个近 30 天下载 ≥${threshold} 次。各上架时长组中位数为 ${spread} 次。`,
+          `${fmt(vis?.effective_plugins_count)} of ${fmt(vis?.tracked_npm)} tracked npm packages reached ${threshold} mirror downloads in 30d. Age medians span ${spread}.`,
         ),
       ],
       [
-        pct(vis31?.over_threshold_pct), amber, tr('上架 31–60 天的插件被看见率', 'Visibility at 31–60 days'),
+        pct(vis31?.over_threshold_pct), amber, tr('31–60 天新包被看见率', 'Visibility at 31–60 days'),
         tr(
-          `这一组有 ${fmt(vis31?.over_threshold)} 个包达到 ${threshold} 次镜像下载。上架满 60 天的包中，达标比例为 ${pct(vis60?.over_threshold_pct)}。`,
-          `${fmt(vis31?.over_threshold)} packages reached ${threshold} mirror downloads. Among packages aged 60+ days, ${pct(vis60?.over_threshold_pct)} reached that mark.`,
+          `该组 ${fmt(vis31?.over_threshold)} 个包达 ${threshold} 次；满 60 天后达标率仅 ${pct(vis60?.over_threshold_pct)}。用红蓝海底牌帮创作者告别盲飞。`,
+          `${fmt(vis31?.over_threshold)} reached ${threshold} pulls (${pct(vis60?.over_threshold_pct)} at 60d+). Transparent supply-demand signals reduce blind shipping.`,
         ),
       ],
       [
-        ratio(mktCat?.ratio_mirror_ex_top3), teal, tr('market 去掉前三名后的供需比', 'Market ratio excluding top 3'),
+        ratio(agiCat?.ratio_mirror_ex_top3 ?? mktCat?.ratio_mirror_ex_top3), teal, tr('红蓝海严重错配（去 Top3）', 'Red vs Blue Ocean (ex-Top3)'),
         tr(
-          `剔除各类下载量前三名，market 从 ${ratio(mktCat?.ratio_mirror)} 降至 ${ratio(mktCat?.ratio_mirror_ex_top3)}，remote 从 ${ratio(remCat?.ratio_mirror)} 降至 ${ratio(remCat?.ratio_mirror_ex_top3)}。`,
-          `Without each category’s top three, market falls from ${ratio(mktCat?.ratio_mirror)} to ${ratio(mktCat?.ratio_mirror_ex_top3)} and remote from ${ratio(remCat?.ratio_mirror)} to ${ratio(remCat?.ratio_mirror_ex_top3)}.`,
+          `红海 ui ${fmt(uiCat?.count)} 款 (${ratio(uiCat?.ratio_mirror_ex_top3)}) / usage ${fmt(usageCat?.count)} 款 (${ratio(usageCat?.ratio_mirror_ex_top3)})；蓝海 agi ${fmt(agiCat?.count)} 款 (${ratio(agiCat?.ratio_mirror_ex_top3)}) / remote (${ratio(remCat?.ratio_mirror_ex_top3)})，生活家庭场景仅 ${pct(lifeSc?.supply_pct)}。`,
+          `Red: ui ${fmt(uiCat?.count)} (${ratio(uiCat?.ratio_mirror_ex_top3)}) & usage ${fmt(usageCat?.count)} (${ratio(usageCat?.ratio_mirror_ex_top3)}). Blue: agi (${ratio(agiCat?.ratio_mirror_ex_top3)}) & remote (${ratio(remCat?.ratio_mirror_ex_top3)}); life/family ${pct(lifeSc?.supply_pct)}.`,
         ),
       ],
     ]
@@ -768,6 +824,222 @@ function dashboard() {
     const rank = lo + 1;
     const topPct = Math.min(100, Math.max(0.1, Math.round((rank / total) * 1000) / 10));
     return { rank, total, topPct };
+  }
+  function stepUpLadder(val, arr) {
+    const s = rankStats(val, arr);
+    if (!s) return null;
+    const { rank, total, topPct } = s;
+    const top10Idx = Math.max(0, Math.ceil(total * 0.1) - 1);
+    if (rank > top10Idx + 1) {
+      const target = arr[top10Idx];
+      return { rank, total, topPct, targetTier: 'top10', target, gap: Math.max(1, target - val) };
+    }
+    if (rank > 3) {
+      const target = arr[Math.min(2, total - 1)];
+      return { rank, total, topPct, targetTier: 'top3', target, gap: Math.max(1, target - val) };
+    }
+    if (rank > 1) {
+      const target = arr[0];
+      return { rank, total, topPct, targetTier: 'top1', target, gap: Math.max(1, target - val) };
+    }
+    return { rank, total, topPct, targetTier: 'leader', target: val, gap: 0 };
+  }
+  function ladderText(ladder, cat, metricLabel) {
+    if (!ladder) return tr('发布 npm 后开启类目排位阶梯', 'Publish to npm to unlock rank ladder');
+    if (ladder.targetTier === 'top10')
+      return tr(`距 ${cat} Top 10% 差 +${fmt(ladder.gap)} ${metricLabel}`, `+${fmt(ladder.gap)} ${metricLabel} to ${cat} Top 10%`);
+    if (ladder.targetTier === 'top3')
+      return tr(`已入 Top 10% · 距 Top 3 差 +${fmt(ladder.gap)}`, `In Top 10% · +${fmt(ladder.gap)} to Top 3`);
+    if (ladder.targetTier === 'top1')
+      return tr(`类目 Top 3 · 距 #1 差 +${fmt(ladder.gap)}`, `Top 3 · +${fmt(ladder.gap)} to #1`);
+    return tr(`当前类目 ${cat} 榜首 #1`, `Category ${cat} leader (#1)`);
+  }
+  const catLookup = new Map(categories.map((c) => [c.category, c]));
+  function oceanMeta(tier) {
+    const map = {
+      red_crowded: [tr('高拥挤红海', 'Red · Crowded'), 'is-red'],
+      head_monopoly: [tr('头部垄断型', 'Head Monopoly'), 'is-head'],
+      blue_gap: [tr('高缺口蓝海', 'Blue · Gap'), 'is-blue'],
+      balanced: [tr('供需均衡', 'Balanced'), 'is-bal'],
+    };
+    return map[tier] || map.balanced;
+  }
+  function compatAdvice(p) {
+    if (!p.npm) {
+      return {
+        label: tr('建议发布标准 npm 包', 'Publish standard npm package'),
+        tone: 'amber',
+        detail: tr(
+          '当前仅收录 GitHub 仓，未能进入 index.json 标准市场索引；发布 npm 包后可显著降低普通用户安装与更新门槛。',
+          'GitHub-only entry missing from index.json. Publishing a standard npm package lowers install friction.',
+        ),
+      };
+    }
+    if (p.compat === 'explicit_03x') {
+      return {
+        label: tr('已适配 0.3.x 半开区间', '0.3.x compatible'),
+        tone: 'green',
+        detail: tr(
+          `当前声明 ${p.engine}，覆盖 0.3.x 宿主版本。`,
+          `Declared range ${p.engine} explicitly supports 0.3.x.`,
+        ),
+      };
+    }
+    if (p.compat === 'capped_below_03') {
+      return {
+        label: tr('锁死 <0.3.0 · 需放开区间', 'Capped <0.3.0 · update range'),
+        tone: 'amber',
+        detail: tr(
+          `当前 ${p.engine} 将 0.3.x 用户拦截在外。验证兼容后建议改为 ">=0.3.0-rc.1 <0.4.0-0"。`,
+          `Current range ${p.engine} blocks 0.3.x hosts. After testing, adopt ">=0.3.0-rc.1 <0.4.0-0".`,
+        ),
+      };
+    }
+    return {
+      label: tr('建议显式声明 0.3.x 兼容区间', 'Declare explicit 0.3.x range'),
+      tone: 'muted',
+      detail: tr(
+        `当前${p.engine ? `声明 ${p.engine}` : '未声明 engines.dsh'}，宿主升级时易出现兼容告警；验证后建议在 package.json 补齐 "engines": { "dsh": ">=0.3.0-rc.1 <0.4.0-0" }。`,
+        `Currently ${p.engine ? p.engine : 'undeclared'}. After verification, declare "engines": { "dsh": ">=0.3.0-rc.1 <0.4.0-0" }.`,
+      ),
+    };
+  }
+  function deliveryAdvice(p) {
+    if (!p.npm) {
+      return {
+        label: tr('仅 GitHub · 缺失市场索引', 'GH-only · not in index.json'),
+        tone: 'amber',
+        detail: tr('未发布 npm 包，暂时无法统计 npmmirror 下载与进入标准包市场索引。', 'No npm package yet; excluded from npmmirror metrics and standard catalog.'),
+      };
+    }
+    const visThreshold = DATA.visibility?.threshold ?? 500;
+    if (p.dlMirror >= visThreshold) {
+      return {
+        label: tr(`已跨过有效活跃线 (≥${fmt(visThreshold)})`, `Active tier (≥${fmt(visThreshold)})`),
+        tone: 'green',
+        detail: tr(
+          `位于全网约前 ${pct(DATA.visibility?.effective_plugins_pct)} 的有效活跃 npm 包队列，已明显高于 60–94 同步底数。`,
+          `Inside the top ~${pct(DATA.visibility?.effective_plugins_pct)} active npm tier, clearly above the 60–94 sync baseline.`,
+        ),
+      };
+    }
+    return {
+      label: tr(`低于 ${fmt(visThreshold)} 有效线（底数区）`, `Below ${fmt(visThreshold)} active threshold`),
+      tone: 'muted',
+      detail: tr(
+        `当前 30d npmmirror 为 ${p.dlMirror >= 0 ? fmt(p.dlMirror) : '—'}（各上架时长中位数 60–94 属镜像同步底数），建议结合红蓝海差异化定位提升首次装机。`,
+        `Current 30d npmmirror is ${p.dlMirror >= 0 ? fmt(p.dlMirror) : '—'} (60–94 median reflects sync baseline). Differentiating into underserved niches improves discovery.`,
+      ),
+    };
+  }
+  function getSamplePool() {
+    const preferred = [
+      'kenz1117/dsh-ui-usage-billing',
+      'microqian2th/dsh-codex-effort-slider',
+      'wnluo/dsh-mobile-plugin',
+      'fuRongJun-1999/dsh-memory'.toLowerCase(),
+      'michengai/dsh-pua',
+      'iasiv5/dsh-m',
+      'ranxianglei/billion-context',
+      'omdsh-dev/dsh-mnemon',
+      'regrevia/dsh-fast-mode',
+      'yinkaiyu/chat-in-dsh',
+      'qingyuna/answer-me-with-html',
+      'drscrewdriver/dsh-prime-memory',
+      'stardustlc666/dsh-ppt',
+      'hsiangnianian/dsh-auto-continue',
+      'chenkezhen480/dsh-world',
+      'lhuans/dsh-genui',
+    ];
+    const pool = preferred.filter((k) => coord.byKey.has(k));
+    if (!pool.length) {
+      return coord.items
+        .filter((it) => it.dlMirror >= 500 || it.stars >= 50)
+        .slice(0, 12)
+        .map((it) => it.key);
+    }
+    return pool;
+  }
+  function activeSamplePlugin() {
+    const pool = getSamplePool();
+    if (!pool.length) return null;
+    if (!state.sampleKey || !coord.byKey.has(state.sampleKey)) state.sampleKey = pool[0];
+    return coord.byKey.get(state.sampleKey);
+  }
+  function shuffleSampleKey(currentKey) {
+    const pool = getSamplePool();
+    if (!pool.length) return null;
+    if (pool.length === 1) return pool[0];
+    const others = pool.filter((k) => k !== currentKey);
+    return others[Math.floor(Math.random() * others.length)];
+  }
+  function buildDshPrompt(p) {
+    const catObj = catLookup.get(p.cat) || {};
+    const [ocLabel] = oceanMeta(catObj.ocean_tier);
+    const gm = rankStats(p.dlMirror, coord.gMirror);
+    const cm = rankStats(p.dlMirror, coord.catMirror[p.catIdx] || []);
+    const gs = rankStats(p.stars, coord.gStars);
+    const cs = rankStats(p.stars, coord.catStars[p.catIdx] || []);
+    const lad = p.dlMirror >= 0 ? stepUpLadder(p.dlMirror, coord.catMirror[p.catIdx] || []) : stepUpLadder(p.stars, coord.catStars[p.catIdx] || []);
+    const peers = (catObj.top_exemplars || [])
+      .slice(0, 4)
+      .map((x, i) => `  ${i + 1}. ${x.name} (@${x.owner}, Mirror ${fmt(x.downloads_mirror)}, ★${fmt(x.stars)}) — ${x.desc_zh || x.desc_en || '无简介'}`)
+      .join('\n');
+    const blueCats = (DATA.blue_ocean_guide?.blue_categories || [])
+      .slice(0, 3)
+      .map((b) => `${b.category} (${fmt(b.count)} 款, 去 Top3 ${ratio(b.ratio_mirror_ex_top3)})`)
+      .join('；');
+    const blueSc = (DATA.blue_ocean_guide?.underserved_scenarios || [])
+      .slice(0, 4)
+      .map((s) => `${s.label_zh} (${pct(s.supply_pct)})`)
+      .join('、');
+    const compat = compatAdvice(p);
+    return [
+      `我正在使用 DeepSeek Harness 优化我的插件（或选题），以下是 DSH Ecosystem Observatory（快照 ${meta.snapshot_date}，全网 ${fmt(f.community_total)} 款）导出的客观数据，请结合这些事实（如当前在插件源码目录，请先读 package.json 和 README.md）帮我深挖差异化细分切口：`,
+      '',
+      `【我的插件现状】`,
+      `- 插件：${p.display}（@${p.owner}）${p.version ? ` v${p.version}` : ''}`,
+      `- 分发与兼容：${p.npm ? '已发 npm' : '仅 GitHub（未发 npm）'} ｜ ${compat.label}${p.engine ? ` (${p.engine})` : ''}`,
+      `- 绝对数据：30d npmmirror ${p.dlMirror >= 0 ? fmt(p.dlMirror) : '无'} / 总下载 ${p.dlRaw >= 0 ? fmt(p.dlRaw) : '无'} / GitHub Stars ${fmt(p.stars)}`,
+      `- 相对坐标：${gm ? `全网镜像 Top ${gm.topPct}% (#${gm.rank}/${gm.total})、类目内镜像 Top ${cm.topPct}% (#${cm.rank}/${cm.total})、` : ''}全网星标 Top ${gs?.topPct ?? '—'}%、类目内星标 Top ${cs?.topPct ?? '—'}%`,
+      `- 晋级阶梯：${ladderText(lad, p.cat, p.dlMirror >= 0 ? '镜像下载' : 'Stars')}`,
+      '',
+      `【所属赛道「${p.cat}」供需底牌】`,
+      `- 定位：${ocLabel}（供给 ${fmt(catObj.count)} 款，占全网 ${pct(catObj.supply_pct)}）`,
+      `- 镜像供需比：总体 ${ratio(catObj.ratio_mirror)}，去掉前 3 名后 ${ratio(catObj.ratio_mirror_ex_top3)}，Top1 占类目 ${pct(catObj.top1_mirror_share_pct, 1)}`,
+      `- 同赛道头部代表样本：\n${peers || '  （暂无）'}`,
+      '',
+      `【全网蓝海缺口参考】`,
+      `- 高缺口韧性蓝海类目：${blueCats}`,
+      `- 低饱和大众场景：${blueSc}`,
+      '',
+      `【请给我 3 份具体可落地的建议】`,
+      `1. 对比上述头部样本，指出我所在赛道「${p.cat}」已经被做烂的功能 vs 仍未被满足的细分微切口；`,
+      `2. 如果保持现有核心能力，如何向「${(DATA.blue_ocean_guide?.underserved_scenarios || [])[0]?.label_zh || '低饱和'} / ${blueCats.split(' ')[0] || '蓝海'}」等高缺口场景嫁接，做成更轻量或更垂直的差异化版本；`,
+      `3. 给出接下来 7 天优先级最高的 3 个动作（含兼容区间 >=0.3.0-rc.1 <0.4.0-0 与分发/文档改进）。`,
+    ].join('\n');
+  }
+  async function copyTextSafe(text) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
   }
   function compatMeta(code) {
     const map = {
@@ -909,18 +1181,18 @@ function dashboard() {
     if (!dock) return;
     const totalCount = fmt(f.community_total);
     const placeholder = tr(
-      `搜索 ${totalCount} 款插件或 @作者名`,
-      `Search ${totalCount} plugins or @owner`,
+      `输入你的插件名或 @GitHub名 检索全部 ${totalCount} 款`,
+      `Search your plugin or @GitHub handle (${totalCount} indexed)`,
     );
     const readyHint =
       coord.status === 'ready'
-        ? tr(`已收录 ${fmt(coord.items.length)} 款插件`, `${fmt(coord.items.length)} plugins indexed locally`)
+        ? tr(`已就绪 ${fmt(coord.items.length)} 款 · 0-AI 纯规则把关`, `${fmt(coord.items.length)} indexed · 0-AI rule BI`)
         : coord.status === 'error'
           ? tr('索引加载失败', 'Index unavailable')
           : tr('正在解压全量坐标索引…', 'Decoding full coordinate index…');
     dock.innerHTML = `<div class="dock-top">
       <div class="dock-label">
-        <strong>${tr('创作者生态坐标与订阅追踪', 'Creator Coordinates & Watchlist')}</strong>
+        <strong>${tr('创作者插件 BI 与订阅追踪', 'Creator Plugin BI & Watchlist')}</strong>
         <small>${esc(readyHint)}</small>
       </div>
       <div class="global-search" id="global-search-box">
@@ -940,16 +1212,14 @@ function dashboard() {
     input.oninput = (e) => {
       state.globalQuery = e.target.value;
       state.dropIdx = 0;
-      state.dropOpen = Boolean(state.globalQuery.trim());
+      state.dropOpen = true;
       $('global-kbd-hint').hidden = Boolean(state.globalQuery);
       renderSearchDrop();
     };
     input.onfocus = () => {
       $('global-kbd-hint').hidden = true;
-      if (state.globalQuery.trim()) {
-        state.dropOpen = true;
-        renderSearchDrop();
-      }
+      state.dropOpen = true;
+      renderSearchDrop();
     };
     input.onblur = () => {
       $('global-kbd-hint').hidden = Boolean(state.globalQuery);
@@ -961,7 +1231,7 @@ function dashboard() {
     const drop = $('global-search-drop');
     const input = $('global-search-input');
     if (!drop) return;
-    if (!state.dropOpen || !state.globalQuery.trim()) {
+    if (!state.dropOpen) {
       drop.hidden = true;
       input?.setAttribute('aria-expanded', 'false');
       return;
@@ -972,7 +1242,14 @@ function dashboard() {
       drop.innerHTML = `<div class="drop-empty">${tr('正在解压全量索引…', 'Decoding index…')}</div>`;
       return;
     }
-    const { results, author } = searchCoord(state.globalQuery, 12);
+    const qEmpty = !state.globalQuery.trim();
+    let results, author;
+    if (qEmpty) {
+      results = getSamplePool().slice(0, 8).map((k) => coord.byKey.get(k)).filter(Boolean);
+      author = null;
+    } else {
+      ({ results, author } = searchCoord(state.globalQuery, 12));
+    }
     coord.lastResults = results;
     coord.lastAuthor = author;
     if (state.dropIdx >= results.length) state.dropIdx = 0;
@@ -980,12 +1257,14 @@ function dashboard() {
       drop.innerHTML = `<div class="drop-empty">${tr('未找到匹配的插件或作者', 'No matching plugins or owners')}</div>`;
       return;
     }
-    const authorBar = author
-      ? `<div class="drop-head"><span>${tr('匹配作者', 'Matched owner')} <code>@${esc(author.owner)}</code> · ${fmt(author.count)} ${tr('款插件', 'plugins')}</span>
-          <button type="button" class="chip-btn" data-search-owner="${esc(author.owner)}">${tr('仅看该作者', 'Filter owner')}</button></div>`
-      : '';
+    const headBar = qEmpty
+      ? `<div class="drop-item-empty-hint">${tr('各赛道示例代表 · 直接输入包名或 @GitHub名 定位你的全部插件', 'Representative samples · Type any package name or @owner to search all plugins')}</div>`
+      : author
+        ? `<div class="drop-head"><span>${tr('匹配作者', 'Matched owner')} <code>@${esc(author.owner)}</code> · ${fmt(author.count)} ${tr('款插件', 'plugins')}</span>
+            <button type="button" class="chip-btn" data-search-owner="${esc(author.owner)}">${tr('仅看该作者', 'Filter owner')}</button></div>`
+        : '';
     drop.innerHTML =
-      authorBar +
+      headBar +
       results
         .map((p, idx) => {
           const [cLabel, cCls] = compatMeta(p.compat);
@@ -1015,35 +1294,95 @@ function dashboard() {
       saveWatchlist();
     }
     if (!valid.length) {
-      const samples = ['dshmarket', 'billion-context', 'dsh-mobile-plugin', 'dsh-m'];
-      area.innerHTML = `<div class="watch-empty">
-        <span>${tr('查看插件的全网和类目百分位，点「订阅追踪」在本机置顶。', 'See global and category percentiles. Pin plugins on this device.')}</span>
-        <div class="row">${tr('快速定位', 'Quick inspect')}${samples
-          .map((q) => `<button type="button" class="chip-btn" data-quick-search="${esc(q)}">${esc(q)}</button>`)
-          .join('')}</div>
-      </div>`;
+      const sample = coord.status === 'ready' ? activeSamplePlugin() : null;
+      if (!sample) {
+        area.innerHTML = `<div class="watch-empty"><span>${tr('正在加载示例插件 BI 预览…', 'Loading sample plugin BI preview…')}</span></div>`;
+        return;
+      }
+      const catObj = catLookup.get(sample.cat) || {};
+      const [ocLabel, ocCls] = oceanMeta(catObj.ocean_tier);
+      const gm = rankStats(sample.dlMirror, coord.gMirror);
+      const cm = rankStats(sample.dlMirror, coord.catMirror[sample.catIdx] || []);
+      const gs = rankStats(sample.stars, coord.gStars);
+      const cs = rankStats(sample.stars, coord.catStars[sample.catIdx] || []);
+      const delta = pluginDeltaBadge(sample);
+      const lad = sample.dlMirror >= 0
+        ? stepUpLadder(sample.dlMirror, coord.catMirror[sample.catIdx] || [])
+        : stepUpLadder(sample.stars, coord.catStars[sample.catIdx] || []);
+      const compat = compatAdvice(sample);
+      const copied = state.copiedKey === sample.key;
+      area.innerHTML = `<article class="sample-bi-card" aria-label="${esc(tr('示例插件 BI 预览', 'Sample plugin BI preview'))}">
+        <div class="sample-bi-head">
+          <div class="sample-bi-id">
+            <span class="tag teal">${tr('示例插件 BI 预览', 'Sample BI Preview')}</span>
+            <button type="button" class="owner-btn" data-open-coord="${esc(sample.key)}"><span class="sample-bi-name">${esc(sample.display)}</span></button>
+            <small>@${esc(sample.owner)} · ${esc(sample.cat)}</small>
+            <span class="ocean-pill ${ocCls}">${esc(ocLabel)}</span>
+          </div>
+          <div class="sample-bi-actions">
+            <button type="button" id="btn-shuffle-sample" class="btn-inline">${icon('shuffle')} ${tr('随机换一款看看', 'Shuffle sample')}</button>
+            <button type="button" class="btn-inline" data-watch-key="${esc(sample.key)}">${icon('bookmark')} ${tr('订阅此插件', 'Watch')}</button>
+            <button type="button" id="btn-focus-my-plugin" class="cta-primary">${icon('search')} ${tr('搜索并订阅我的插件', 'Find & watch mine')}</button>
+          </div>
+        </div>
+        <div class="sample-bi-grid">
+          <div class="sample-bi-col">
+            <div class="bi-kicker"><span>${tr('① 绝对表现', '1. Absolute Metrics')}</span><span class="${delta.tone === 'teal' ? 'teal' : ''}" style="font:11px var(--mono)">${esc(delta.label)}</span></div>
+            <div class="bi-nums">
+              <div><small>npmmirror 30d</small><b>${sample.dlMirror >= 0 ? fmt(sample.dlMirror) : ghOnly()}</b></div>
+              <div><small>GitHub Stars</small><b>${fmt(sample.stars)}</b></div>
+            </div>
+            <div class="bi-line">${tr('总下载 30d', 'Raw 30d')}: <code>${sample.dlRaw >= 0 ? fmt(sample.dlRaw) : '—'}</code> · ${tr('发版', 'Pub')} <code>${esc(sample.pubDate || sample.added || '—')}</code></div>
+          </div>
+          <div class="sample-bi-col">
+            <div class="bi-kicker"><span>${tr('② 相对位置与晋级阶梯', '2. Position & Rank Ladder')}</span></div>
+            <div class="bi-nums">
+              <div><small>${tr('全网', 'Global')} ${gm ? 'Mirror' : 'Stars'}</small><b>${gm ? `Top ${gm.topPct}%` : gs ? `Top ${gs.topPct}%` : '—'}</b><small>#${fmt(gm ? gm.rank : gs?.rank)} / ${fmt(gm ? gm.total : gs?.total)}</small></div>
+              <div><small>${tr(`类目 · ${sample.cat}`, `Cat · ${sample.cat}`)}</small><b>${cm ? `Top ${cm.topPct}%` : cs ? `Top ${cs.topPct}%` : '—'}</b><small>#${fmt(cm ? cm.rank : cs?.rank)} / ${fmt(cm ? cm.total : cs?.total)}</small></div>
+            </div>
+            <div class="bi-ladder">${esc(ladderText(lad, sample.cat, sample.dlMirror >= 0 ? tr('镜像下载', 'mirror') : 'Stars'))}</div>
+          </div>
+          <div class="sample-bi-col">
+            <div class="bi-kicker"><span>${tr('③ 纯规则把关与红蓝海', '3. Rule Checks & Ocean')}</span></div>
+            <div class="bi-line"><b>${esc(sample.cat)}</b> · ${fmt(catObj.count)} ${tr('款', 'entries')} · ${tr('去 Top3', 'Ex-Top3')} <code>${ratio(catObj.ratio_mirror_ex_top3)}</code> · <span class="${compat.tone === 'green' ? 'teal' : compat.tone === 'amber' ? 'amber' : ''}">${esc(compat.label)}</span></div>
+            <div class="bi-links">
+              <button type="button" class="btn-inline" data-open-coord="${esc(sample.key)}">${tr('展开完整诊断卡', 'Full BI Card')} ${icon('arrow')}</button>
+              <button type="button" class="btn-inline" data-copy-dsh="${esc(sample.key)}">${icon(copied ? 'check' : 'copy')} ${copied ? tr('已复制 · 去 DSH 粘贴', 'Copied for DSH') : tr('回 DSH 深挖切口', 'Copy for DSH')}</button>
+            </div>
+          </div>
+        </div>
+      </article>`;
       return;
     }
     area.innerHTML = `<div class="watch-head">
-        <span>${icon('bookmarkFill')} <strong>${tr('我的订阅追踪', 'Pinned Watchlist')}</strong> (${valid.length}/${MAX_WATCH}) · <small>${tr('点击卡片查看完整生态坐标与走势', 'Click any tile for full coordinates and trend')}</small></span>
-        <button type="button" class="chip-btn" id="btn-clear-watch">${tr('清空列表', 'Clear all')}</button>
+        <span>${icon('bookmarkFill')} <strong>${tr('我的订阅追踪看板', 'My Watchlist BI')}</strong> (${valid.length}/${MAX_WATCH}) · <small>${tr('点击卡片查看完整三维诊断与 DSH 深挖指令', 'Click any tile for full 3-gate BI & DSH prompt')}</small></span>
+        <div class="row" style="gap:6px">
+          <button type="button" class="chip-btn" data-open-random="1">${icon('shuffle')} ${tr('随机试看', 'Random')}</button>
+          <button type="button" class="chip-btn" id="btn-clear-watch">${tr('清空列表', 'Clear all')}</button>
+        </div>
       </div>
       <div class="watch-grid">${valid
         .map((p) => {
           const [cLabel, cCls] = compatMeta(p.compat);
+          const catObj = catLookup.get(p.cat) || {};
+          const [ocLabel, ocCls] = oceanMeta(catObj.ocean_tier);
           const gm = rankStats(p.dlMirror, coord.gMirror);
           const gs = rankStats(p.stars, coord.gStars);
+          const lad = p.dlMirror >= 0
+            ? stepUpLadder(p.dlMirror, coord.catMirror[p.catIdx] || [])
+            : stepUpLadder(p.stars, coord.catStars[p.catIdx] || []);
           const delta = pluginDeltaBadge(p);
           return `<article class="watch-tile" tabindex="0" data-open-coord="${esc(p.key)}">
             <div class="watch-tile-top">
               <div class="watch-tile-name">${esc(p.display)}</div>
               <button type="button" class="watch-unpin" data-watch-key="${esc(p.key)}" aria-label="${esc(tr('取消订阅', 'Unwatch'))}" title="${esc(tr('取消订阅', 'Unwatch'))}">${icon('close')}</button>
             </div>
-            <div class="watch-tile-meta"><span>@${esc(p.owner)}</span><span>·</span><span>${esc(p.cat)}</span><span class="pill-compat ${cCls}">${esc(cLabel)}</span></div>
+            <div class="watch-tile-meta"><span>@${esc(p.owner)}</span><span class="ocean-pill ${ocCls}">${esc(ocLabel)}</span><span class="pill-compat ${cCls}">${esc(cLabel)}</span></div>
             <div class="watch-tile-nums">
               <div><small>npmmirror</small><b>${p.dlMirror >= 0 ? fmt(p.dlMirror) : '—'}</b><small class="${gm ? 'teal' : ''}">${gm ? `Top ${gm.topPct}% (#${fmt(gm.rank)})` : ghOnly()}</small></div>
               <div><small>${starLabel()}</small><b>${fmt(p.stars)}</b><small>${gs ? `Top ${gs.topPct}% (#${fmt(gs.rank)})` : '—'}</small></div>
             </div>
+            <div class="watch-tile-ladder">${esc(ladderText(lad, p.cat, p.dlMirror >= 0 ? tr('镜像', 'M') : '★'))}</div>
             <div class="watch-tile-delta"><span class="${delta.tone === 'teal' ? 'teal' : ''}">${esc(delta.label)}</span></div>
           </article>`;
         })
@@ -1158,19 +1497,22 @@ function dashboard() {
     const gs = rankStats(p.stars, coord.gStars);
     const cs = rankStats(p.stars, coord.catStars[p.catIdx] || []);
     const mirrorShare = p.dlMirror >= 0 && p.dlRaw > 0 ? pct(share(p.dlMirror, p.dlRaw)) : '—';
+    const catObj = catLookup.get(p.cat) || {};
+    const [ocLabel, ocCls] = oceanMeta(catObj.ocean_tier);
+    const ladMirror = stepUpLadder(p.dlMirror, coord.catMirror[p.catIdx] || []);
+    const ladStars = stepUpLadder(p.stars, coord.catStars[p.catIdx] || []);
+    const deliv = deliveryAdvice(p);
+    const compat = compatAdvice(p);
+    const delta = pluginDeltaBadge(p);
+    const blueCats = (DATA.blue_ocean_guide?.blue_categories || []).slice(0, 4);
+    const blueSc = (DATA.blue_ocean_guide?.underserved_scenarios || []).slice(0, 4);
+    const showBlueGuide = catObj.ocean_tier === 'red_crowded' || catObj.ocean_tier === 'head_monopoly' || blueCats.length > 0;
+    const copied = state.copiedKey === p.key;
+    const promptStr = buildDshPrompt(p);
     const siblings = (coord.ownerIndex.get(p.ownerLower) || [])
       .map((idx) => coord.items[idx])
       .filter((item) => item.key !== p.key)
       .sort((a, b) => b.dlMirror - a.dlMirror || b.stars - a.stars);
-    const diagnosis = gm && gs
-      ? tr(
-          `在全部 ${fmt(gm.total)} 款可测镜像包中排第 #${fmt(gm.rank)}（Top ${gm.topPct}%），类目「${p.cat}」内排第 #${fmt(cm.rank)}；全网星标排第 #${fmt(gs.rank)}（Top ${gs.topPct}%）。`,
-          `Ranks #${fmt(gm.rank)} of ${fmt(gm.total)} npmmirror packages (Top ${gm.topPct}%), #${fmt(cm.rank)} in ${p.cat}, and #${fmt(gs.rank)} overall in Stars (Top ${gs.topPct}%).`,
-        )
-      : tr(
-          `当前仅收录 GitHub 仓库（未发 npm），全网星标排第 #${fmt(gs?.rank)}（Top ${gs?.topPct}%），类目「${p.cat}」内星标排第 #${fmt(cs?.rank)}。`,
-          `GitHub-only entry without npm distribution. Ranks #${fmt(gs?.rank)} globally (Top ${gs?.topPct}%) and #${fmt(cs?.rank)} in ${p.cat} by Stars.`,
-        );
     modal.hidden = false;
     modal.innerHTML = `<div class="coord-card" role="document">
       <div class="coord-head">
@@ -1179,6 +1521,7 @@ function dashboard() {
           <div class="coord-meta-row">
             <button type="button" class="owner-btn" data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>
             <span class="tag">${esc(p.cat)}</span>
+            <span class="ocean-pill ${ocCls}">${esc(ocLabel)}</span>
             ${p.version ? `<span class="tag"><code>v${esc(p.version)}</code></span>` : ''}
             ${p.npm ? '' : `<span class="tag">${ghOnly()}</span>`}
             ${p.isMono ? `<span class="tag amber">${tr('Monorepo 共享仓星标', 'Monorepo shared stars')}</span>` : ''}
@@ -1197,28 +1540,98 @@ function dashboard() {
           ${p.engine ? `<span><code>engines.dsh: ${esc(p.engine)}</code></span>` : `<span>${tr('未声明 engines.dsh', 'No engines.dsh declared')}</span>`}
         </div>
         <div class="row">
+          <span class="${delta.tone === 'teal' ? 'teal' : ''}"><code>${esc(delta.label)}</code></span>
           <span>${tr('收录', 'Added')} <code>${esc(p.added || '—')}</code></span>
-          ${p.pubDate ? `<span>${tr('最近发版', 'Published')} <code>${esc(p.pubDate)}</code></span>` : ''}
+          ${p.pubDate ? `<span>${tr('发版', 'Pub')} <code>${esc(p.pubDate)}</code></span>` : ''}
         </div>
       </div>
       <div class="coord-body">
-        <div class="coord-rulers">
-          ${rulerCard(tr('全网 npmmirror 排位', 'Global npmmirror'), p.dlMirror, gm, teal, ghOnly())}
-          ${rulerCard(tr(`类目内 npmmirror · ${p.cat}`, `Category npmmirror · ${p.cat}`), p.dlMirror, cm, teal, ghOnly())}
-          ${rulerCard(tr('全网 Stars 排位', 'Global Stars'), p.stars, gs, blue, '—')}
-          ${rulerCard(tr(`类目内 Stars · ${p.cat}`, `Category Stars · ${p.cat}`), p.stars, cs, blue, '—')}
-        </div>
-        <div class="coord-summary">
-          <span>${esc(diagnosis)}</span>
-          <span class="num">${tr('总下载 30d', 'Raw 30d')}: <b>${p.dlRaw >= 0 ? fmt(p.dlRaw) : '—'}</b> · ${tr('镜像占比', 'Mirror %')}: <b>${esc(mirrorShare)}</b></span>
-        </div>
-        <div class="coord-trend">
-          <div class="coord-trend-head">
-            <strong>${tr('历史走势 · 真实快照', 'Historical Trend · Real Snapshots')}</strong>
+        <section class="bi-gate">
+          <div class="bi-gate-head">
+            <strong>${tr('① 绝对表现与真实快照走势', '1. Absolute Metrics & Honest Trend')}</strong>
+            <span class="num" style="font-size:12px;color:var(--ink-2)">${tr('总下载 30d', 'Raw 30d')}: <b>${p.dlRaw >= 0 ? fmt(p.dlRaw) : '—'}</b> · ${tr('镜像占比', 'Mirror %')}: <b>${esc(mirrorShare)}</b></span>
+          </div>
+          <div class="coord-trend-head" style="margin-bottom:0">
+            <small>${tr('跨缺测日严禁插值，实线仅连连续日快照。', 'Solid lines connect consecutive days only; zero interpolation across gaps.')}</small>
             ${seg('trendMetric', { stars: starLabel(), mirror: 'npmmirror', raw: tr('总下载 30d', 'Raw 30d') }, 'coord-trend-seg')}
           </div>
           ${renderTrendSvg(p, state.trendMetric)}
-        </div>
+        </section>
+
+        <section class="bi-gate">
+          <div class="bi-gate-head">
+            <strong>${tr('② 相对排位与晋级阶梯', '2. Relative Coordinates & Rank Ladder')}</strong>
+            <small>${tr(`基于全网 ${fmt(coord.items.length)} 款插件实时计算`, `Computed live across ${fmt(coord.items.length)} plugins`)}</small>
+          </div>
+          <div class="coord-rulers">
+            ${rulerCard(tr('全网 npmmirror 排位', 'Global npmmirror'), p.dlMirror, gm, teal, ghOnly())}
+            ${rulerCard(tr(`类目内 npmmirror · ${p.cat}`, `Category npmmirror · ${p.cat}`), p.dlMirror, cm, teal, ghOnly())}
+            ${rulerCard(tr('全网 Stars 排位', 'Global Stars'), p.stars, gs, blue, '—')}
+            ${rulerCard(tr(`类目内 Stars · ${p.cat}`, `Category Stars · ${p.cat}`), p.stars, cs, blue, '—')}
+          </div>
+          <div class="bi-ladder">${esc(
+            ladMirror
+              ? `${tr('镜像：', 'Mirror: ')}${ladderText(ladMirror, p.cat, tr('镜像下载', 'mirror pulls'))}`
+              : tr('镜像：发布 npm 后开启排位阶梯', 'Mirror: publish to npm to unlock ladder'),
+          )}${ladStars ? ` ｜ ${esc(`${tr('星标：', 'Stars: ')}${ladderText(ladStars, p.cat, 'Stars')}`)}` : ''}</div>
+        </section>
+
+        <section class="bi-gate">
+          <div class="bi-gate-head">
+            <strong>${tr('③ 纯规则红蓝海与交付兼容把关（0-AI）', '3. Deterministic Track & Delivery Checks (0-AI)')}</strong>
+            <span class="ocean-pill ${ocCls}">${esc(ocLabel)}</span>
+          </div>
+          <div class="diag-list">
+            <div class="diag-row">
+              <div class="diag-title">
+                <span>${tr(`赛道供需定位 · ${p.cat}`, `Track positioning · ${p.cat}`)}</span>
+                <small class="num">${fmt(catObj.count)} ${tr('款', 'entries')} · ${tr('总体', 'All')} ${ratio(catObj.ratio_mirror)} · ${tr('去 Top3', 'Ex-Top3')} ${ratio(catObj.ratio_mirror_ex_top3)}</small>
+              </div>
+              <p>${esc(
+                catObj.ocean_tier === 'red_crowded'
+                  ? tr(`「${p.cat}」供给密集（${fmt(catObj.count)} 款，去 Top3 仅 ${ratio(catObj.ratio_mirror_ex_top3)}），正面硬卷门槛高。建议对照下方蓝海类目或低饱和大众场景找差异化切口。`, `"${p.cat}" is crowded (${fmt(catObj.count)} entries, ${ratio(catObj.ratio_mirror_ex_top3)} ex-Top3). Consider adjacent blue-ocean tracks or scenarios below.`)
+                  : catObj.ocean_tier === 'head_monopoly'
+                    ? tr(`「${p.cat}」表面需求高但头部赢家通吃（Top1 占类目 ${pct(catObj.top1_mirror_share_pct, 1)}，去 Top3 降至 ${ratio(catObj.ratio_mirror_ex_top3)}），新作者需避开同质复制。`, `"${p.cat}" is head-monopolized (Top-1 takes ${pct(catObj.top1_mirror_share_pct, 1)}; ${ratio(catObj.ratio_mirror_ex_top3)} ex-Top3). Differentiate rather than cloning top titles.`)
+                    : tr(`「${p.cat}」当前具备较健康的供需空间（去 Top3 ${ratio(catObj.ratio_mirror_ex_top3)}），持续保持 0.3.x 兼容与清晰场景卖点更有突围机会。`, `"${p.cat}" shows resilient demand (${ratio(catObj.ratio_mirror_ex_top3)} ex-Top3). Keep 0.3.x support and crisp positioning.`),
+              )}</p>
+              ${
+                showBlueGuide
+                  ? `<div class="diag-chips">
+                      <small>${tr('高缺口蓝海类目：', 'Blue-ocean tracks:')}</small>
+                      ${blueCats.map((b) => `<button type="button" class="ocean-chip" data-jump-cat="${esc(b.category)}">${esc(b.category)} · ${ratio(b.ratio_mirror_ex_top3)} (${fmt(b.count)})</button>`).join('')}
+                    </div>
+                    <div class="diag-chips">
+                      <small>${tr('低饱和大众场景：', 'Underserved scenarios:')}</small>
+                      ${blueSc.map((s) => `<span class="tag">${esc(tr(s.label_zh, s.label_en))} · ${pct(s.supply_pct)}</span>`).join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+            <div class="diag-row">
+              <div class="diag-title"><span>${tr('分发与活跃门槛把关', 'Distribution & active tier')}</span><span class="tag ${deliv.tone === 'green' ? 'teal' : deliv.tone === 'amber' ? 'amber' : ''}">${esc(deliv.label)}</span></div>
+              <p>${esc(deliv.detail)}</p>
+            </div>
+            <div class="diag-row">
+              <div class="diag-title"><span>${tr('0.3.x 宿主兼容把关', '0.3.x host compatibility')}</span><span class="tag ${compat.tone === 'green' ? 'teal' : compat.tone === 'amber' ? 'amber' : ''}">${esc(compat.label)}</span></div>
+              <p>${esc(compat.detail)}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="dsh-handoff">
+          <div class="between">
+            <strong>${icon('terminal')} ${tr('带数据回 DSH 本地基模深挖细分切口（免填 API Key）', 'Deep-Dive Sub-Niche in Local DSH (No Web API Key)')}</strong>
+            <button type="button" class="watch-btn" data-copy-dsh="${esc(p.key)}">${icon(copied ? 'check' : 'copy')} ${copied ? tr('已复制分析指令 · 去 DSH 粘贴即可', 'Copied · Paste into DSH') : tr('复制本插件 & 赛道竞品数据', 'Copy BI & Peer Prompt')}</button>
+          </div>
+          <p>${tr(
+            '公开网页绝不索要 API Key。点击上方按钮可将本插件绝对/相对指标、同赛道 Top 4 代表竞品及全网蓝海缺口打包成结构化分析 Prompt，粘贴进你的 DSH 会话即可调用本地已配基模深挖差异化微切口。',
+            'This public page never asks for an API key. Copy a structured prompt packing this plugin’s metrics, category top-4 peers, and ecosystem gaps—then paste into your local DSH session to brainstorm differentiated angles.',
+          )}</p>
+          <details class="prompt-preview">
+            <summary>${tr('查看将复制的结构化分析 Prompt', 'Preview structured prompt')}</summary>
+            <textarea readonly rows="7">${esc(promptStr)}</textarea>
+          </details>
+        </section>
         ${
           siblings.length
             ? `<div class="coord-author">
@@ -1731,6 +2144,7 @@ function dashboard() {
       ];
       const cols = [
         ['category', tr('类目', 'Category'), (r) => `<code>${esc(r.category)}</code>`, true],
+        ['ocean_tier', tr('赛道属性', 'Track'), (r) => { const [l, c] = oceanMeta(r.ocean_tier); return `<span class="ocean-pill ${c}">${esc(l)}</span>`; }, true],
         ['count', tr('数量', 'Count')],
         ['supply_pct', supplyName(), (r) => pct(r.supply_pct, 2)],
         ...(mirror
@@ -2386,6 +2800,73 @@ function dashboard() {
     if (watchBtn) {
       e.stopPropagation();
       toggleWatch(watchBtn.dataset.watchKey);
+      return;
+    }
+    const copyBtn = e.target.closest('[data-copy-dsh]');
+    if (copyBtn) {
+      e.stopPropagation();
+      const key = copyBtn.dataset.copyDsh;
+      const item = coord.byKey.get(key);
+      if (!item) return;
+      copyTextSafe(buildDshPrompt(item)).then(() => {
+        state.copiedKey = key;
+        renderWatchlist();
+        if (state.coordKey) renderCoordModal();
+        setTimeout(() => {
+          if (state.copiedKey === key) {
+            state.copiedKey = null;
+            renderWatchlist();
+            if (state.coordKey) renderCoordModal();
+          }
+        }, 2600);
+      });
+      return;
+    }
+    const jumpCatBtn = e.target.closest('[data-jump-cat]');
+    if (jumpCatBtn) {
+      e.stopPropagation();
+      const targetCat = jumpCatBtn.dataset.jumpCat;
+      closeCoord();
+      state.tab = 'mirror';
+      state.category = targetCat;
+      sort.radar = ['downloads_mirror', -1];
+      radarPanel();
+      $('radar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const randOpenBtn = e.target.closest('[data-open-random]');
+    if (randOpenBtn) {
+      e.stopPropagation();
+      const nextKey = shuffleSampleKey(state.sampleKey);
+      if (nextKey) {
+        state.sampleKey = nextKey;
+        openCoord(nextKey);
+      }
+      return;
+    }
+    if (e.target.closest('#btn-shuffle-sample')) {
+      e.stopPropagation();
+      const nextKey = shuffleSampleKey(state.sampleKey);
+      if (nextKey) {
+        state.sampleKey = nextKey;
+        renderWatchlist();
+      }
+      return;
+    }
+    if (e.target.closest('#btn-focus-my-plugin')) {
+      e.stopPropagation();
+      const box = $('global-search-box');
+      const input = $('global-search-input');
+      if (input) {
+        state.dropOpen = true;
+        renderSearchDrop();
+        input.focus();
+        input.select();
+        box?.classList.remove('pulse');
+        void box?.offsetWidth;
+        box?.classList.add('pulse');
+        setTimeout(() => box?.classList.remove('pulse'), 1400);
+      }
       return;
     }
     const ownerBtn = e.target.closest('[data-search-owner]');
