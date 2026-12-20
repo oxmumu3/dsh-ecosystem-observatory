@@ -4,7 +4,7 @@
     "name": "DSH Ecosystem Observatory",
     "name_zh": "DSH 插件生态日常观测台",
     "snapshot_date": "2026-12-20",
-    "generated_at": "2026-12-20T09:43:38+08:00",
+    "generated_at": "2026-12-20T12:27:11+08:00",
     "plugins_updated": "2026-12-19",
     "downloads_window": {
       "start": "2026-11-19",
@@ -33,7 +33,7 @@
     "disclaimer_en": "Independent community observatory · Not affiliated with DeepSeek · 30d rolling downloads (npmmirror low-noise proxy) · Monorepos deduped · Gaps dashed, zero interpolation"
   },
   "funnel": {
-    "github_topic_raw": 40908,
+    "github_topic_raw": 40946,
     "community_total": 16552,
     "has_npm_count": 8686,
     "has_npm_pct": 52.48,
@@ -46,8 +46,8 @@
     "unique_github_repos": 15950,
     "host": {
       "repo": "deepseek-ai/deepseek-harness",
-      "stars": 297619,
-      "forks": 37469,
+      "stars": 297661,
+      "forks": 37481,
       "pushed_at": "2026-12-17T11:51:47Z",
       "latest_release": "dsh-v0.3.0-rc.4",
       "releases": [
@@ -5123,11 +5123,11 @@
       }
     },
     "freshness": {
-      "h24": 16,
-      "d7": 2919,
-      "d30": 1931,
-      "d60": 2243,
-      "over60": 1576,
+      "h24": 0,
+      "d7": 2902,
+      "d30": 1957,
+      "d60": 2244,
+      "over60": 1582,
       "unknown": 0
     },
     "rc_wave_liveness_all": {
@@ -10733,8 +10733,8 @@
         "date": "2026-12-20",
         "market_index_count": 8685,
         "community_total": 16552,
-        "github_topic_raw": 40908,
-        "host_stars": 297619,
+        "github_topic_raw": 40946,
+        "host_stars": 297661,
         "host_release_tag": "dsh-v0.3.0-rc.4",
         "added_count": null,
         "removed_count": null,
