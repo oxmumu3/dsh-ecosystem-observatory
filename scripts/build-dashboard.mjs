@@ -561,6 +561,7 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
     ? `<script id="obs-data" type="application/json">${embedded}</script><script id="obs-boot" type="application/json">${bootEmbedded}</script><script id="obs-assets" type="application/json">${safeEmbedJson(assets)}</script><script id="obs-verified" type="application/json">${safeEmbedJson(verification)}</script>`
     : `<script id="obs-data" type="application/json">${embedded}</script>\n<script id="obs-boot" type="application/json">${bootEmbedded}</script>\n<script id="obs-coord-gz" type="text/plain">${coordBase64}</script>\n<script id="obs-research" type="text/plain">${research}</script>\n<script id="obs-verified" type="application/json">${safeEmbedJson(verification)}</script>`;
 
+  const ssrOctocat = '<svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
   return `<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
 <head>
@@ -996,11 +997,12 @@ ${css}
       <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
       <span>DSH 生态观测台 <small class="edition11">V14</small></span>
     </div>
-    <div class="host-pill"><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer" title="${h(f.host.repo)}">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span></div>
+    <div class="host-pill"><span class="host-tag14">宿主</span><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer" title="${h('DeepSeek Harness 官方宿主仓库 · ' + f.host.repo)}">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span></div>
   </div>
   <nav class="jump-nav" aria-label="跳转到章节">${navStatic}</nav>
   <div class="topbar-right">
     <span class="prov-note">快照 ${h(snapShort)} · 独立观测</span>
+    <a class="gh-star-btn14" id="topbar-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer" title="觉得观测台有用？去 GitHub 点颗 Star 支持开源维护">${ssrOctocat}<span class="gh-star-glyph14" aria-hidden="true">★</span><span class="gh-star-txt14">点 Star</span></a>
   </div>
 </div></header>
 <main class="shell">
@@ -1087,6 +1089,7 @@ function dashboard() {
     dropOpen: false,
     dropIdx: 0,
     watchExpanded: false,
+    repoStars: 0,
   };
   const WATCH_KEY = 'dsh_obs_watchlist_v1';
   const MAX_WATCH = 24;
@@ -1231,6 +1234,10 @@ function dashboard() {
     const d = name === 'bookmarkFill' ? paths.bookmark : paths[name];
     return `<svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="${fillAttr}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   };
+  const ghOctocat = () =>
+    '<svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
+  const repoStarBadge14 = () =>
+    state.repoStars >= 5 ? `<span class="gh-star-count14">${esc(fmtK(state.repoStars))}</span>` : '';
   const link = (url, label) =>
     safeHref(url) === '#'
       ? esc(label)
@@ -1345,13 +1352,14 @@ function dashboard() {
         <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
         <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V14</small></span>
       </div>
-      <div class="host-pill"><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span></div>
+      <div class="host-pill"><span class="host-tag14">${tr('宿主', 'Host')}</span><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('DeepSeek Harness 官方宿主仓库 · ', 'DeepSeek Harness host repo · ') + f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span></div>
     </div>
     <nav class="jump-nav" aria-label="${tr('跳转到章节', 'Sections')}">${sections
       .map(([id, zh, en]) => `<a href="#${id}">${tr(zh, en)}</a>`)
       .join('')}</nav>
     <div class="topbar-right">
       <span class="prov-note" title="${esc(provTitle)}">${tr(`快照 ${meta.snapshot_date.slice(5)} · 独立观测`, `Snap ${meta.snapshot_date.slice(5)} · Independent`)}</span>
+      <a class="gh-star-btn14" id="topbar-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer" title="${esc(tr('觉得观测台有用？去 GitHub 点颗 Star 支持开源维护', 'Find this useful? Star the repository on GitHub'))}">${ghOctocat()}<span class="gh-star-glyph14" aria-hidden="true">★</span><span class="gh-star-txt14">${tr('点 Star', 'Star')}</span>${repoStarBadge14()}</a>
       ${seg('lang', { zh: '中', en: 'EN' }, 'lang-mode-seg', 'lang-seg')}
       <button type="button" id="btn-theme" class="theme-btn" aria-label="${esc(light ? tr('切换深色主题', 'Switch to dark theme') : tr('切换浅色主题', 'Switch to light theme'))}" title="${esc(light ? tr('深色', 'Dark') : tr('浅色', 'Light'))}">${icon(light ? 'moon' : 'sun')}</button>
     </div>`;
@@ -3623,12 +3631,63 @@ function dashboard() {
 
   function footer() {
     const win = meta.downloads_window;
-    $('site-footer').innerHTML = `<p>${tr(
+    $('site-footer').innerHTML = `<div class="oss-star-bar14">
+      <div class="oss-star-copy14">
+        <strong>${tr('本项目 100% 开源（MIT）· 每日自动更新生态快照', '100% Open Source (MIT) · Automated daily ecosystem snapshots')}</strong>
+        <span>${tr('如果这份除噪数据帮你省了选型或找方向的时间，欢迎去 GitHub 点一颗 Star 支持持续维护。', 'If these denoised benchmarks saved you research time, consider starring the repository on GitHub.')}</span>
+      </div>
+      <a class="gh-star-btn14 is-footer" id="footer-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer">
+        ${ghOctocat()}<span class="gh-star-glyph14" aria-hidden="true">★</span><span>${tr('去 GitHub 点 Star', 'Star on GitHub')}</span>${repoStarBadge14()}${icon('external')}
+      </a>
+    </div>
+    <p>${tr(
       '公开口径 · 默认按 GitHub 仓库去重星标。滚动下载含自动化请求，无法据此推算独立用户数。兼容性依据版本声明，未做逐包运行测试。',
       'Open methodology · Stars default to unique GitHub repositories. Rolling downloads include automated requests and cannot identify unique users. Compatibility reflects declared ranges only.',
     )}</p>
       <div class="row">${esc(win.start)} – ${esc(win.end)} · ${tr('MIT 许可', 'MIT License')} · ${link('https://github.com/oxmumu3/dsh-ecosystem-observatory', 'GitHub')} · ${tr('数据来源', 'Sources')}
       ${meta.data_sources.map((s) => link(s.url, s.label)).join('')}</div>`;
+  }
+  async function initRepoStarCount14() {
+    if (!/^https?:$/.test(location.protocol) || !location.hostname.endsWith('github.io')) return;
+    const apply = (n) => {
+      if (!Number.isFinite(n) || n < 5) return;
+      state.repoStars = n;
+      for (const id of ['topbar-gh-star', 'footer-gh-star']) {
+        const el = $(id);
+        if (!el) continue;
+        const txt = fmtK(n);
+        const existing = el.querySelector('.gh-star-count14');
+        if (existing) existing.textContent = txt;
+        else {
+          const span = document.createElement('span');
+          span.className = 'gh-star-count14';
+          span.textContent = txt;
+          const ext = el.querySelector('svg:last-child');
+          if (id === 'footer-gh-star' && ext && el.children.length > 1) el.insertBefore(span, ext);
+          else el.appendChild(span);
+        }
+      }
+    };
+    const key = 'dsh_obs_repo_stars_v1';
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (cached && Number.isFinite(cached.stars) && Date.now() - cached.ts < 30 * 60 * 1000) {
+        apply(cached.stars);
+        return;
+      }
+    } catch {}
+    try {
+      const res = await fetch('https://api.github.com/repos/oxmumu3/dsh-ecosystem-observatory');
+      if (!res.ok) return;
+      const json = await res.json();
+      const stars = Number(json?.stargazers_count);
+      if (Number.isFinite(stars)) {
+        try {
+          sessionStorage.setItem(key, JSON.stringify({ stars, ts: Date.now() }));
+        } catch {}
+        apply(stars);
+      }
+    } catch {}
   }
 
   function renderAll() {
@@ -3885,6 +3944,7 @@ function dashboard() {
   bootInit13();
   renderAll();
   initCoordIndex();
+  initRepoStarCount14();
   let lastWidth = innerWidth;
   window.addEventListener('resize', () => {
     if (innerWidth === lastWidth) return;
