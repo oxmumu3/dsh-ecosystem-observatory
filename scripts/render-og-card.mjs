@@ -7,9 +7,8 @@ import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import os from 'node:os';
-import { PROJECT_ROOT, readJson } from './lib/utils.mjs';
-
 import { gunzipSync } from 'node:zlib';
+import { PROJECT_ROOT, readJson } from './lib/utils.mjs';
 import { makeUniverse } from './lib/universe.mjs';
 
 const require = createRequire(import.meta.url);
@@ -25,26 +24,39 @@ const LINUX_CHROME_CANDIDATES = [
   '/usr/bin/chromium',
 ].filter(Boolean);
 
-async function loadUniverse({ snapshot_date, downloads_window }) {
-  const load = async key => JSON.parse(gunzipSync(await readFile(join(PROJECT_ROOT, 'data', key + '-index.json.gz'))));
+async function loadSnapshot({ snapshot_date, downloads_window }) {
+  const load = async (key) => JSON.parse(gunzipSync(await readFile(join(PROJECT_ROOT, 'data', `${key}-index.json.gz`))));
   const [coord, research] = await Promise.all([load('coord'), load('research')]);
-  if (coord.latest_date !== snapshot_date || research.date !== snapshot_date ||
-      research.window.start !== downloads_window.start || research.window.end !== downloads_window.end ||
-      coord.rows.length !== research.extra.length) throw new Error('Mismatched OG snapshot data');
-  const items = coord.rows.map(([name, , npm, category, , dlMirror], i) => {
-    const [dlNpm, status] = research.extra[i];
-    return { npmLower: (npm === '=' ? name : npm || '').toLowerCase(), cat: coord.cats[category], status, dlNpm, dlMirror };
+  if (
+    coord.latest_date !== snapshot_date ||
+    research.date !== snapshot_date ||
+    research.window.start !== downloads_window.start ||
+    research.window.end !== downloads_window.end ||
+    coord.rows.length !== research.extra.length
+  ) {
+    throw new Error('Mismatched OG snapshot data');
+  }
+  const rawItems = coord.rows.map(([name, , npm, category, , dlMirror], i) => {
+    const [dlNpm, status, , , ai] = research.extra[i];
+    return {
+      npmLower: (npm === '=' ? name : npm || '').toLowerCase(),
+      cat: coord.cats[category],
+      status,
+      dlNpm,
+      dlMirror,
+      ai,
+    };
   });
-  return makeUniverse(items);
+  return { items: makeUniverse(rawItems), research };
 }
 
-function buildOgHtml(data, items) {
+function buildOgHtml(data, { items, research }) {
   const { funnel: f, meta, timeline } = data;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
   const fmt = (n) => Number.isFinite(n) ? n.toLocaleString('en-US') : '—';
-  const pct = (n, base) => (base > 0 ? (100 * n / base).toFixed(1) + '%' : '0.0%');
+  const pct = (n, base) => (base > 0 ? `${(100 * n / base).toFixed(1)}%` : '0.0%');
   const day = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
 
   const pts = (timeline?.points || []).filter((p) => !p.is_npm_proxy && Number.isFinite(p.market_index_count));
@@ -72,26 +84,68 @@ function buildOgHtml(data, items) {
     if (!adjacent) {
       gaps += `<rect x="${x(a).toFixed(1)}" width="${Math.max(1, x(b) - x(a)).toFixed(1)}" y="18" height="110" fill="url(#gap)"/>`;
     } else {
-      fills += `<polygon points="${x(a).toFixed(1)},128 ${x(a).toFixed(1)},${y(a).toFixed(1)} ${x(b).toFixed(1)},${y(b).toFixed(1)} ${x(b).toFixed(1)},128" fill="rgba(0,104,214,0.06)"/>`;
+      fills += `<polygon points="${x(a).toFixed(1)},128 ${x(a).toFixed(1)},${y(a).toFixed(1)} ${x(b).toFixed(1)},${y(b).toFixed(1)} ${x(b).toFixed(1)},128" fill="rgba(17,95,207,0.07)"/>`;
     }
     segments += `<line x1="${x(a).toFixed(1)}" y1="${y(a).toFixed(1)}" x2="${x(b).toFixed(1)}" y2="${y(b).toFixed(1)}" ${
       adjacent
-        ? 'stroke="#0068D6" stroke-width="2.6" stroke-linecap="round"'
-        : 'stroke="#71717A" stroke-width="1.8" stroke-dasharray="5 4"'
+        ? 'stroke="#115FCF" stroke-width="2.6" stroke-linecap="round"'
+        : 'stroke="#616572" stroke-width="1.8" stroke-dasharray="5 4"'
     }/>`;
   }
   const dots = pts.map((p) => {
     const isLast = p === last;
-    return `<circle cx="${x(p).toFixed(1)}" cy="${y(p).toFixed(1)}" r="${isLast ? 4.6 : 3}" stroke="#0068D6" stroke-width="2" fill="${p.is_npm_proxy ? '#FFFFFF' : '#0068D6'}"/>`;
+    return `<circle cx="${x(p).toFixed(1)}" cy="${y(p).toFixed(1)}" r="${isLast ? 4.6 : 3}" stroke="#115FCF" stroke-width="2" fill="${p.is_npm_proxy ? '#FFFFFF' : '#115FCF'}"/>`;
   }).join('');
 
-  const total = items.reduce((n, p) => n + p.dlNpm, 0);
-  const over = items.filter(p => p.dlNpm >= 500).length;
+  const totalNpm = items.reduce((n, p) => n + p.dlNpm, 0);
+  const over500 = items.filter((p) => p.dlNpm >= 500).length;
+  const over500Downloads = items.filter((p) => p.dlNpm >= 500).reduce((n, p) => n + p.dlNpm, 0);
+  const readmeCount = research?.counts?.readmes ?? 0;
+  const proCount = research?.counts?.pro ?? 0;
+  const taskDefs = research?.tasks || {};
+  const taskTotal = Object.keys(taskDefs).length;
+
   const strata = [
-    { label: 'Catalog entries', value: fmt(f.community_total), sub: 'Includes listings without npm packages', pill: 'Community' },
-    { label: 'Matched packages', value: fmt(items.length), sub: 'Unique names with both feeds aligned', pill: 'Same dates' },
-    { label: '30-day downloads', value: fmt(total), sub: 'Registry counts in the catalog snapshot', pill: 'npm' },
-    { label: 'Packages with ≥500', value: fmt(over), sub: 'Share of matched packages · npm only', pill: pct(over, items.length) },
+    {
+      label: 'Catalog listings',
+      value: fmt(f.community_total),
+      barPct: Math.min(100, (100 * readmeCount) / Math.max(1, f.community_total)),
+      color: '#101725',
+      sub: `${fmt(readmeCount)} README docs · ${fmt(taskTotal)} tracks`,
+      pill: `${pct(readmeCount, f.community_total)} docs`,
+      pillBg: '#F4F4F5',
+      pillFg: '#41495B',
+    },
+    {
+      label: 'Aligned npm sample',
+      value: fmt(items.length),
+      barPct: Math.min(100, (100 * items.length) / Math.max(1, f.community_total)),
+      color: '#115FCF',
+      sub: 'Unique packages · both feeds aligned',
+      pill: 'Same 30d',
+      pillBg: 'rgba(17,95,207,0.09)',
+      pillFg: '#115FCF',
+    },
+    {
+      label: '30-day npm pulls',
+      value: fmt(totalNpm),
+      barPct: Math.min(100, (100 * over500Downloads) / Math.max(1, totalNpm)),
+      color: '#0D7A6B',
+      sub: 'Registry snapshot · incl. automation',
+      pill: 'npm feed',
+      pillBg: 'rgba(13,122,107,0.09)',
+      pillFg: '#0D7A6B',
+    },
+    {
+      label: 'Packages ≥500',
+      value: fmt(over500),
+      barPct: Math.min(100, (100 * over500) / Math.max(1, items.length)),
+      color: '#067647',
+      sub: `${fmt(proCount)} multi-pass Pro + audit checked`,
+      pill: pct(over500, items.length),
+      pillBg: 'rgba(6,118,71,0.09)',
+      pillFg: '#067647',
+    },
   ];
 
   const growthPct = first.market_index_count > 0
@@ -99,29 +153,35 @@ function buildOgHtml(data, items) {
     : '0.0';
   const growthSign = last.market_index_count >= first.market_index_count ? '+' : '';
 
-  const categories = new Map();
+  const taskMap = new Map();
   for (const p of items) {
-    if (p.ambiguous) continue;
-    const row = categories.get(p.cat) || { category: p.cat, downloads: 0, count: 0 };
-    row.count++;
+    const primaryJob = (p.ai?.tasks || []).find((id) => taskDefs[id]?.axis === 'job');
+    if (!primaryJob) continue;
+    const row = taskMap.get(primaryJob) || {
+      id: primaryJob,
+      en: taskDefs[primaryJob].en,
+      downloads: 0,
+      count: 0,
+    };
+    row.count += 1;
     row.downloads += p.dlNpm;
-    categories.set(p.cat, row);
+    taskMap.set(primaryJob, row);
   }
-  const leaders = [...categories.values()].sort((a, b) => b.downloads - a.downloads).slice(0, 4);
+  const topTasks = [...taskMap.values()].sort((a, b) => b.downloads - a.downloads).slice(0, 4);
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>DSH Plugin Observatory</title>
+<title>DSH Ecosystem Observatory · V12</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     width: 1200px;
     height: 630px;
     padding: 28px 34px;
-    background: #FAFAFA;
-    color: #09090B;
+    background: #F6F7F9;
+    color: #101725;
     font: 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
@@ -167,19 +227,19 @@ function buildOgHtml(data, items) {
   .brand-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
   }
   h1 {
-    font-size: 31px;
-    font-weight: 600;
+    font-size: 30px;
+    font-weight: 650;
     line-height: 1.12;
     letter-spacing: -0.035em;
-    color: #09090B;
+    color: #101725;
   }
   .subtitle {
     margin-top: 6px;
-    font-size: 14px;
-    color: #71717A;
+    font-size: 13.8px;
+    color: #616572;
     letter-spacing: -0.005em;
   }
   .meta-right {
@@ -191,7 +251,7 @@ function buildOgHtml(data, items) {
   }
   .host-line {
     font-size: 13px;
-    color: #3F3F46;
+    color: #41495B;
   }
   .telemetry {
     display: grid;
@@ -199,7 +259,7 @@ function buildOgHtml(data, items) {
     border-bottom: 1px solid #F0F0F2;
   }
   .kpi {
-    padding: 18px 24px 16px;
+    padding: 17px 23px 15px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -216,24 +276,38 @@ function buildOgHtml(data, items) {
   .kpi-label {
     font-size: 13px;
     font-weight: 500;
-    color: #3F3F46;
+    color: #41495B;
     white-space: nowrap;
   }
   .kpi-val {
-    font-size: 42px;
-    font-weight: 600;
-    line-height: 1;
+    font-size: 37px;
+    font-weight: 650;
+    line-height: 1.02;
     letter-spacing: -0.04em;
-    color: #09090B;
-    margin: 8px 0 10px;
+    color: #101725;
+    margin: 7px 0 9px;
+    white-space: nowrap;
+  }
+  .track {
+    height: 4.5px;
+    background: #F4F4F5;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 7px;
+  }
+  .track > i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
   }
   .kpi-sub {
-    font-size: 12.5px;
-    color: #71717A;
+    font-size: 12px;
+    color: #616572;
+    white-space: nowrap;
   }
   .split {
     display: grid;
-    grid-template-columns: 658px 1fr;
+    grid-template-columns: 644px 1fr;
     border-bottom: 1px solid #E4E4E7;
   }
   .pane-left {
@@ -257,55 +331,58 @@ function buildOgHtml(data, items) {
   }
   .pane-title {
     font-size: 15.5px;
-    font-weight: 600;
+    font-weight: 650;
     letter-spacing: -0.02em;
-    color: #09090B;
+    color: #101725;
   }
   .pane-note {
-    font-size: 12.5px;
-    color: #71717A;
+    font-size: 12.2px;
+    color: #616572;
     margin-top: 3px;
   }
   .chart {
-    width: 606px;
+    width: 592px;
     height: 158px;
     display: block;
   }
   .chart text {
     font: 12.5px ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-    fill: #71717A;
+    fill: #616572;
   }
   .chart text.val-tag {
     font-size: 13.5px;
     font-weight: 600;
-    fill: #09090B;
+    fill: #101725;
   }
-  .category-list {
+  .task-list {
     display: flex;
     flex-direction: column;
     justify-content: center;
     flex: 1;
-    margin-top: 8px;
+    margin-top: 6px;
   }
-  .category-row {
+  .task-row {
     display: grid;
-    grid-template-columns: 145px 1fr 70px;
+    grid-template-columns: 184px 1fr 62px;
     align-items: center;
     gap: 12px;
-    padding: 6px 0;
+    padding: 7px 0;
     border-bottom: 1px solid #F0F0F2;
   }
-  .category-row:last-child {
+  .task-row:last-child {
     border-bottom: 0;
   }
-  .cat-name {
-    font-size: 13.5px;
+  .task-name {
+    font-size: 13px;
     font-weight: 600;
-    color: #09090B;
+    color: #101725;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .cat-meta {
+  .task-meta {
     font-size: 11.5px;
-    color: #71717A;
+    color: #616572;
     margin-top: 2px;
     white-space: nowrap;
   }
@@ -327,11 +404,11 @@ function buildOgHtml(data, items) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12.5px;
-    color: #71717A;
+    font-size: 12.3px;
+    color: #616572;
   }
   footer strong {
-    color: #3F3F46;
+    color: #41495B;
     font-weight: 500;
   }
 </style>
@@ -341,14 +418,14 @@ function buildOgHtml(data, items) {
     <header>
       <div>
         <div class="brand-row">
-          <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path fill="#09090B" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-          <h1>DSH Plugin Observatory</h1>
-          <span class="pill" style="background:rgba(0,104,214,0.08);color:#0068D6"><i class="dot" style="background:#0068D6"></i>V11 · Flash + Pro</span>
+          <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path fill="#115FCF" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
+          <h1>DSH Ecosystem Observatory</h1>
+          <span class="pill" style="background:rgba(17,95,207,0.09);color:#115FCF"><i class="dot" style="background:#115FCF"></i>V12 · Creator &amp; Peer Benchmark</span>
         </div>
-        <p class="subtitle">Independent DeepSeek Harness catalog · Review the evidence behind peer groups and compare downloads over the same 30 days.</p>
+        <p class="subtitle">Search any DeepSeek Harness plugin · Compare aligned 30-day pulls, closest task peers &amp; multi-pass README evidence</p>
       </div>
       <div class="meta-right">
-        <span class="pill mono" style="background:#F4F4F5;color:#09090B">Snapshot ${esc(meta.snapshot_date)}</span>
+        <span class="pill mono" style="background:#F4F4F5;color:#101725">Snapshot ${esc(meta.snapshot_date)}</span>
         <div class="host-line mono">${esc(f.host.latest_release)} · ★ ${fmt(f.host.stars)}</div>
       </div>
     </header>
@@ -358,10 +435,11 @@ function buildOgHtml(data, items) {
       <article class="kpi">
         <div class="kpi-top">
           <span class="kpi-label">${esc(s.label)}</span>
-          <span class="pill" style="background:#EFF6FF;color:#0056B3;padding:2px 8px;font-size:11.5px">${esc(s.pill)}</span>
+          <span class="pill" style="background:${s.pillBg};color:${s.pillFg};padding:2px 8px;font-size:11.5px">${esc(s.pill)}</span>
         </div>
         <div class="kpi-val">${esc(s.value)}</div>
         <div>
+          <div class="track"><i style="width:${s.barPct.toFixed(1)}%;background:${s.color}"></i></div>
           <div class="kpi-sub">${esc(s.sub)}</div>
         </div>
       </article>`).join('')}
@@ -372,9 +450,9 @@ function buildOgHtml(data, items) {
         <div>
           <div class="pane-head">
             <span class="pane-title">npm market index entries</span>
-            <span class="pill mono" style="background:rgba(0,104,214,0.08);color:#0068D6">${growthSign}${growthPct}% since ${esc(first.date)}</span>
+            <span class="pill mono" style="background:rgba(17,95,207,0.09);color:#115FCF">${growthSign}${growthPct}% since ${esc(first.date)}</span>
           </div>
-          <p class="pane-note">Index size over time · Striped areas mark days without snapshots.</p>
+          <p class="pane-note">Observed catalog snapshots · Hatched intervals &amp; dashed bridges mark unmeasured days</p>
         </div>
         <svg class="chart" viewBox="0 0 616 158">
           <defs>
@@ -394,22 +472,22 @@ function buildOgHtml(data, items) {
       <div class="pane-right">
         <div>
           <div class="pane-head">
-            <span class="pane-title">Top categories by downloads</span>
-            <span class="pill" style="background:rgba(13,122,107,0.08);color:#0D7A6B"><i class="dot" style="background:#0D7A6B"></i>npm · 30 days</span>
+            <span class="pane-title">Top primary user tasks</span>
+            <span class="pill" style="background:rgba(13,122,107,0.09);color:#0D7A6B"><i class="dot" style="background:#0D7A6B"></i>Flash + 4-Pass Pro</span>
           </div>
-          <p class="pane-note">Share of all matched downloads · Cross-listings excluded from ranks</p>
+          <p class="pane-note">30-day npm share across verified primary-task tracks</p>
         </div>
-        <div class="category-list">
-          ${leaders.map((c) => {
-            const barW = 100 * c.downloads / Math.max(1, leaders[0].downloads);
+        <div class="task-list">
+          ${topTasks.map((t) => {
+            const barW = (100 * t.downloads) / Math.max(1, topTasks[0].downloads);
             return `
-            <div class="category-row">
+            <div class="task-row">
               <div>
-                <div class="cat-name mono">${esc(c.category)}</div>
-                <div class="cat-meta">${fmt(c.downloads)} downloads</div>
+                <div class="task-name">${esc(t.en)}</div>
+                <div class="task-meta mono">${fmt(t.count)} pkgs · ${fmt(t.downloads)}</div>
               </div>
               <div class="ratio-bar"><i style="width:${barW.toFixed(1)}%"></i></div>
-              <span class="pill mono" style="background:rgba(13,122,107,0.08);color:#0D7A6B;padding:2px 9px;font-size:11.5px">${pct(c.downloads, total)}</span>
+              <span class="pill mono" style="background:rgba(13,122,107,0.09);color:#0D7A6B;padding:2px 9px;font-size:11.5px;justify-content:center">${pct(t.downloads, totalNpm)}</span>
             </div>`;
           }).join('')}
         </div>
@@ -417,7 +495,7 @@ function buildOgHtml(data, items) {
     </section>
 
     <footer>
-      <span>npm registry · ${esc(meta.downloads_window.start)} – ${esc(meta.downloads_window.end)} UTC · Counts may include automated downloads.</span>
+      <span>${esc(meta.downloads_window.start)} – ${esc(meta.downloads_window.end)} UTC · Dual-feed reconciliation · Relevance &amp; boundary review</span>
       <strong>awesome-dsh-plugin.com · npm · GitHub</strong>
     </footer>
   </main>
@@ -453,7 +531,7 @@ async function renderWithLinuxChrome(html, outPath) {
 
 async function main() {
   const data = await readJson(join(PROJECT_ROOT, 'data/observatory-latest.json'));
-  const html = buildOgHtml(data, await loadUniverse(data.meta));
+  const html = buildOgHtml(data, await loadSnapshot(data.meta));
   if (process.argv.includes('--html-only')) {
     const dir = join(PROJECT_ROOT, '.local');
     await mkdir(dir, { recursive: true });

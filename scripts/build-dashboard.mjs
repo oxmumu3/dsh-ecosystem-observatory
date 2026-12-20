@@ -19,25 +19,47 @@ function safeEmbedJson(obj) {
 function buildHtml(data, coordBase64, research, verification, css) {
   const embedded = safeEmbedJson(data);
   const f = data.funnel;
-  const desc =
-    `DSH Ecosystem Observatory — ${f.community_total.toLocaleString('en-US')} community plugins, ${f.market_index_count.toLocaleString('en-US')} installable npm packages, ${f.host.stars.toLocaleString('en-US')} host stars. Snapshot ${data.meta.snapshot_date}.`
+  const h = (s) =>
+    String(s)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  const desc = h(
+    `DSH Ecosystem Observatory — ${f.community_total.toLocaleString('en-US')} community plugins, ${f.market_index_count.toLocaleString('en-US')} installable npm packages, ${f.host.stars.toLocaleString('en-US')} host stars. Snapshot ${data.meta.snapshot_date}.`,
+  );
+  const communityFmt = f.community_total.toLocaleString('en-US');
+  const hostStarsK =
+    f.host.stars >= 1000
+      ? `${(f.host.stars / 1000).toFixed(1).replace(/\.0$/, '')}k`
+      : String(f.host.stars);
+  const hostRel = f.host.latest_release.replace(/^dsh-/, '');
+  const snapShort = data.meta.snapshot_date.slice(5);
+  const placeholder = '输入你的插件名、@scope/包名 或 @作者…';
+  const navStatic = [
+    ['creator-dock', '插件工作台'],
+    ['macro-scale', '生态大盘'],
+    ['supply', '类目分布'],
+    ['lorenz', '创作者与集中度'],
+    ['radar', '插件排行'],
+    ['compat', '0.3.x 兼容'],
+  ]
+    .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+    .join('');
 
   return `<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DSH 生态观测台 · V11</title>
-<!-- artifact-meta: local-v11 -->
+<title>DSH 生态观测台 · V12</title>
+<!-- artifact-meta: local-v12 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
-<meta name="description" content="${desc.replace(/"/g, '&quot;')}" />
+<meta name="description" content="${desc}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
-<meta property="og:title" content="DSH 生态观测台 · V11" />
-<meta property="og:description" content="${desc.replace(/"/g, '&quot;')}" />
+<meta property="og:title" content="DSH 生态观测台 · V12" />
+<meta property="og:description" content="${desc}" />
 <meta property="og:image" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/og-card.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -454,10 +476,41 @@ ${css}
 </style>
 </head>
 <body>
-<header class="topbar" id="masthead"><div class="topbar-inner" id="topbar-inner"></div></header>
+<header class="topbar" id="masthead"><div class="topbar-inner" id="topbar-inner">
+  <div class="brand-group">
+    <div class="brand-mark">
+      <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
+      <span>DSH 生态观测台 <small class="edition11">V12</small></span>
+    </div>
+    <div class="host-pill"><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer" title="${h(f.host.repo)}">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span></div>
+  </div>
+  <nav class="jump-nav" aria-label="跳转到章节">${navStatic}</nav>
+  <div class="topbar-right">
+    <span class="prov-note">快照 ${h(snapShort)} · 独立观测</span>
+  </div>
+</div></header>
 <main class="shell">
-  <section class="creator-dock card" id="creator-dock"></section>
-  <section class="plugin-workbench card" id="plugin-workbench"></section>
+  <section class="creator-dock card" id="creator-dock">
+    <div class="dock-row">
+      <div class="dock-copy">
+        <span class="eyebrow12">插件创作者与生态对标台</span>
+        <h1 class="dock-headline">搜你的插件，查双源下载与真实同任务对手</h1>
+        <p class="dock-sub">覆盖 ${h(communityFmt)} 款目录收录 · 支持产品名、@scope/包名 或 @GitHub 作者名一键认领</p>
+      </div>
+      <div class="global-search" id="global-search-box">
+        <div class="search-wrap">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+          <input type="search" id="global-search-input" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" placeholder="${h(placeholder)}" aria-label="${h(placeholder)}" aria-expanded="false" aria-controls="global-search-drop">
+          <kbd class="kbd-hint" id="global-kbd-hint">/</kbd>
+        </div>
+        <div class="search-drop" id="global-search-drop" role="listbox" hidden></div>
+      </div>
+    </div>
+    <div class="watchlist-area" id="watchlist-area"></div>
+  </section>
+  <section class="plugin-workbench card" id="plugin-workbench">
+    <div class="skeleton12" aria-busy="true"><div class="sk-line12 w40"></div><div class="sk-line12 w70"></div><div class="sk-grid12"><div class="sk-block12"></div><div class="sk-block12"></div></div><small>正在载入双源下载与同任务索引…</small></div>
+  </section>
   <div class="macro-opener" id="macro-scale"></div>
   <section class="card macro-overview-card">
     <section class="exec-strip" id="exec-strip"></section>
@@ -514,6 +567,8 @@ function dashboard() {
     copiedKey: null,
     sharedKey: null,
     wbviz: 'dist',
+    isSample: false,
+    peerSort: 'volume',
     dropOpen: false,
     dropIdx: 0,
     watchExpanded: false,
@@ -774,7 +829,7 @@ function dashboard() {
     $('topbar-inner').innerHTML = `<div class="brand-group">
       <div class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V11</small></span>
+        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V12</small></span>
       </div>
       <div class="host-pill"><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span></div>
     </div>
@@ -844,14 +899,16 @@ function dashboard() {
   function creatorDock() {
     const dock = $('creator-dock');
     if (!dock) return;
-    const placeholder = tr('搜产品名、包名、赛道或 @作者', 'Search plugin, npm, or @owner');
+    const placeholder = tr('输入你的插件名、@scope/包名 或 @作者…', 'Your plugin, @scope/pkg, or @owner…');
     const c = coord.counts;
+    const univLen = coord.universe?.length;
     dock.innerHTML = `<div class="dock-row">
       <div class="dock-copy">
-        <h1 class="dock-headline">${tr('插件表现与同类对比', 'Package insights and comparisons')}</h1>
+        <span class="eyebrow12">${tr('插件创作者与生态对标台', 'Creator & Peer Benchmark')}</span>
+        <h1 class="dock-headline">${tr('搜你的插件，查双源下载与真实同任务对手', 'Search your plugin for verified pulls & true task peers')}</h1>
         <p class="dock-sub">${tr(
-          `收录 ${fmt(f.community_total)} 个插件，${fmt(coord.universe?.length)} 个包可按相同日期对比`,
-          `Search ${fmt(f.community_total)} listings · ${fmt(coord.universe?.length)} comparable packages`,
+          `覆盖 ${fmt(f.community_total)} 款目录收录${univLen ? `与 ${fmt(univLen)} 个同窗 npm 包` : ''} · 支持产品名、@scope/包名 或 @GitHub 作者名一键认领`,
+          `Covering ${fmt(f.community_total)} listings${univLen ? ` & ${fmt(univLen)} matched npm packages` : ''} · Claim by name, @scope/pkg, or @owner`,
         )}${c?.pending ? `<span class="pending11"> · ${tr(`${fmt(c.pending)} 条待分析`, `${fmt(c.pending)} pending`)}</span>` : ''}</p>
       </div>
       <div class="global-search" id="global-search-box">
@@ -869,6 +926,8 @@ function dashboard() {
     const input = $('global-search-input');
     if (state.custom) {
       input.setAttribute('aria-label', input.placeholder);
+      const ey = dock.querySelector('.eyebrow12');
+      if (ey) ey.hidden = true;
       dock.querySelector('h1').textContent = tr('为以下插件选择对比对象', 'Compare a plugin with');
       dock.querySelector('p').textContent = named(getItem());
     }
@@ -1019,17 +1078,18 @@ function dashboard() {
     return { npm, mirror, total: ok(npm) && ok(mirror) ? npm + mirror : null, v };
   }
 
+  const stripBullet = (s) => String(s ?? '').replace(/^(?:[-*+•]|\d+\.)\s+/, '').trim();
+  const sampleDefs12 = () => [
+    ['oxmumu3/dsh-project-companion', tr('私人助理 · DSH Dot', 'Assistant · DSH Dot')],
+    ['wnluo/dsh-mobile-plugin', tr('远程头名 · dsh-mobile-plugin', 'Remote · dsh-mobile-plugin')],
+    ['kenz1117/dsh-ui-usage-billing', tr('用量计费 · usage-billing', 'Billing · usage-billing')],
+    ['furongjun-1999/dsh-memory', tr('记忆管理 · dsh-memory', 'Memory · dsh-memory')],
+    ['oxmumu3/dsh-plugin-finder', tr('插件发现 · 发现好插件', 'Discovery · Plugin Finder')],
+  ];
   function getSamplePool() {
-    return [
-      'oxmumu3/dsh-project-companion',
-      'oxmumu3/dsh-plugin-finder',
-      'wnluo/dsh-mobile-plugin',
-      'kenz1117/dsh-ui-usage-billing',
-      'michengai/dsh-pua',
-      'qingyuna/answer-me-with-html',
-      'furongjun-1999/dsh-memory',
-      'iasiv5/dsh-m',
-    ].filter((k) => coord.byKey.has(k));
+    return sampleDefs12()
+      .map(([k]) => k)
+      .filter((k) => coord.byKey.has(k));
   }
   function shuffleSampleKey(currentKey) {
     const pool = coord.items.filter((p) => p.key !== currentKey && p.tasks.length && p.status === 'ok');
@@ -1043,27 +1103,59 @@ function dashboard() {
   }
   function renderWatchlist() {
     const area = $('watchlist-area');
-    if (!area || coord.status !== 'ready') return;
+    if (!area) return;
+    if (coord.status !== 'ready') {
+      area.innerHTML = `<div class="sample-bar12"><div class="sample-lead12"><span class="sample-pill-status12"><span class="dot-mark"></span>${tr('正在载入样本索引…', 'Loading catalog index…')}</span></div></div>`;
+      return;
+    }
     const valid = coord.watchlist.map((k) => coord.byKey.get(k)).filter(Boolean);
     if (!valid.length) {
-      area.innerHTML = '';
+      const chips = sampleDefs12()
+        .filter(([k]) => coord.byKey.has(k))
+        .map(([k, label]) => {
+          const active = state.activeKey === k;
+          return `<button type="button" class="sample-chip12${active ? ' is-active' : ''}" data-sample-pick="${esc(k)}" aria-pressed="${active}">${esc(label)}</button>`;
+        })
+        .join('');
+      area.innerHTML = `<div class="sample-bar12">
+        <div class="sample-left12">
+          <span class="sample-pill-status12"><span class="dot-mark"></span>${tr('示例体验', 'Sample')}</span>
+          <div class="sample-chips12" role="group" aria-label="${esc(tr('示例插件切换', 'Sample plugin switcher'))}">${chips}</div>
+        </div>
+        <div class="sample-actions12">
+          <button type="button" id="btn-shuffle-sample" class="btn-ghost">${icon('shuffle')} ${tr('随机换一款', 'Shuffle')}</button>
+          <button type="button" id="btn-focus-my-plugin" class="btn-ghost" data-focus-search="1">${icon('search')} ${tr('搜我自己的插件', 'Find my plugin')}</button>
+        </div>
+      </div>`;
       return;
     }
     const rows = valid.filter((p) => comparable(p));
     const names = new Map(rows.map((p) => [p.npmLower, p]));
     const sum = [...names.values()].reduce((s, p) => s + p[state.metric], 0);
     const repos = new Map(valid.map((p) => [p.url.split('#')[0].split('/tree/')[0], p.stars]));
-    area.innerHTML = `<div class="portfolio-rollup"><div class="rollup-stats"><b>${tr('关注', 'Watching')} ${valid.length}</b>
+    const gSorted = coord.universe.map((x) => x[state.metric]).sort((a, b) => b - a);
+    const previewCap = 8;
+    area.innerHTML = `<div class="portfolio-rollup"><div class="rollup-stats"><b>${tr('已关注', 'Watching')} ${valid.length}</b>
       <span>${metricName()} · ${tr('30 天快照', '30d snapshot')} <b>${names.size ? fmt(sum) : '—'}</b> (${names.size} ${tr('包', 'packages')})</span><span>★ ${fmt([...repos.values()].reduce((a, b) => a + b, 0))}</span></div>
-      <button class="btn-ghost" id="btn-clear-watch">${tr('清空关注', 'Clear list')}</button></div>
+      <div class="row" style="gap:4px">
+        <button type="button" class="btn-soft-blue12" data-focus-search="1">+ ${tr('添加插件', 'Add plugin')}</button>
+        <button type="button" id="btn-shuffle-sample" class="btn-ghost">${icon('shuffle')} ${tr('随机逛全网', 'Explore random')}</button>
+        <button type="button" class="btn-ghost" id="btn-clear-watch">${tr('清空关注', 'Clear list')}</button>
+      </div></div>
       <div class="watch-grid">${valid
-        .slice(0, state.watchExpanded ? 24 : 4)
-        .map(
-          (p) =>
-            `<article class="watch-tile${p.key === state.activeKey ? ' is-selected' : ''}" tabindex="0" data-select-plugin="${esc(p.key)}"><div class="watch-tile-top"><b class="watch-tile-name">${esc(named(p))}</b><button type="button" class="watch-unpin" data-watch-key="${esc(p.key)}" aria-label="${tr('取消关注', 'Unwatch')}">${icon('close')}</button></div><span>${metricName()} ${comparable(p) ? fmt(p[state.metric]) : '—'} · ★ ${fmt(p.stars)}</span></article>`,
-        )
+        .slice(0, state.watchExpanded ? 24 : previewCap)
+        .map((p) => {
+          const isComp = comparable(p);
+          const gRank = isComp ? rankStats(p[state.metric], gSorted) : null;
+          const trackLabel = p.primary ? taskName(p.primary) : p.cat;
+          return `<article class="watch-tile${p.key === state.activeKey ? ' is-selected' : ''}" tabindex="0" data-select-plugin="${esc(p.key)}">
+            <div class="watch-tile-top"><b class="watch-tile-name">${esc(named(p))}</b><button type="button" class="watch-unpin" data-watch-key="${esc(p.key)}" aria-label="${tr('取消关注', 'Unwatch')}">${icon('close')}</button></div>
+            <div class="watch-task-pill12">${esc(trackLabel)}</div>
+            <div class="watch-tile-nums"><span>${isComp ? `${fmt(p[state.metric])} ${tr('次', '')}` : ghOnly()}${gRank ? ` · <em>Top ${gRank.topPct}%</em>` : ''}</span><span>★ ${fmt(p.stars)}</span></div>
+          </article>`;
+        })
         .join('')}</div>
-      ${valid.length > 4 ? `<button id="btn-toggle-watch-expand" class="btn-ghost">${state.watchExpanded ? tr('收起', 'Less') : tr('展开全部', 'Show all')}</button>` : ''}`;
+      ${valid.length > previewCap ? `<div class="watch-expand-bar"><button id="btn-toggle-watch-expand" class="watch-expand-btn">${state.watchExpanded ? `${icon('arrowUp')} ${tr(`收起至前 ${previewCap} 款`, `Show top ${previewCap}`)}` : `${icon('arrowDown')} ${tr(`展开全部 ${valid.length} 款`, `Show all ${valid.length}`)}`}</button></div>` : ''}`;
   }
   function updateWorkbenchWatchButtons() {
     renderPluginWorkbench();
@@ -1190,17 +1282,94 @@ function dashboard() {
   function quoteSource11(a, i) {
     return a.evidenceLines[i] > 0 ? source11(a) : tr('目录简介', 'Catalog');
   }
-  function comparisonCard11({ key, reason, en, item, rank }, sample) {
+  function comparisonCard11({ key, reason, en, item, rank, matchTag }, sample) {
     const shared = sample.mode === 'channel' ? item.primary && taskName(item.primary)
       : sample.id !== item.primary ? tr('次赛道', 'Secondary') : '';
-    const evidence = !tracks.override(item.key)&&item.ai.reason&&item.ai.reason!=='未提供可展示的说明' ? item.ai.reason : tr(reason,en);
+    const rawEvidence = !tracks.override(item.key)&&item.ai.reason&&item.ai.reason!=='未提供可展示的说明' ? item.ai.reason : tr(reason,en);
+    const evidence = stripBullet(rawEvidence);
     const active = state.compare === key;
+    const isComp = comparable(item);
+    const placeLabel = matchTag ? matchTag : (rank ? `#${fmt(rank)}` : '—');
+    const valLabel = isComp ? fmt(item[state.metric]) : item.npm ? tr('缺同期', 'No match') : ghOnly();
     return `<div class="neighbor9">
-      <span class="place11">#${fmt(rank)}</span>
+      <span class="place11">${esc(placeLabel)}</span>
       <div class="peer-text10"><strong title="${esc(named(item))}">${esc(named(item))}</strong>
         <div class="job9" title="${esc(evidence)}">${shared ? `<span>${esc(shared)} · </span>` : ''}${esc(evidence)}</div></div>
-      <span class="value11">${fmt(item[state.metric])}</span>
+      <span class="value11">${esc(valLabel)}</span>
       <button class="compare9" data-compare9="${esc(key)}" aria-label="${esc((active ? tr('收起 ', 'Close ') : tr('对比 ', 'Compare ')) + named(item))}" aria-pressed="${active}">${active ? tr('收起', 'Close') : tr('对比', 'Compare')} ${icon(active ? 'arrowUp' : 'arrow')}</button>
+    </div>`;
+  }
+  function boundaryContenders12(p, sample) {
+    const { id, mode } = sample;
+    if (!id || !coord.universe?.length) return '';
+    const inGroup = (q) => (mode === 'primary' ? q.primary === id : q.tasks.includes(id));
+    const seenNpm = new Set();
+    const consensus = [];
+    const proOnly = [];
+    for (const q of coord.universe) {
+      if (q === p || inGroup(q)) continue;
+      if (q.npmLower && seenNpm.has(q.npmLower)) continue;
+      const inFlash = Boolean(q.ai?.flash?.includes(id));
+      const inFirstPro = Boolean(q.ai?.firstPro?.includes(id));
+      if (inFlash && inFirstPro) {
+        consensus.push(q);
+        if (q.npmLower) seenNpm.add(q.npmLower);
+      } else if (inFirstPro) {
+        proOnly.push(q);
+        if (q.npmLower) seenNpm.add(q.npmLower);
+      }
+    }
+    const disputed = (consensus.length ? consensus : proOnly).sort((a, b) => b[state.metric] - a[state.metric]);
+    if (!disputed.length) return '';
+    const isConsensus = consensus.length > 0;
+    const higherDisputed = comparable(p) ? disputed.filter((q) => q[state.metric] > p[state.metric]) : [];
+    const rankWithHigher = sample.rank ? sample.rank.rank + higherDisputed.length : null;
+    const openByCompare = disputed.some((q) => q.key === state.compare);
+    const listHtml = disputed
+      .slice(0, 6)
+      .map((q) => {
+        const active = state.compare === q.key;
+        return `<div class="change11 boundary-row12">
+          <div>${link(q.ai?.url || q.url, named(q))}<small>${tr('现归入', 'Assigned')} ${esc(tracksText(q.ai?.tasks || q.tasks))}</small></div>
+          <b>${fmt(q[state.metric])}</b>
+          <button type="button" class="compare9" data-compare9="${esc(q.key)}" aria-pressed="${active}">${tr(active ? '收起' : '对比', active ? 'Close' : 'Compare')}</button>
+        </div>`;
+      })
+      .join('');
+    if (higherDisputed.length > 0) {
+      const topB = higherDisputed[0];
+      const partnerHit = higherDisputed.find((q) => q.key === 'lemoncat7/dsh-partner');
+      const featured = partnerHit && partnerHit.key !== topB.key ? [topB, partnerHit] : [topB];
+      const leadBtns = featured
+        .map((q) => {
+          const active = state.compare === q.key;
+          return `<button type="button" class="boundary-cmp12" data-compare9="${esc(q.key)}" aria-pressed="${active}">${active ? tr('收起对比', 'Close') : tr(`并排对比 ${named(q)}`, `Compare ${named(q)}`)} ${icon(active ? 'arrowUp' : 'arrow')}</button>`;
+        })
+        .join('');
+      const passDesc = isConsensus
+        ? tr(`在 Flash 与 Pro 初核均判入「${taskName(id)}」`, `matched "${taskName(id)}" in both Flash & Pro first pass`)
+        : tr(`在 Pro 初核判入「${taskName(id)}」`, `matched "${taskName(id)}" in Pro first pass`);
+      const leadLine = featured
+        .map((q) => `<b>${esc(named(q))}</b>（${fmt(q[state.metric])} ${tr('次', 'pulls')} → ${esc(tracksText(q.ai?.tasks || q.tasks))}）`)
+        .join('、');
+      return `<div class="boundary12 has-higher">
+        <div class="boundary-head12">
+          <strong>${tr(`边界复核候选（${disputed.length} 款）`, `Boundary contenders (${disputed.length})`)}</strong>
+          ${rankWithHigher ? `<span class="boundary-sens12">${tr('含高量候选', 'If included')} <b>#${rankWithHigher} / ${fmt(sample.group.total + higherDisputed.length)}</b></span>` : ''}
+        </div>
+        <p>${leadLine} ${passDesc}，${tr('严格复核按主 README 改归上列赛道。', 'reclassified per primary README on strict review.')}</p>
+        <div class="boundary-actions12">${leadBtns}</div>
+        <details class="more9 boundary-list12"${openByCompare ? ' open' : ''}>
+          <summary>${tr(`展开 ${Math.min(disputed.length, 6)} 款边界候选与出处`, `Inspect ${Math.min(disputed.length, 6)} contenders & sources`)}</summary>
+          ${listHtml}
+        </details>
+      </div>`;
+    }
+    return `<div class="boundary12">
+      <details class="more9 boundary-list12"${openByCompare ? ' open' : ''}>
+        <summary>${tr(`边界复核候选（${disputed.length} 款 · 当前名次不受影响）`, `Boundary contenders (${disputed.length} · rank unaffected)`)}</summary>
+        ${listHtml}
+      </details>
     </div>`;
   }
   function previous11(p,sample){
@@ -1233,7 +1402,7 @@ function dashboard() {
     const { id, list, mode, group, rank, higher, primaryCount, allCount } = sample;
     const custom = tracks.override(p.key) !== null;
     const index = p.ai.tasks.indexOf(id);
-    const excerpt = p.ai.evidence[index];
+    const excerpt = p.ai.evidence[index] ? stripBullet(p.ai.evidence[index]) : '';
     const waiting = p.ai.method === 'pending';
     const label = custom ? tr('我的纠偏','My edit') : engine10(p);
     const switches = p.tasks.map((key) => `<button data-task9="${esc(key)}" aria-pressed="${key === id}"><small>${role11(key,p.primary)}</small>${esc(taskName(key))}</button>`).join('');
@@ -1247,13 +1416,56 @@ function dashboard() {
       : '';
     const empty = custom ? tr('已按你的选择更新推荐和排名。', 'Your edits apply to peers and ranks.')
       : waiting ? tr('尚未完成模型分析，可先手动选择。', 'Analysis pending. You can choose tracks manually.')
-        : p.ai.reason ? esc(p.ai.reason)
+        : p.ai.reason ? esc(stripBullet(p.ai.reason))
         : tr('公开信息不足，暂未匹配。', 'No supported match yet.');
     const ranked = id ? `<div class="between scope-row11">
         <div class="row"><span>${tr('已识别样本','Matched sample')}</span>${rankLink}${rank?`<small>· ${fmt(p[state.metric])} ${tr('次','pulls')}</small>`:''}</div>${scope}
       </div>
       ${!rank && group.total ? `<p class="gap11">${tr('本包不在当前排名范围。', 'This package falls outside the selected ranking.')}</p>` : ''}
       ${gap ? `<button class="gap11 ${higher.pending ? 'pending11' : ''}" data-proof10="coverage">${gap} ${icon('arrow')}</button>` : ''}` : '';
+    let activeList = list;
+    if (state.peerSort === 'relevance' && id) {
+      const groupRows = coord.universe
+        .filter((x) => (mode === 'primary' ? x.primary === id : x.tasks.includes(id)))
+        .sort((a, b) => b[state.metric] - a[state.metric] || a.npm.localeCompare(b.npm));
+      const rankMap = new Map();
+      let rk = 0;
+      for (const [idx, row] of groupRows.entries()) {
+        if (!idx || groupRows[idx - 1][state.metric] !== row[state.metric]) rk = idx + 1;
+        rankMap.set(row.key, rk);
+      }
+      const seenKey = new Set([p.key]);
+      const seenNpm = new Set(p.npmLower ? [p.npmLower] : []);
+      const mapped = [];
+      for (const r of tracks.peers(p.key, id)) {
+        const item = coord.byKey.get(r.key);
+        if (!item || seenKey.has(item.key) || (item.npmLower && seenNpm.has(item.npmLower))) continue;
+        if (mode === 'primary' && item.primary !== id) continue;
+        seenKey.add(item.key);
+        if (item.npmLower) seenNpm.add(item.npmLower);
+        const itemRank = rankMap.get(item.key) || null;
+        mapped.push({ key: r.key, reason: r.reason, en: r.en, item, rank: itemRank, matchTag: itemRank ? `#${fmt(itemRank)}` : tr('相近', 'Sim') });
+      }
+      if (mode === 'primary' && mapped.length < 5) {
+        for (const item of groupRows) {
+          if (seenKey.has(item.key) || (item.npmLower && seenNpm.has(item.npmLower))) continue;
+          seenKey.add(item.key);
+          if (item.npmLower) seenNpm.add(item.npmLower);
+          const itemRank = rankMap.get(item.key) || null;
+          const idxTask = item.ai?.tasks?.indexOf(id) ?? -1;
+          const quote = (idxTask >= 0 && item.ai?.evidence?.[idxTask]) || item.desc || item.descEn || '';
+          mapped.push({ key: item.key, reason: quote, en: quote, item, rank: itemRank, matchTag: itemRank ? `#${fmt(itemRank)}` : tr('相近', 'Sim') });
+          if (mapped.length === 5) break;
+        }
+      }
+      activeList = mapped;
+    }
+    const peerSortSeg = id
+      ? `<div class="seg scope11 peer-sort12" role="group" aria-label="${esc(tr('对手排序方式', 'Peer ordering'))}">
+          <button type="button" class="${state.peerSort === 'volume' ? 'active' : ''}" data-peer-sort="volume" aria-pressed="${state.peerSort === 'volume'}">${tr('按下载规模', 'By volume')}</button>
+          <button type="button" class="${state.peerSort === 'relevance' ? 'active' : ''}" data-peer-sort="relevance" aria-pressed="${state.peerSort === 'relevance'}">${tr('按任务相关度', 'Closest match')}</button>
+        </div>`
+      : '';
     const card = (v) => comparisonCard11(v,sample);
     return `<div class="between track-heading10"><h3>${tr('产品赛道','Product tracks')} <span class="origin10 ${custom ? 'manual10' : waiting ? 'pending11' : ''}">${label}</span></h3><button class="link10" data-edit10>${icon('edit10')}${tr('修改赛道','Edit tracks')}</button></div>
       ${trackNotice ? `<div class="notice10" role="status">${esc(trackNotice)}</div>` : ''}
@@ -1263,10 +1475,11 @@ function dashboard() {
         <button class="link10" data-proof10>${tr('查看判断依据','See evidence')}${icon('arrow')}</button>
       </div>
       ${ranked}
-      <div class="between peers-header10"><div class="row"><b>${mode === 'channel' ? tr('同方式插件','Same channel') : mode === 'all' ? tr('相关产品','Related products') : tr('同主赛道','Same primary track')}</b><small>${metricName()} · ${tr('30 天下载','30d pulls')}</small></div>
+      <div class="between peers-header10"><div class="row"><b>${mode === 'channel' ? tr('同方式插件','Same channel') : mode === 'all' ? tr('相关产品','Related products') : tr('同主赛道','Same primary track')}</b>${peerSortSeg}</div>
       <button class="link10" data-custom9>${icon('search')}${tr('自选对比','Choose a plugin')}</button></div>
-      ${list.length ? `<div>${list.slice(0,3).map(card).join('')}</div>` : `<p class="noSeries">${tr('暂无其他可比包，可自选插件对比。','No other comparable packages. Choose a plugin to compare.')}</p>`}
-      ${list.length > 3 || group.total > 1 ? `<div class="between more-panel11">${list.length > 3 ? `<details class="more9" ${list.slice(3).some(x => x.key === state.compare) ? 'open' : ''}><summary>${tr(`再看 ${list.length-3} 款`, `Show ${list.length-3} more`)}</summary>${list.slice(3).map(card).join('')}</details>` : ''}<button class="link10" data-rank10="${esc(id)}">${tr('查看完整榜单','View ranking')}${icon('arrow')}</button></div>` : ''}
+      ${activeList.length ? `<div>${activeList.slice(0,3).map(card).join('')}</div>` : `<p class="noSeries">${tr('暂无其他可比包，可自选插件对比。','No other comparable packages. Choose a plugin to compare.')}</p>`}
+      ${activeList.length > 3 || group.total > 1 ? `<div class="between more-panel11">${activeList.length > 3 ? `<details class="more9" ${activeList.slice(3).some(x => x.key === state.compare) ? 'open' : ''}><summary>${tr(`再看 ${activeList.length-3} 款`, `Show ${activeList.length-3} more`)}</summary>${activeList.slice(3).map(card).join('')}</details>` : ''}<button class="link10" data-rank10="${esc(id)}">${tr('查看完整榜单','View ranking')}${icon('arrow')}</button></div>` : ''}
+      ${boundaryContenders12(p, sample)}
       ${overlap11(p,sample)}`;
   }
   function openPanel10(title,body,footer=''){
@@ -1410,12 +1623,28 @@ function dashboard() {
     refresh();
   }
 
+  function hasTrailDiff12(v) {
+    const a = v?.ai;
+    if (!a) return false;
+    const fin = (a.tasks || []).join('|');
+    return Boolean((a.flash && a.flash.join('|') !== fin) || (a.firstPro && a.firstPro.join('|') !== fin));
+  }
+  function renderTrail12(v) {
+    const a = v?.ai;
+    if (!a) return '—';
+    const steps = [];
+    if (a.flash?.length) steps.push(`<span class="trail-step12"><small>${tr('Flash 初判', 'Flash')}</small> ${esc(tracksText(a.flash))}</span>`);
+    if (a.firstPro?.length) steps.push(`<span class="trail-step12"><small>${tr('Pro 初核', 'Pro 1st')}</small> ${esc(tracksText(a.firstPro))}</span>`);
+    steps.push(`<span class="trail-step12 is-final"><small>${tr('最终核定', 'Final')}</small> ${esc(tracksText(a.tasks || []))}</span>`);
+    return `<div class="trail12">${steps.join('<span class="trail-arrow12" aria-hidden="true">→</span>')}</div>`;
+  }
   function comparison(p, q, sample) {
     const { id } = sample;
     const x = q.tasks.includes(id);
     const data = [p, q];
     const trRow = (title, fn) =>
       `<div class="cmp-row9"><span>${title}</span>${data.map((v) => `<div>${fn(v)}</div>`).join('')}</div>`;
+    const showTrail = hasTrailDiff12(p) || hasTrailDiff12(q);
     return `<section class="cmp9" id="comparison9" tabindex="-1">
       <div class="between"><h3>${tr('并排对比', 'Side by side')} <small>${esc(x ? taskName(id) : tr('自选', 'Manual'))}</small></h3>
         <div class="row"><button class="btn-secondary" data-custom9>${tr('更换对比', 'Change')}</button><button data-close9 class="btn-ghost">${icon('close')} ${tr('收起', 'Close')}</button></div></div>
@@ -1423,10 +1652,11 @@ function dashboard() {
       ${trRow(tr('主赛道', 'Primary'), v => esc(v.primary ? taskName(v.primary) : tr('未分类', 'Unclassified')))}
       ${trRow(tr('次赛道', 'Secondary'), v => esc(v.tasks.filter(t => !tracks.channel(t) && t!==v.primary).map(taskName).join(' / ') || '—'))}
       ${trRow(tr('使用方式', 'Channel'), v => esc(v.tasks.filter(tracks.channel).map(taskName).join(' / ') || '—'))}
+      ${showTrail ? trRow(tr('多轮判断轨迹', 'Review trail'), (v) => renderTrail12(v)) : ''}
       ${trRow(tr('分类依据', 'Evidence'), v => {
         const a=v.ai;
         const i=a.tasks.indexOf(id);
-        const text=i>=0 ? a.evidence[i] : a.reason;
+        const text=stripBullet(i>=0 ? a.evidence[i] : a.reason);
         return `${esc(text || '—')}<small>${engine10(v)}${a.url ? ' · ' + link(a.url, source11(a)) : a.method==='pending' ? '' : ' · ' + source11(a)}${tracks.override(v.key)!==null ? ' · ' + tr('有本机调整','Edited') : ''}</small>`;
       })}
       ${trRow(tr('公开说明', 'Public claim'), (v) => esc(desc9(v) || tr('暂无简介', 'Unknown')))}
@@ -1498,12 +1728,19 @@ function dashboard() {
       })
       .join('')}</div>`;
   }
-  function renderPluginWorkbench() {
+  function renderPluginWorkbench(animate = false) {
     const wb = $('plugin-workbench');
     const p = getItem();
     if (!p) {
-      wb.innerHTML = `<p class="loader9">${coord.status === 'error' ? tr('未能打开索引，请使用新版浏览器重新打开。', 'Index unavailable. Use a current browser.') : tr('读取插件目录…', 'Opening catalog…')}</p>`;
+      wb.innerHTML = coord.status === 'error'
+        ? `<p class="loader9">${tr('未能打开索引，请使用新版浏览器重新打开。', 'Index unavailable. Use a current browser.')}</p>`
+        : `<div class="skeleton12" aria-busy="true"><div class="sk-line12 w40"></div><div class="sk-line12 w70"></div><div class="sk-grid12"><div class="sk-block12"></div><div class="sk-block12"></div></div><small>${tr('正在载入双源下载与同任务索引…', 'Loading verified downloads & task index…')}</small></div>`;
       return;
+    }
+    if (animate) {
+      wb.classList.remove('is-refreshing');
+      void wb.offsetWidth;
+      wb.classList.add('is-refreshing');
     }
     const owner = coord.ownerIndex.get(p.ownerLower) || [];
     const q = coord.byKey.get(state.compare);
@@ -1513,9 +1750,14 @@ function dashboard() {
     const shareable = /^https?:$/.test(location.protocol) && window === window.top;
     const intro = desc9(p).split(/[。；]/)[0];
     const title = named(p);
+    const statusBadge12 = watching
+      ? `<span class="watch-badge12"><span class="dot-mark"></span>${tr('已关注', 'Watching')}</span>`
+      : state.isSample
+        ? `<span class="sample-badge12"><span class="dot-mark"></span>${tr('示例预览', 'Sample preview')}</span><button type="button" class="sample-swap12" data-focus-search="1">${tr('换看我的插件 →', 'Switch to mine →')}</button>`
+        : '';
     wb.innerHTML = `<div class="title9">
       <div class="product9"><div class="row"><h2>${link(p.url, title)}</h2>
-      <span class="muted9">★ ${fmt(p.stars)}</span></div>
+      <span class="muted9">★ ${fmt(p.stars)}</span>${statusBadge12}</div>
       <div class="row sub9">${p.title ? `<code>${esc(p.display)}</code>` : `<button class="btn-ghost" data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>`}
       ${p.version ? `<span>v${esc(p.version)}</span>` : ''}<span>${tr('目录', 'Category')} · ${esc(p.cat)}</span><span>${esc(compatMeta(p.compat)[0])}</span></div></div>
       <div class="row commands9">${state.returnScrollY !== null ? `<button id="btn-return-scroll">${tr('返回榜单', 'Back')}</button>` : ''}
@@ -1613,7 +1855,7 @@ function dashboard() {
       history.replaceState(null, '', permalink());
     } catch {}
   }
-  function selectPlugin(key, { scroll = false, saveReturn = false } = {}) {
+  function selectPlugin(key, { scroll = false, saveReturn = false, isSample = false } = {}) {
     if (!coord.byKey.has(key)) return;
     trackNotice='';
     if (state.custom) {
@@ -1624,6 +1866,7 @@ function dashboard() {
       state.trackScope = null;
       state.compare = null;
       state.day9 = null;
+      state.isSample = Boolean(isSample);
       state.returnScrollY = saveReturn ? scrollY : null;
     }
     state.custom = false;
@@ -1631,7 +1874,7 @@ function dashboard() {
     state.globalQuery = '';
     state.dropIdx = 0;
     creatorDock();
-    renderPluginWorkbench();
+    renderPluginWorkbench(true);
     paintOverview();
     remember();
     if (scroll) scrollToWorkbench();
@@ -1677,6 +1920,12 @@ function dashboard() {
     }
     if ('edit10' in d){ editTracks();return true; }
     if ('proof10' in d){ showProof(d.proof10==='coverage');return true; }
+    if (d.peerSort === 'volume' || d.peerSort === 'relevance') {
+      state.peerSort = d.peerSort;
+      renderPluginWorkbench();
+      document.querySelector('[data-peer-sort][aria-pressed="true"]')?.focus({ preventScroll: true });
+      return true;
+    }
     if (d.scope11 === 'primary' || d.scope11 === 'all') {
       state.trackScope = d.scope11;
       state.compare = null;
@@ -1745,6 +1994,12 @@ function dashboard() {
         const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         return JSON.parse(await new Response(stream).text());
       };
+      if (!$('obs-research')?.textContent?.trim()) {
+        await new Promise((r) => {
+          if (document.readyState !== 'loading') r();
+          else document.addEventListener('DOMContentLoaded', r, { once: true });
+        });
+      }
       const [raw, features] = await Promise.all([read('obs-coord-gz'), read('obs-research')]);
       if (
         features.date !== meta.snapshot_date ||
@@ -1802,8 +2057,12 @@ function dashboard() {
       try{ storage = window.localStorage; }catch{}
       tracks=createTracks({items:coord.items, tasks:coord.tasks, storage});
       coord.status = 'ready';
-      const query = new URLSearchParams(location.search);
+      let query;
+      try { query = new URLSearchParams(location.search); } catch { query = new URLSearchParams(); }
       const key = query.get('plugin')?.toLowerCase();
+      const hasUrlPlugin = Boolean(key && coord.byKey.has(key));
+      const hasWatched = coord.watchlist.some((k) => coord.byKey.has(k));
+      state.isSample = !hasUrlPlugin && !hasWatched;
       state.activeKey =
         coord.byKey.get(key)?.key ||
         coord.watchlist.find((k) => coord.byKey.has(k)) ||
@@ -2382,20 +2641,26 @@ function dashboard() {
       });
       return;
     }
+    const samplePickBtn = e.target.closest('[data-sample-pick]');
+    if (samplePickBtn) {
+      e.stopPropagation();
+      selectPlugin(samplePickBtn.dataset.samplePick, { scroll: false, isSample: true });
+      return;
+    }
     const randOpenBtn = e.target.closest('[data-open-random]');
     if (randOpenBtn) {
       e.stopPropagation();
       const nextKey = shuffleSampleKey(state.activeKey);
-      if (nextKey) selectPlugin(nextKey, { scroll: false });
+      if (nextKey) selectPlugin(nextKey, { scroll: false, isSample: true });
       return;
     }
     if (e.target.closest('#btn-shuffle-sample')) {
       e.stopPropagation();
       const nextKey = shuffleSampleKey(state.activeKey);
-      if (nextKey) selectPlugin(nextKey, { scroll: false });
+      if (nextKey) selectPlugin(nextKey, { scroll: false, isSample: true });
       return;
     }
-    if (e.target.closest('#btn-focus-my-plugin')) {
+    if (e.target.closest('#btn-focus-my-plugin,[data-focus-search]')) {
       e.stopPropagation();
       const box = $('global-search-box');
       const input = $('global-search-input');

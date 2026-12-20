@@ -58,6 +58,11 @@ export function rate(when) {
     day = time.getUTCDay();
   return day > 0 && day < 6 && ((hr >= 9 && hr < 12) || (hr >= 14 && hr < 18)) ? 2 : 1;
 }
+export function assertOffPeak(when = Date.now(), env = process.env) {
+  if (rate(when) > 1 && env.OBS_ALLOW_PEAK !== '1') {
+    throw Error('Peak pricing window (CST weekday 09:00-12:00 / 14:00-18:00). Set OBS_ALLOW_PEAK=1 to override.');
+  }
+}
 export function cost(phase, u, ts) {
   const { prompt_tokens: i, completion_tokens: o, prompt_cache_hit_tokens: h = 0 } = u;
   if (![i, o, h].every((n) => Number.isSafeInteger(n) && n >= 0) || i < h) throw Error('Unknown token usage');
@@ -95,6 +100,7 @@ export async function run(phase) {
   const dry = process.argv.includes('--dry');
   if (!dry && (!apiKey || !(budget > 0 && Number.isFinite(budget))))
     throw Error('Set DEEPSEEK_API_KEY and OBS_MAX_CNY for inference.');
+  if (!dry) assertOffPeak();
   const { plugins, meta } = await catalog();
   const sorted = plugins.slice().sort((a, b) => (b.downloadsNpm ?? -1) - (a.downloadsNpm ?? -1));
   const threshold = sorted[Math.min(299, sorted.length - 1)]?.downloadsNpm ?? Infinity;

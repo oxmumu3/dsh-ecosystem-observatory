@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { input, decode, request, snippet, tasks } from '../scripts/lib/llm-tracks.mjs';
 import { candidates, key } from '../scripts/track-docs.mjs';
-import { selected, cost, rate } from '../scripts/batch.mjs';
+import { selected, cost, rate, assertOffPeak } from '../scripts/batch.mjs';
 
 const p = {
   name: 'demo',
@@ -87,4 +87,16 @@ test('bill estimate accounts for cache hits and China peak times', () => {
   assert.equal(cost('flash', u, day), 4.51);
   assert.equal(cost('pro', u, day), 15.825);
   assert.throws(() => cost('flash', { ...u, prompt_tokens: 1 }, day));
+});
+test('off-peak guard blocks weekday CST peak runs unless overridden', () => {
+  const mon0730Cst = Date.parse('2026-12-20T23:30:00Z');
+  const mon0930Cst = Date.parse('2026-12-21T01:30:00Z');
+  const mon2130Cst = Date.parse('2026-12-21T13:30:00Z');
+  assert.equal(rate(mon0730Cst), 1);
+  assert.equal(rate(mon2130Cst), 1);
+  assert.equal(rate(mon0930Cst), 2);
+  assert.doesNotThrow(() => assertOffPeak(mon0730Cst, {}));
+  assert.doesNotThrow(() => assertOffPeak(mon2130Cst, {}));
+  assert.throws(() => assertOffPeak(mon0930Cst, {}), /Peak pricing window/);
+  assert.doesNotThrow(() => assertOffPeak(mon0930Cst, { OBS_ALLOW_PEAK: '1' }));
 });

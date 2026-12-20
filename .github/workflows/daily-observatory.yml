@@ -7,8 +7,8 @@ on:
       - 'docs/**'
       - '.github/workflows/daily-observatory.yml'
   schedule:
-    - cron: '30 1 * * *' # 09:30 CST
-    - cron: '30 13 * * *' # 21:30 CST
+    - cron: '30 23 * * *' # 07:30 CST (off-peak 50% discount)
+    - cron: '30 13 * * *' # 21:30 CST (off-peak 50% discount)
   workflow_dispatch: {}
 
 concurrency:
