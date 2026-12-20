@@ -1,0 +1,350 @@
+[
+  {
+    "id": "personal",
+    "zh": "私人工作助理",
+    "en": "Personal work assistant",
+    "axis": "job"
+  },
+  {
+    "id": "remote",
+    "zh": "远程操控会话",
+    "en": "Remote session control",
+    "axis": "job"
+  },
+  {
+    "id": "access",
+    "zh": "跨设备访问工作区",
+    "en": "Cross-device workspace access",
+    "axis": "channel"
+  },
+  {
+    "id": "mobile",
+    "zh": "手机远程交办",
+    "en": "Phone task handoff",
+    "axis": "channel"
+  },
+  {
+    "id": "messaging",
+    "zh": "聊天软件接入",
+    "en": "Messaging integrations",
+    "axis": "channel"
+  },
+  {
+    "id": "appearance",
+    "zh": "界面主题与配色",
+    "en": "Themes and colors",
+    "axis": "job"
+  },
+  {
+    "id": "browser",
+    "zh": "浏览器自动化",
+    "en": "Browser automation",
+    "axis": "job"
+  },
+  {
+    "id": "context",
+    "zh": "上下文压缩",
+    "en": "Context compression",
+    "axis": "job"
+  },
+  {
+    "id": "discovery",
+    "zh": "插件发现与选型",
+    "en": "Plugin discovery",
+    "axis": "job"
+  },
+  {
+    "id": "images",
+    "zh": "绘图与图像处理",
+    "en": "Images and editing",
+    "axis": "job"
+  },
+  {
+    "id": "memory",
+    "zh": "跨会话记忆",
+    "en": "Cross-session memory",
+    "axis": "job"
+  },
+  {
+    "id": "pet",
+    "zh": "桌宠互动",
+    "en": "Desktop pet",
+    "axis": "job"
+  },
+  {
+    "id": "providers",
+    "zh": "接入模型服务",
+    "en": "Model providers",
+    "axis": "job"
+  },
+  {
+    "id": "rewind",
+    "zh": "会话回退",
+    "en": "Session rewind",
+    "axis": "job"
+  },
+  {
+    "id": "safety",
+    "zh": "权限与风险管控",
+    "en": "Security and permissions",
+    "axis": "job"
+  },
+  {
+    "id": "search",
+    "zh": "联网搜索",
+    "en": "Web search",
+    "axis": "job"
+  },
+  {
+    "id": "sessions",
+    "zh": "会话归档与找回",
+    "en": "Session archive",
+    "axis": "job"
+  },
+  {
+    "id": "skills",
+    "zh": "技能管理",
+    "en": "Skills management",
+    "axis": "job"
+  },
+  {
+    "id": "slides",
+    "zh": "演示文稿制作",
+    "en": "Presentation authoring",
+    "axis": "job"
+  },
+  {
+    "id": "speech",
+    "zh": "语音转文字",
+    "en": "Speech recognition",
+    "axis": "job"
+  },
+  {
+    "id": "ssh",
+    "zh": "SSH 远程运维",
+    "en": "SSH operations",
+    "axis": "job"
+  },
+  {
+    "id": "synthesis",
+    "zh": "文字转语音",
+    "en": "Speech synthesis",
+    "axis": "job"
+  },
+  {
+    "id": "tasks",
+    "zh": "任务看板与跟进",
+    "en": "Task management",
+    "axis": "job"
+  },
+  {
+    "id": "teams",
+    "zh": "多智能体协作",
+    "en": "Multi-agent collaboration",
+    "axis": "job"
+  },
+  {
+    "id": "usage",
+    "zh": "用量与费用追踪",
+    "en": "Usage analytics",
+    "axis": "job"
+  },
+  {
+    "id": "vision",
+    "zh": "视觉理解与识别",
+    "en": "Visual recognition",
+    "axis": "job"
+  },
+  {
+    "id": "writing",
+    "zh": "内容创作与发布",
+    "en": "Writing and publishing",
+    "axis": "job"
+  },
+  {
+    "id": "workflow",
+    "zh": "流程编排与自动化",
+    "en": "Workflow automation",
+    "axis": "job"
+  },
+  {
+    "id": "coding",
+    "zh": "编程与调试",
+    "en": "Coding and debugging",
+    "axis": "job"
+  },
+  {
+    "id": "git",
+    "zh": "版本控制与代码评审",
+    "en": "Version control and review",
+    "axis": "job"
+  },
+  {
+    "id": "terminal",
+    "zh": "终端与开发环境",
+    "en": "Terminal and environment",
+    "axis": "job"
+  },
+  {
+    "id": "ui",
+    "zh": "工作台与界面增强",
+    "en": "Workspace UI",
+    "axis": "job"
+  },
+  {
+    "id": "input",
+    "zh": "输入与快捷操作",
+    "en": "Input and shortcuts",
+    "axis": "job"
+  },
+  {
+    "id": "chat",
+    "zh": "对话体验与管理",
+    "en": "Conversation management",
+    "axis": "job"
+  },
+  {
+    "id": "docs",
+    "zh": "文档阅读与编辑",
+    "en": "Document editing",
+    "axis": "job"
+  },
+  {
+    "id": "knowledge",
+    "zh": "笔记与知识库",
+    "en": "Notes and knowledge bases",
+    "axis": "job"
+  },
+  {
+    "id": "research",
+    "zh": "学术与资料研究",
+    "en": "Research",
+    "axis": "job"
+  },
+  {
+    "id": "data",
+    "zh": "数据分析与可视化",
+    "en": "Data analysis",
+    "axis": "job"
+  },
+  {
+    "id": "files",
+    "zh": "本地文件管理",
+    "en": "File management",
+    "axis": "job"
+  },
+  {
+    "id": "desktop",
+    "zh": "电脑操作自动化",
+    "en": "Desktop automation",
+    "axis": "job"
+  },
+  {
+    "id": "companion",
+    "zh": "情感陪伴与角色扮演",
+    "en": "Companionship and roleplay",
+    "axis": "job"
+  },
+  {
+    "id": "persona",
+    "zh": "智能体身份与行为配置",
+    "en": "Agent identity",
+    "axis": "job"
+  },
+  {
+    "id": "notify",
+    "zh": "通知与提醒",
+    "en": "Notifications",
+    "axis": "job"
+  },
+  {
+    "id": "schedule",
+    "zh": "日历与日程管理",
+    "en": "Calendar and scheduling",
+    "axis": "job"
+  },
+  {
+    "id": "mail",
+    "zh": "邮件与办公协同",
+    "en": "Email and team collaboration",
+    "axis": "job"
+  },
+  {
+    "id": "news",
+    "zh": "资讯阅读与订阅",
+    "en": "News and feeds",
+    "axis": "job"
+  },
+  {
+    "id": "finance",
+    "zh": "金融行情与投资研究",
+    "en": "Financial research",
+    "axis": "job"
+  },
+  {
+    "id": "media",
+    "zh": "音视频制作与处理",
+    "en": "Audio and video",
+    "axis": "job"
+  },
+  {
+    "id": "design",
+    "zh": "设计与原型",
+    "en": "Design and prototyping",
+    "axis": "job"
+  },
+  {
+    "id": "education",
+    "zh": "学习与训练",
+    "en": "Learning",
+    "axis": "job"
+  },
+  {
+    "id": "translate",
+    "zh": "翻译与语言转换",
+    "en": "Translation",
+    "axis": "job"
+  },
+  {
+    "id": "game",
+    "zh": "游戏与娱乐",
+    "en": "Games",
+    "axis": "job"
+  },
+  {
+    "id": "sync",
+    "zh": "备份与同步",
+    "en": "Backup and sync",
+    "axis": "job"
+  },
+  {
+    "id": "network",
+    "zh": "网络和服务管理",
+    "en": "Network services",
+    "axis": "job"
+  },
+  {
+    "id": "extension",
+    "zh": "插件开发与工具集成",
+    "en": "Plugin and tool integration",
+    "axis": "job"
+  },
+  {
+    "id": "monitor",
+    "zh": "运行状态与诊断",
+    "en": "Diagnostics",
+    "axis": "job"
+  },
+  {
+    "id": "life",
+    "zh": "生活服务",
+    "en": "Everyday services",
+    "axis": "job"
+  },
+  {
+    "id": "utilities",
+    "zh": "通用实用工具",
+    "en": "Utilities",
+    "axis": "job"
+  }
+]

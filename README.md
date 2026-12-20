@@ -5,55 +5,58 @@
 
 **Live Dashboard:** [https://oxmumu3.github.io/dsh-ecosystem-observatory/](https://oxmumu3.github.io/dsh-ecosystem-observatory/) · **Daily Brief:** [`reports/LATEST.md`](reports/LATEST.md) · **Design System:** [`DESIGN.md`](DESIGN.md)
 
-An independent, zero-dependency observatory for tracking the DeepSeek Harness (DSH) plugin ecosystem over time — combining daily snapshots, denoised supply-demand analytics, a concise Markdown brief, and a single-file offline-ready **Creator BI Workbench & Macro Panorama**.
+This independent community dashboard compares DeepSeek Harness plugins using public catalog, npm and repository data. It has no affiliation with DeepSeek. [Open DSH Dot](https://oxmumu3.github.io/dsh-ecosystem-observatory/?plugin=oxmumu3%2Fdsh-project-companion) or search for another plugin.
 
-> **Disclaimer**: Independent third-party community observatory. Not affiliated with or endorsed by DeepSeek.
+## V11
 
-## Highlights
+- Find a product by name, full npm package, task or `@owner`. Press `/` to search. Optional follows are stored locally.
+- Read the counts for **npm registry** and **third-party mirror** in the same 30 UTC days. Expand the source note to inspect the public endpoints. An optional refresh fetches public data for the selected package. The daily series and lifetime figure use npm only. Lifetime ends on the displayed cutoff.
+- Switch the source once to update plugin ranks, watchlist totals, categories, concentration, author rankings and plugin tables. The analyzer uses the npm registry by default.
+- Choose a task to see related plugins, or select any package for a side-by-side comparison. On a hosted page the share link keeps the selection, source, task and comparison. Browsing does not trigger inference. You can review a suggested question before taking it to Harness.
 
-- **Command & Author Portfolio Dock**: Search any plugin name, npm package, or `@owner` handle (`/` shortcut) over the embedded gzipped catalog. Subscribe to an entire author portfolio (up to 24 plugins locally via `localStorage`) in one click to inspect aggregate `30d npmmirror` downloads, GitHub Stars, cross-day `Δ`, `≥500` active count, and `0.3.x` readiness — or explore immediately via 4 contrasting track sample pills.
-- **Unified Inline Plugin BI Sheet**: Zero popup modals. Every search selection, sample pill, portfolio switcher card, peer row, `?plugin=<owner>/<name>` deep link, or Radar `Diagnose ↑` jump renders inline across four hairline-divided zones:
-  1. **Specimen Header**: author handle, category, version, soft borderless ocean-tier & `0.3.x` status pills, shareable deep link, and same-author sibling strip.
-  2. **4-Column Telemetry & Percentile Strip**: `30d npmmirror` net downloads (vs. `~80` registry sync baseline), in-category & global rank bars, GitHub Stars, total downloads, mirror share, and `engines.dsh` release status.
-  3. **Category Distribution Histogram & 5-Rung Milestone Track**: live 5-bucket SVG distribution chart positioning any of the `16,552` plugins inside its category (with instant tabs for zero-interpolation historical trends), a connected horizontal milestone rail (`≥500 Active` → `Top 25%` → `Top 10%` → `Top 3` → `#1`) showing exact `+N` step-up gaps, and clickable Top 4 category peers.
-  4. **Deterministic Diagnosis & Zero-Key DSH Handoff**: rule-based track supply/demand verdict (with clickable blue-ocean categories and underserved scenarios), npm distribution & `≥500` active threshold check, `>=0.3.0-rc.1 <0.4.0-0` compatibility guidance, and a 1-click local DSH analysis prompt builder requiring zero API keys.
-- **Macro Ecosystem Panorama**: Detached architectural sheets covering the four-tier scale funnel, monorepo-deduplicated Star quantiles, 23-category supply-demand quadrant & 13-column ledger (with `≥500` active share and ex-Top3 blue-ocean classification), honest historical timeline with hatched data-gap bands, Lorenz & creator cohort retention, 6-tab Ecosystem Radar, and `0.3.x` compatibility / denoised static capability review.
+- Open **See evidence** to inspect the original model decision, source quotes and model coverage. **Edit tracks** lets you choose a primary track and up to two more, or leave a plugin unclassified. Changes affect search, peers and task ranks. They stay on this browser and origin. To move them, use **Manage local changes** to export and import JSON. Restore AI clears the selected override.
 
-## Key Methodology & Denoising Rules
+## Measurement
 
-1. **Four-tier scale separation**: Strictly separates `topic:dsh-plugin` GitHub repositories (noisy raw total), community-indexed entries (`plugins.json`, including GitHub-only entries without npm), standard `format: 1` npm-installable catalog entries (`index.json`), and active packages (`≥500` mirror downloads in 30 days, evaluated across tracked mirror packages).
-2. **Monorepo deduplication**: Entries sharing a normalized GitHub `repo_base` (e.g. `#subpath` packages) are deduplicated when computing Star quantiles, buckets, and Lorenz/Pareto curves; standalone and raw views remain toggleable.
-3. **Dual download signal (30-day rolling window)**: `plugins.json` reports a 30-day rolling download window alongside `downloadsNpm` and `downloadsNpmmirror`. Because global npm counts carry substantial mirror/CI/scanner baseline noise, the observatory surfaces `npmmirror` side-by-side as a lower-noise domestic desktop usage proxy and neutrally tracks high-raw / low-mirror skew.
-4. **Honest historical timeline**: Real historical observation dates are connected with solid segments across consecutive days and dashed bridges with hatched `Data Gap` bands across missing intervals — zero linear interpolation and zero fabricated points.
-5. **Compatibility & denoised static flags**: Parses `index.json` `versions[0].engines.dsh` using SemVer ranges (separating explicit `0.3.x`, open legacy ranges, `<0.3.0` capped packages, and undeclared engines). Known XML namespace false positives (`schemas.openxmlformats.org`, etc.) are filtered out of static capability flags and counted separately for transparency.
-6. **Ex-Top3 blue-ocean rules & zero-key DSH handoff**: Classifies each category into deterministic tracks (`red_crowded`, `head_monopoly`, `blue_gap`, `balanced`), excluding single-title-dominated categories from false `blue_gap` labels, computes exact 5-rung milestone gaps, surfaces `>=0.3.0-rc.1 <0.4.0-0` compatibility guidance, and builds a structured prompt for a creator's local DSH session without asking for any API key.
+1. Each registry counts requests independently. Updates, repeated installations, automated jobs and mirror refreshes can add requests. The sum is a reconciliation aid. Neither feed measures unique people or active installations. The 500-download filter is a volume threshold.
+2. Ranking requires the same start and end dates, a valid value for both feeds and an exact combined total. Equal counts share rank. A package counts once by full npm name. Conflicting duplicates leave the sample. Ambiguous categories have no category rank. The top percentage divides rank by sample size.
+3. A registry can backfill after collection. The detail view identifies package rechecks and shows any difference from the snapshot. All rankings and head-to-head comparisons use the same catalog snapshot. A failed recheck may retain prior results only for the same dates. A missing value stays unknown.
+4. Product tracks describe the main user task. Phone handoff, messaging and workspace access describe channels. Track ranks default to the primary task. Include secondary tracks to compare integrated add-ons. Click See evidence to inspect excerpts, how many higher-ranked packages were reviewed, and the effect of feature checks. Public descriptions can omit capabilities and reviews can still misclassify products.
+5. Star summaries default to unique repositories. Historical gaps stay visible. Host compatibility describes published version ranges. Runtime support needs a separate test. Older aggregate JSON fields remain for historical comparison and do not define the V11 ranks.
 
 ## Local Usage
 
-Requires Node.js `>=22`. Zero external npm dependencies.
+Node.js 22 or newer can rebuild the committed dashboard alone. No npm packages, Python, credentials or networking are needed for this step.
 
 ```bash
-# Run full daily pipeline (collect -> analyze -> report -> build dashboard -> validate)
-npm run run
-
-# Individual stages
-npm run collect
-npm run analyze
-npm run report
 npm run build
-npm run og        # Optional: renders docs/og-card.png when local headless shell is available
 npm run validate
 npm test
 ```
 
+### Updating the classification
+
+The reading experience is offline. Updating model judgments sends public documentation to the DeepSeek API and can incur charges. Only set `DEEPSEEK_API_KEY` in the process environment or as an Actions environment secret. Set a positive `OBS_MAX_CNY` budget before starting a paid run. Run `npm run run` to collect, analyze, fetch documents, process changes, render and validate. The included workflow sets a 10 CNY estimate limit per fresh runner. It refreshes at 09:30 and 21:30 Asia/Shanghai. Set up the `observatory-inference` environment restricted to the `main` branch and place its API key there. Only the classification step receives that secret. A failed refresh preserves the last published page. Public README files and any completed decisions from a failed run are cached separately for recovery.
+
+- `npm run docs:fetch` collects documents for the current archived catalog. Match repository subpaths before fetching. Try version tags, current branches and alternative sources. A branch or package page can differ from the snapshot. Unresolved listings keep their public descriptions. Retry temporary errors before treating any source as missing. Cached branch documents are rechecked every three days, version tags every thirty days and missing documents daily. Changed versions get new document lookups.
+- `npm run classify:plan` checks current inputs against local and committed decisions with no API calls. A new upstream result can change which additional checks are due. An empty raw archive requires collection first.
+- `npm run research:refresh` fetches documents, runs the four paid steps and exports new research data. `npm run research` exports from a complete local archive and cache without making network requests. Run `npm run build` followed by `npm run validate` before sharing.
+- `classify:flash` processes full public descriptions and available README text. Equivalent normalized inputs share one result. Cache keys include the task definitions, instructions, model aliases and document content. A registry counter update alone does not invalidate a classification. Changes in head rank may promote an item to Pro. Bump the policy version for a new model release behind a stable alias.
+- `classify:pro` independently reads the 300 highest npm observations including ties, priority task and channel matches, low-confidence or missing evidence and selected relevant descriptions. `classify:audit` reviews this same pool against delegation and follow-up requirements. `classify:facts` checks work-assistant and phone capabilities separately for any potential personal, remote or mobile match across passes. No reviewer receives previous labels, rankings or browser edits in its prompt. Each pair of evidence references is verified against actual source lines. This checks the existence of the text, not the correctness of its interpretation.
+- The public compressed cache stores only structured decisions. A provider-declined document is set aside and the public description is evaluated separately. Missing model results prevent publish. Budget accounting estimates from API token usage and published CNY rates, with reservations for outstanding requests. The private ledger is per snapshot and policy within the same local environment. A new CI runner starts a fresh ledger. For a rate change check [provider pricing](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) and adjust the estimator in `scripts/batch.mjs`.
+- If interrupted, rerun the same phase. Successful results checkpoint into the ignored local cache. A fresh clone can reuse the committed decision cache. Credentials, response IDs, billing logs and full third-party documents stay outside Git.
+
 ## Outputs
 
-- `dashboard-standalone.html` — Single-file offline dashboard (zero external CDN requests; double-click to open instantaneously).
+- `dashboard-standalone.html` — Single-file offline dashboard (zero external CDN requests; open directly in a browser).
 - `docs/index.html` — Identical static build ready for GitHub Pages.
 - `docs/og-card.png` — `1200×630` social share preview card.
 - `reports/LATEST.md` & `reports/YYYY-MM-DD.md` — Concise daily ecosystem brief.
 - `data/daily/YYYY-MM-DD.json` — Lightweight daily aggregate snapshots (raw gzip archives stay outside git in `$DSH_OBS_ARCHIVE_DIR`, defaulting to `~/dsh-observatory-archive`).
 - `data/observatory-latest.json` — Compiled payload embedded into the dashboard.
+- `data/coord-index.json.gz` and `data/research-index.json.gz` — paired directory records, task explanations and per-source eligibility.
+- `data/track-cache.json.gz` — content-addressed Flash and Pro judgments for incremental updates.
+- `data/verified.json` — public example checks for the displayed period.
 
 ## Public Content & Automation Readiness
 
@@ -63,6 +66,8 @@ npm test
 ## Acknowledgments & Design Inspiration
 
 The dashboard draws on Edward Tufte’s data-ink principles, the Financial Times Visual Vocabulary, the single-page clarity of Plausible and Umami, Observable Framework’s approach to interactive charts, and the architectural precision of Vercel Geist, Linear, and Tremor. This is a clean-room implementation. No upstream source code was copied.
+
+We studied the bounded concurrency and queue tests of [p-limit](https://github.com/sindresorhus/p-limit) and implemented our own batch workers without copying its source. For the earlier V10 model, we examined [Transformers.js](https://github.com/huggingface/transformers.js) for local inference and [Model2Vec](https://github.com/MinishLab/model2vec) for efficient batch encoding. We implemented the pipeline independently without copying their source. Model and runtime licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 We thank these projects for their public data and interfaces.
 

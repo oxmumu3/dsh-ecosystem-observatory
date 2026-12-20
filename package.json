@@ -21,6 +21,15 @@
     "og": "node scripts/render-og-card.mjs",
     "validate": "node scripts/validate.mjs",
     "run": "node scripts/run-daily.mjs",
-    "test": "node --test test/observatory.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "research": "node scripts/run-daily.mjs --research-only --skip-collect",
+    "verify-packages": "node scripts/verify-packages.mjs",
+    "research:refresh": "node scripts/run-daily.mjs --research-only",
+    "docs:fetch": "node scripts/track-docs.mjs",
+    "classify:flash": "node scripts/batch.mjs flash",
+    "classify:pro": "node scripts/batch.mjs pro",
+    "classify:audit": "node scripts/batch.mjs audit",
+    "classify:facts": "node scripts/batch.mjs facts",
+    "classify:plan": "node scripts/batch.mjs flash --dry && node scripts/batch.mjs pro --dry && node scripts/batch.mjs audit --dry && node scripts/batch.mjs facts --dry"
   }
 }

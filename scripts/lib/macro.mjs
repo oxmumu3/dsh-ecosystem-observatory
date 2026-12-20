@@ -1,0 +1,446 @@
+export function renderMacro({
+  root,
+  items,
+  tr,
+  esc,
+  fmt,
+  metric,
+  start,
+  end,
+  activeKey,
+  state = {},
+  tasks = {},
+  creators,
+}) {
+  // All three panels use the same published snapshot. A single rechecked package
+  // must never be compared with several thousand still-unchecked totals.
+  if (!root) return;
+  const sources = {
+    dlNpm: tr('npm 官方源', 'npm registry'),
+    dlMirror: tr('镜像站', 'Mirror'),
+    dlRaw: tr('两站合计', 'Both sources'),
+  };
+  if (!Object.hasOwn(sources, metric)) metric = 'dlNpm';
+  const label = sources[metric];
+  root.dataset.source = metric;
+
+  const pct = (n, total = 1) => {
+    if (!total || !Number.isFinite(n)) return '—';
+    const value = (100 * n) / total;
+    return value > 0 && value < 0.1 ? '&lt;0.1%' : value.toFixed(1) + '%';
+  };
+  const div = (n, d) => (d ? n / d : null);
+  const number = (n) => (Number.isFinite(n) ? fmt(Math.round(n * 10) / 10) : '—');
+  const lower = (x) =>
+    String(x ?? '')
+      .trim()
+      .toLowerCase();
+  const sum = (list) => list.reduce((s, item) => s + item[metric], 0);
+  const ordered = [...items].sort((a, b) => b[metric] - a[metric] || a.npm.localeCompare(b.npm));
+  const total = sum(ordered);
+  const count = ordered.length;
+  const active = ordered.find((p) => p.key === activeKey);
+  const byCategory = new Map(),
+    byOwner = new Map(),
+    shortCounts = new Map(),
+    taskCounts = new Map();
+  const category = (p) => (p.ambiguous ? '~' : p.cat);
+  const catName = (key) => (key === '~' ? tr('多类目', 'Conflicting') : key);
+  const shortName = (p) => lower(p.npm).split('/').at(-1);
+  function group(map, key, p) {
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(p);
+  }
+  for (const p of ordered) {
+    group(byCategory, category(p), p);
+    if (p.owner) group(byOwner, lower(p.owner), p);
+    const short = shortName(p);
+    shortCounts.set(short, (shortCounts.get(short) || 0) + 1);
+    for (const task of new Set(p.tasks || [])) {
+      if (Object.hasOwn(tasks, task)) taskCounts.set(task, (taskCounts.get(task) || 0) + 1);
+    }
+  }
+  // The source order within each group is descending, just like ordered.
+  const categories = [...byCategory].map(([cat, list]) => {
+    const n = list.length;
+    const value = sum(list),
+      top = sum(list.slice(0, 3));
+    return {
+      cat,
+      n,
+      value,
+      top,
+      mean: value / n,
+      median: (list[Math.floor(n / 2)][metric] + list[Math.floor((n - 1) / 2)][metric]) / 2,
+      tail: n > 3 ? (value - top) / (n - 3) : null,
+    };
+  });
+  const owners = [...byOwner].map(([id, list]) => ({
+    id,
+    display: list[0].owner,
+    n: list.length,
+    value: sum(list),
+  }));
+  function ranked(list, sortKey) {
+    let rank = 0;
+    return list.map((item, i) => {
+      if (!i || list[i - 1][sortKey] !== item[sortKey]) rank = i + 1;
+      return { item, rank };
+    });
+  }
+  const titleOf = (p) => p.title || p.display || p.npm;
+  const period = `<span class="mx-time">${esc(start)} – ${esc(end)} UTC</span>`;
+  const meta = `<div class="mx-context"><strong>${label}</strong>${period}<span>${tr(`${fmt(count)} 个包`, `${fmt(count)} packages`)}</span></div>`;
+  const groupTitle = tr('切换全站下载口径', 'Change download source across the dashboard');
+  function sourceSwitcher() {
+    return `<div class="seg mx-switch" role="group" aria-label="${groupTitle}">${Object.entries(sources)
+      .map(
+        ([id, name]) =>
+          `<button type="button" data-v9-metric="${id}" aria-pressed="${id === metric}" class="${id === metric ? 'active' : ''}">${name}</button>`,
+      )
+      .join('')}</div>`;
+  }
+  const options = (list, value) =>
+    list
+      .map(([k, text]) => `<option value="${esc(k)}"${k === value ? ' selected' : ''}>${esc(text)}</option>`)
+      .join('');
+  const headings = {
+    value: tr('下载次数', 'Downloads'),
+    n: tr('包数', 'Packages'),
+    median: tr('中位数', 'Median'),
+    tail: tr('去前三均值', 'Mean excl. top 3'),
+  };
+  function categoryRows() {
+    const sort = state.sort || 'value';
+    const sorted = [...categories].sort((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1) || a.cat.localeCompare(b.cat));
+    const rows = ranked(sorted, sort);
+    const shown = state.expanded ? rows : rows.slice(0, 6);
+    const pinned = rows.find((x) => active && x.item.cat === category(active));
+    if (pinned && !shown.includes(pinned)) shown.push(pinned);
+    const maxShare = Math.max(...categories.map((c) => Math.max(div(c.value, total) || 0, c.n / count)), 0.01);
+    const pair = (n, d, kind) =>
+      `<span class="mx-pair ${kind}" aria-label="${kind === 'mx-dl' ? tr('下载次数占比', 'Share of downloads') : tr('包数占比', 'Share of packages')} ${pct(n, d)}"><i style="width:${((100 * (div(n, d) || 0)) / maxShare).toFixed(3)}%"></i><b>${pct(n, d)}</b></span>`;
+    const col = (text, v, cls = '') => `<span class="mx-value ${cls}"><small>${text}</small>${v}</span>`;
+    const top3 = tr('前三占比', 'Top 3 share'),
+      mean = tr('单包均值', 'Mean');
+    return `<div class="mx-cat-grid mx-labels"><span>${tr('类目', 'Category')}</span><span>${headings.n}</span><span>${headings.value}</span>
+      <span class="mx-key">${tr('下载占比 / 包数占比', 'Download / package share')}</span><span>${headings.median}</span><span>${top3}</span><span>${mean}</span><span>${headings.tail}</span></div>
+      ${shown
+        .map(
+          ({
+            item: r,
+            rank,
+          }) => `<button type="button" class="mx-cat-grid mx-cat${pinned?.item === r ? ' mx-picked' : ''}" data-mx-cat="${esc(r.cat)}" title="${tr('查看该类插件排名', 'See packages in category')}">
+        <span class="mx-name"><span class="mx-pos">${r[sort] == null ? '—' : rank}</span><b>${esc(catName(r.cat))} ↘</b>${pinned?.item === r ? `<small>${tr('当前', 'Selected')}</small>` : ''}</span>
+        ${col(headings.n, fmt(r.n), 'mx-n')}${col(headings.value, fmt(r.value), 'mx-strong')}
+        <span class="mx-pairs">${pair(r.value, total, 'mx-dl')}${pair(r.n, count, 'mx-pkg')}</span>
+        ${col(headings.median, number(r.median))}${col(top3, r.n >= 3 ? pct(r.top, r.value) : '—')}${col(mean, number(r.mean))}${col(headings.tail, number(r.tail))}
+      </button>`,
+        )
+        .join('')}
+      ${rows.length > 6 ? `<button type="button" class="mx-more" data-mx-action="categories" aria-expanded="${!!state.expanded}">${state.expanded ? tr('收起类目 ↑', 'Show fewer ↑') : tr(`展开全部 ${fmt(rows.length)} 组 ↓`, `All ${fmt(rows.length)} groups ↓`)}</button>` : ''}`;
+  }
+  function supply() {
+    const statement =
+      metric === 'dlRaw'
+        ? tr(
+            '官方源与镜像站相加，同一用户可能重复下载。',
+            'The two registries are added. A user may appear more than once.',
+          )
+        : metric === 'dlNpm'
+          ? tr('只计 npm 官方源，不含镜像站记录。', 'Only npm registry downloads are counted.')
+          : tr(
+              '只计 npmmirror 镜像站，未扣除自动下载。',
+              'Only npmmirror downloads are counted, including automated requests.',
+            );
+    return `<section class="card panel" id="supply">
+      <div class="head"><div><h2>${tr('各类插件的下载分布', 'Downloads by directory category')}</h2>${meta}</div>${sourceSwitcher()}</div>
+      ${active ? `<p class="mx-anchor"><b>${esc(titleOf(active))}</b> <span>${tr('在本次快照中计入', 'contributes')} <strong>${fmt(active[metric])}</strong> ${tr('次下载', 'downloads in this snapshot')}</span></p>` : ''}
+      <p class="mx-note">${statement} ${tr('仅比较两站日期一致的包，按 npm 包名去重。最后一天可能有延迟，排名保留同一批快照。', 'One row per npm package observed on both registries over the same period. Rankings use the catalog snapshot. The final day may be revised. Individual rechecks stay separate.')}</p>
+      <div class="mx-toolbar"><span class="mx-legend"><span class="mx-dl">${tr('下载次数占比', 'Share of downloads')}</span><span class="mx-pkg">${tr('包数占比', 'Share of packages')}</span></span>
+        <label>${tr('从高到低', 'Sort descending')} <select id="mx-cat-sort">${options(Object.entries(headings), state.sort || 'value')}</select></label>
+      </div>
+      <div id="mx-category-rows">${categoryRows()}</div>
+      <p class="mx-note">${tr('点类目可查看榜单。去前三均值剔除该类下载最多的三个包，便于观察头部对均值的影响。类目来自目录，同包归类不一致的单列。', 'Select a category to view the leaderboard. The adjusted mean excludes its three most downloaded packages. Conflicting classifications are grouped separately.')}</p>
+    </section>`;
+  }
+  function concentration() {
+    const topN = Math.ceil(count / 100);
+    const topShare = (n) => pct(sum(ordered.slice(0, n)), total);
+    const prefix = [0];
+    for (let i = count - 1; i >= 0; i--) prefix.push(prefix.at(-1) + ordered[i][metric]);
+    // Exact Gini on all observed downloads, including zeroes. The path is
+    // decimated in the middle only, retaining both tails at full resolution.
+    const gini = total ? 1 - (2 * prefix.reduce((a, b) => a + b, 0) - total) / (count * total) : null;
+    const xs = new Set();
+    for (let i = 0; i <= 100; i++) {
+      xs.add(Math.round((count * i) / 100));
+      if (i <= count) {
+        xs.add(i);
+        xs.add(count - i);
+      }
+    }
+    const x = (t) => 40 + 382 * t;
+    const y = (t) => 196 - 177 * t;
+    const path = [...xs]
+      .sort((a, b) => a - b)
+      .map((i) => `${x(i / count).toFixed(2)},${y(prefix[i] / total).toFixed(2)}`)
+      .join(' ');
+    const ticks = [0, 0.25, 0.5, 0.75, 1]
+      .map(
+        (t) => `<path d="M40 ${y(t)} H422 M${x(t)} 19 V196" stroke="var(--line)" stroke-width="0.8"/>
+      <text x="32" y="${y(t) + 4}" text-anchor="end">${t * 100}%</text><text x="${x(t)}" y="218" text-anchor="middle">${t * 100}%</text>`,
+      )
+      .join('');
+    const explanation = tr(
+      '包按下载量从低到高排列。横轴为累计包数占比，纵轴为累计下载占比。虚线代表均分。',
+      'Packages go from least to most downloaded. X shows cumulative packages and Y cumulative downloads. The dashed line marks equality.',
+    );
+    const median = (ordered[Math.floor(count / 2)][metric] + ordered[Math.floor((count - 1) / 2)][metric]) / 2;
+    return `<div class="mx-curve"><h2>${tr('下载集中度', 'Download concentration')}</h2>${meta}
+      <p class="mx-fact">${tr(`前 1% 的包（${fmt(topN)} 个）占下载量的 <b>${topShare(topN)}</b>，单包中位数 <b>${number(median)}</b> 次。`, `The top 1% (${fmt(topN)} packages) account for <b>${topShare(topN)}</b> of downloads. Median per package is <b>${number(median)}</b>.`)}</p>
+      ${
+        total
+          ? `<svg class="mx-lorenz" role="img" viewBox="0 0 446 226" aria-label="${explanation} Gini ${gini.toFixed(3)}">${ticks}
+        <path d="M40 196 L422 19" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 5" fill="none"/>
+        <polyline points="${path}" stroke="var(--mx-signal)" stroke-width="2.6" fill="none"/>
+        <text x="57" y="50" class="mx-gini">Gini ${gini.toFixed(3)}</text></svg>`
+          : `<p class="mx-note">${tr('下载总数为零，无法计算集中度。', 'No downloads to measure concentration.')}</p>`
+      }
+      <p class="mx-note">${explanation}</p>
+      <div class="mx-summary">${[1, 5, 10].map((p) => `<span>${tr(`前 ${p}%`, `Top ${p}%`)}<b>${topShare(Math.ceil((count * p) / 100))}</b></span>`).join('')}
+        <span>${tr('后 50%', 'Bottom 50%')}<b>${pct(prefix[Math.floor(count / 2)], total)}</b></span></div>
+      </div>`;
+  }
+  function authorRows() {
+    const sort = state.authors || 'value';
+    const rankedOwners = ranked(
+      [...owners].sort((a, b) => b[sort] - a[sort] || a.id.localeCompare(b.id)),
+      sort,
+    );
+    const rows = rankedOwners.slice(0, state.moreAuthors ? 15 : 6);
+    const pinned = active && rankedOwners.find((r) => r.item.id === lower(active.owner));
+    if (pinned && !rows.includes(pinned)) rows.push(pinned);
+    return `<div class="mx-owner-grid mx-labels"><span>#</span><span>${tr('作者', 'Owner')}</span><span>${headings.n}</span><span>${headings.value}</span><span>${tr('占比', 'Share')}</span></div>
+      ${rows
+        .map(
+          ({
+            item: r,
+            rank,
+          }) => `<button type="button" class="mx-owner-grid mx-owner${pinned?.item === r ? ' mx-picked' : ''}" data-mx-owner="${esc(r.id)}" title="${tr('查看作者名下的可比插件', 'See packages by this owner')}">
+        <span class="mx-pos">${fmt(rank)}</span><b>@${esc(r.display)} ↘</b><span>${fmt(r.n)}</span><strong>${fmt(r.value)}</strong><span>${pct(r.value, total)}</span></button>`,
+        )
+        .join('')}
+      ${rankedOwners.length > 6 ? `<button type="button" data-mx-action="authors" class="mx-more" aria-expanded="${!!state.moreAuthors}">${state.moreAuthors ? tr('收起 ↑', 'Show fewer ↑') : tr(`查看前 ${Math.min(15, rankedOwners.length)} 位 ↓`, `Top ${Math.min(15, rankedOwners.length)} ↓`)}</button>` : ''}`;
+  }
+  function authorPanel() {
+    const c = creators?.cohort_retention;
+    return `<div id="creators"><div class="head"><h2>${tr('作者排行', 'Creator rankings')}</h2>
+      <label>${tr('按', 'By')} <select id="mx-owner-sort">${options(
+        [
+          ['value', headings.value],
+          ['n', headings.n],
+        ],
+        state.authors || 'value',
+      )}</select></label></div>
+      <div class="mx-context"><strong>${label}</strong>${period}<span>${tr(`${fmt(owners.length)} 个作者账号`, `${fmt(owners.length)} owner accounts`)}</span></div>
+      <p class="mx-note">${tr('仅汇总可比包，点作者查看明细。高亮行是当前插件所属账号。', 'Only comparable packages are included. Select an owner to see their packages. Highlighting marks the current owner.')}</p>
+      <div id="mx-owner-rows">${authorRows()}</div>
+      ${
+        c?.oct22_owners_total
+          ? `<details><summary><b>${tr('全目录作者留存', 'Catalog owner retention')}</b><small>${esc(c.baseline_date)} – ${esc(c.current_date)}</small></summary>
+        <p class="mx-note">${tr(`这个观察使用整个目录。原有 ${fmt(c.oct22_owners_total)} 个账号中，${fmt(c.still_present_owners)} 个仍在目录，${fmt(c.active_retained_owners)} 个新增了插件或更新了版本，与下载口径无关。`, `Of ${fmt(c.oct22_owners_total)} original catalog accounts, ${fmt(c.still_present_owners)} remained and ${fmt(c.active_retained_owners)} added a plugin or updated one. This uses the whole catalog independently of downloads.`)}</p></details>`
+          : ''
+      }
+    </div>`;
+  }
+  const pageSize = 10;
+  const filters = {
+    all: tr('全部插件', 'All packages'),
+    threshold: tr('至少 500 次', '500+ downloads'),
+    lowStars: tr('下载 ≥1,500 且星标 <100', '1,500+ downloads and <100 stars'),
+    names: tr('去掉组织前缀后同名', 'Shared short names'),
+    skew: tr('两站合计 ≥30,000 且镜像占比 <4%', '30,000+ combined and <4% mirror share'),
+  };
+  const reset = () => Object.assign(state, { owner: '', category: '', task: '', scope: 'primary', filter: 'all', query: '', page: 0 });
+  function radarHeader() {
+    const tasksAvailable = [...taskCounts.keys()].sort((a, b) => taskCounts.get(b) - taskCounts.get(a));
+    const name = tr('搜索插件、包名或作者', 'Search plugins, packages or owners');
+    return `<div class="head"><div><h2>${tr('插件排行', 'Plugin rankings')}</h2>${meta}</div>${sourceSwitcher()}</div>
+      <div class="mx-filters">
+        <input id="mx-search" type="search" value="${esc(state.query)}" placeholder="${name}" aria-label="${name}" />
+        <select id="mx-cat" aria-label="${tr('目录类目', 'Directory category')}">${options([['', tr('全部类目', 'All categories')], ...[...byCategory.keys()].sort().map((k) => [k, catName(k)])], state.category)}</select>
+        ${tasksAvailable.length ? `<select id="mx-task" aria-label="${tr('产品赛道', 'Product track')}">${options([['', tr('全部赛道', 'All tracks')], ...tasksAvailable.map((id) => [id, tr(tasks[id].zh, tasks[id].en)])], state.task)}</select>` : ''}
+        <select id="mx-filter" aria-label="${tr('筛选条件', 'Filter')}">${options(Object.entries(filters), state.filter || 'all')}</select>
+        ${state.owner ? `<button type="button" data-mx-action="clearOwner">@${esc(state.owner)} ×</button>` : ''}
+        <button type="button" class="mx-link" data-mx-action="reset">${tr('重置', 'Reset')}</button>
+      </div>
+      <div id="mx-results"></div>`;
+  }
+  function radarRows() {
+    const filter = state.filter;
+    const channel = tasks[state.task]?.axis === 'channel';
+    const primaryOnly = !channel && state.scope !== 'all';
+    const isPrimary = p => (p.primary ?? p.tasks?.find(key => tasks[key]?.axis !== 'channel')) === state.task;
+    const scope = ordered.filter((p) => {
+      if (state.category && state.category !== category(p)) return false;
+      if (state.owner && state.owner !== lower(p.owner)) return false;
+      if (state.task && (!p.tasks?.includes(state.task) || (primaryOnly && !isPrimary(p)))) return false;
+      if (filter === 'threshold') return p[metric] >= 500;
+      if (filter === 'lowStars') return p[metric] >= 1500 && Number.isFinite(p.stars) && p.stars >= 0 && p.stars < 100;
+      if (filter === 'names') return shortCounts.get(shortName(p)) > 1;
+      if (filter === 'skew') return p.dlRaw >= 30000 && p.dlMirror / p.dlRaw < 0.04;
+      return true;
+    });
+    const query = lower(state.query).split(/\s+/).filter(Boolean);
+    const matches = ranked(scope, metric).filter(({ item: p }) => {
+      if (!query.length) return true;
+      const hay = lower([p.npm, p.name, p.title, '@' + p.owner, p.desc, p.descEn, p.hay].join(' '));
+      return query.every((term) => hay.includes(term));
+    });
+    const pages = Math.ceil(matches.length / pageSize);
+    state.page = Math.max(0, Math.min(state.page || 0, pages - 1));
+    const targetIndex = active && matches.findIndex(({ item: p }) => p.key === active.key);
+    const targetPage = targetIndex >= 0 ? Math.floor(targetIndex / pageSize) : null;
+    const pageRows = matches.slice(state.page * pageSize, (state.page + 1) * pageSize);
+    const selected = (key) => (metric === key ? ' mx-primary' : '');
+    const info = tr(
+      `按 ${label} 下载量排名，搜索保留筛选范围内的名次。`,
+      `Ranked by ${label} downloads. Search keeps ranks within the selected filters.`,
+    );
+    const msg = state.task
+      ? tr('仅统计已识别样本，含本机纠偏，可能遗漏其他包。','Only matched packages, including personal edits. Others may be missed.')
+      : '';
+    const scopeSelector = !state.task ? '' : channel ? tr('同使用方式', 'Shared channel')
+      : `<div class="seg scope11" role="group" aria-label="${tr('榜单范围', 'Ranking scope')}">${['primary','all'].map((mode) => {
+        const selected = (mode === 'primary') === primaryOnly;
+        return `<button type="button" data-mx-scope="${mode}" aria-pressed="${selected}" class="${selected ? 'active' : ''}">${mode === 'primary' ? tr('仅主赛道', 'Primary only') : tr('含次赛道', 'Include secondary')}</button>`;
+      }).join('')}</div>`;
+    const counts = query.length
+      ? tr(
+          `匹配 ${fmt(matches.length)} / ${fmt(scope.length)} 个包`,
+          `${fmt(matches.length)} of ${fmt(scope.length)} packages`,
+        )
+      : tr(`范围内 ${fmt(scope.length)} 个包`, `${fmt(scope.length)} packages in scope`);
+    const row = ({
+      item: p,
+      rank,
+    }) => `<button type="button" data-open-coord="${esc(p.key)}" class="mx-ranking-grid mx-row${p.key === activeKey ? ' mx-picked' : ''}" title="${tr('在工作台查看', 'View in workbench')}">
+        <span class="mx-pos">${fmt(rank)}</span>
+        <span class="mx-product"><b>${esc(titleOf(p))} ↗</b>
+        <small>${state.task && !channel && !isPrimary(p) ? tr('次赛道 · ', 'Secondary · ') : ''}${p.title ? `${esc(p.npm)} · ` : ''}@${esc(p.owner)} · ${esc(catName(category(p)))}${p.version ? ' · v' + esc(p.version) : ''}</small></span>
+        ${Object.entries(sources)
+          .map(([key, name]) => `<span class="mx-num${selected(key)}"><small>${name}</small>${fmt(p[key])}</span>`)
+          .join('')}
+        <span class="mx-num mx-stars"><small>★</small>${fmt(p.stars)}</span></button>`;
+    return `<div class="mx-rank-note">
+      ${scopeSelector}<span class="mx-note">${info} ${msg}</span>
+      <span class="mx-count" aria-live="polite">${counts}</span>
+      ${targetPage !== null && targetPage !== state.page ? `<button type="button" class="mx-link" data-mx-page="${targetPage}">${tr('定位当前插件', 'Locate selected plugin')}</button>` : ''}
+      </div><div class="mx-ranking-grid mx-labels"><span>#</span><span>${tr('插件与作者', 'Plugin and owner')}</span>${Object.entries(
+        sources,
+      )
+        .map(([key, name]) => `<span class="${selected(key)}">${name}${key === metric ? ' ↓' : ''}</span>`)
+        .join('')}<span>${tr('仓库星标', 'Repo stars')}</span></div>
+      ${pageRows.map(row).join('') || `<div class="mx-empty">${tr('没有匹配项，试试减少筛选条件。', 'No matches. Try removing a filter.')}</div>`}
+      ${
+        pages > 1
+          ? `<div class="mx-pagination"><button type="button" data-mx-page="0" ${!state.page ? 'disabled' : ''}>${tr('首页', 'First')}</button>
+        <button type="button" data-mx-page="${state.page - 1}" ${!state.page ? 'disabled' : ''}>${tr('上一页', 'Prev')}</button>
+        <label><input type="number" min="1" max="${pages}" id="mx-goto" value="${state.page + 1}" aria-label="${tr('页码', 'Page number')}"> / ${pages}</label>
+        <button type="button" data-mx-page="${state.page + 1}" ${state.page === pages - 1 ? 'disabled' : ''}>${tr('下一页', 'Next')}</button>
+        <button type="button" data-mx-page="${pages - 1}" ${state.page === pages - 1 ? 'disabled' : ''}>${tr('末页', 'Last')}</button></div>`
+          : ''
+      }`;
+  }
+  if (!count) {
+    root.innerHTML = `<div class="card panel">${tr('暂无同一时期的双渠道数据。', 'No packages with comparable data from both sources.')}</div>`;
+    root.onclick = root.oninput = root.onchange = root.onkeydown = null;
+    return;
+  }
+  root.innerHTML =
+    supply() +
+    `<section id="lorenz" class="card mx-panel">${concentration()}${authorPanel()}</section>` +
+    `<section id="radar" class="card panel">${radarHeader()}</section>`;
+  const get = (id) => root.querySelector('#' + id);
+  const updateRadar = () => {
+    get('mx-results').innerHTML = radarRows();
+  };
+  const jump = () => {
+    get('radar').innerHTML = radarHeader();
+    updateRadar();
+    get('radar').scrollIntoView({ block: 'start' });
+    get('radar').focus({ preventScroll: true });
+  };
+  function gotoPage(index) {
+    state.page = Number.isInteger(index) ? index : 0;
+    updateRadar();
+    get('radar').scrollIntoView({ block: 'start' });
+    const row = get('mx-results').querySelector('.mx-picked') || get('mx-results').querySelector('.mx-row');
+    row?.focus({ preventScroll: true });
+  }
+  updateRadar();
+  root.onclick = (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const d = button.dataset;
+    if (d.mxScope === 'primary' || d.mxScope === 'all') {
+      state.scope = d.mxScope;
+      state.page = 0;
+      updateRadar();
+      get('mx-results').querySelector('[data-mx-scope][aria-pressed="true"]')?.focus({preventScroll:true});
+    } else if (d.mxCat || d.mxOwner) {
+      reset();
+      if (d.mxCat) state.category = d.mxCat;
+      if (d.mxOwner) state.owner = d.mxOwner;
+      jump();
+    } else if (d.mxPage != null) {
+      gotoPage(Number(d.mxPage));
+    } else if (d.mxAction === 'reset' || d.mxAction === 'clearOwner') {
+      if (d.mxAction === 'reset') reset();
+      else {
+        state.owner = '';
+        state.page = 0;
+      }
+      jump();
+    } else if (d.mxAction === 'categories' || d.mxAction === 'authors') {
+      const byCat = d.mxAction === 'categories';
+      const key = byCat ? 'expanded' : 'moreAuthors';
+      state[key] = !state[key];
+      const node = get(byCat ? 'mx-category-rows' : 'mx-owner-rows');
+      node.innerHTML = byCat ? categoryRows() : authorRows();
+      node.querySelector('.mx-more')?.focus({ preventScroll: true });
+      if (!state[key]) node.closest('section').scrollIntoView({ block: 'start' });
+    }
+  };
+  root.oninput = (e) => {
+    if (e.target.id !== 'mx-search') return;
+    state.query = e.target.value;
+    state.page = 0;
+    updateRadar();
+  };
+  root.onchange = (e) => {
+    const field = {
+      'mx-cat-sort': 'sort',
+      'mx-owner-sort': 'authors',
+      'mx-cat': 'category',
+      'mx-task': 'task',
+      'mx-filter': 'filter',
+    }[e.target.id];
+    if (!field) return;
+    state[field] = e.target.value;
+    if (field === 'task') state.scope = 'primary';
+    if (field === 'sort') get('mx-category-rows').innerHTML = categoryRows();
+    else if (field === 'authors') get('mx-owner-rows').innerHTML = authorRows();
+    else {
+      state.page = 0;
+      updateRadar();
+    }
+  };
+  root.onkeydown = (e) => {
+    if (e.target.id === 'mx-goto' && e.key === 'Enter') {
+      e.preventDefault();
+      gotoPage(Math.floor(Number(e.target.value)) - 1);
+    }
+  };
+}

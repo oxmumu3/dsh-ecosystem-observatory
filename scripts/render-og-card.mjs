@@ -1,5 +1,5 @@
 import { existsSync, statSync } from 'node:fs';
-import { unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
@@ -8,6 +8,9 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import os from 'node:os';
 import { PROJECT_ROOT, readJson } from './lib/utils.mjs';
+
+import { gunzipSync } from 'node:zlib';
+import { makeUniverse } from './lib/universe.mjs';
 
 const require = createRequire(import.meta.url);
 const execFileAsync = promisify(execFile);
@@ -22,8 +25,21 @@ const LINUX_CHROME_CANDIDATES = [
   '/usr/bin/chromium',
 ].filter(Boolean);
 
-function buildOgHtml(data) {
-  const { funnel: f, meta, timeline, visibility, creators, blue_ocean_guide: bog } = data;
+async function loadUniverse({ snapshot_date, downloads_window }) {
+  const load = async key => JSON.parse(gunzipSync(await readFile(join(PROJECT_ROOT, 'data', key + '-index.json.gz'))));
+  const [coord, research] = await Promise.all([load('coord'), load('research')]);
+  if (coord.latest_date !== snapshot_date || research.date !== snapshot_date ||
+      research.window.start !== downloads_window.start || research.window.end !== downloads_window.end ||
+      coord.rows.length !== research.extra.length) throw new Error('Mismatched OG snapshot data');
+  const items = coord.rows.map(([name, , npm, category, , dlMirror], i) => {
+    const [dlNpm, status] = research.extra[i];
+    return { npmLower: (npm === '=' ? name : npm || '').toLowerCase(), cat: coord.cats[category], status, dlNpm, dlMirror };
+  });
+  return makeUniverse(items);
+}
+
+function buildOgHtml(data, items) {
+  const { funnel: f, meta, timeline } = data;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
@@ -31,7 +47,7 @@ function buildOgHtml(data) {
   const pct = (n, base) => (base > 0 ? (100 * n / base).toFixed(1) + '%' : '0.0%');
   const day = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
 
-  const pts = (timeline?.points || []).filter((p) => Number.isFinite(p.market_index_count));
+  const pts = (timeline?.points || []).filter((p) => !p.is_npm_proxy && Number.isFinite(p.market_index_count));
   const first = pts[0] || { date: meta.snapshot_date, market_index_count: f.market_index_count, is_npm_proxy: false };
   const last = pts.at(-1) || first;
   const vals = pts.map((p) => p.market_index_count);
@@ -69,53 +85,13 @@ function buildOgHtml(data) {
     return `<circle cx="${x(p).toFixed(1)}" cy="${y(p).toFixed(1)}" r="${isLast ? 4.6 : 3}" stroke="#0068D6" stroke-width="2" fill="${p.is_npm_proxy ? '#FFFFFF' : '#0068D6'}"/>`;
   }).join('');
 
-  const activeCount = visibility?.effective_plugins_count ?? 0;
-  const activePct = Number.isFinite(visibility?.effective_plugins_pct)
-    ? `${visibility.effective_plugins_pct.toFixed(1)}%`
-    : pct(activeCount, f.market_index_count);
-  const ownerCount = creators?.unique_owners ?? 0;
-
+  const total = items.reduce((n, p) => n + p.dlNpm, 0);
+  const over = items.filter(p => p.dlNpm >= 500).length;
   const strata = [
-    {
-      label: 'GitHub Topic',
-      value: fmt(f.github_topic_raw),
-      barPct: 100,
-      color: '#18181B',
-      sub: 'topic:dsh-plugin raw',
-      pill: 'Raw baseline',
-      pillBg: '#F4F4F5',
-      pillFg: '#3F3F46',
-    },
-    {
-      label: 'Community Catalog',
-      value: fmt(f.community_total),
-      barPct: Math.min(100, (100 * f.community_total) / Math.max(1, f.github_topic_raw)),
-      color: '#0068D6',
-      sub: `${fmt(ownerCount)} creators indexed`,
-      pill: `${pct(f.community_total, f.github_topic_raw)} of topic`,
-      pillBg: 'rgba(0,104,214,0.08)',
-      pillFg: '#0068D6',
-    },
-    {
-      label: 'Installable npm',
-      value: fmt(f.market_index_count),
-      barPct: Math.min(100, (100 * f.market_index_count) / Math.max(1, f.community_total)),
-      color: '#0D7A6B',
-      sub: 'format:1 standard registry',
-      pill: `${pct(f.market_index_count, f.community_total)} of catalog`,
-      pillBg: 'rgba(13,122,107,0.08)',
-      pillFg: '#0D7A6B',
-    },
-    {
-      label: 'Active ≥500',
-      value: fmt(activeCount),
-      barPct: Math.min(100, Number.parseFloat(activePct) || 0),
-      color: '#067647',
-      sub: '30d npmmirror ≥500',
-      pill: `${activePct} active`,
-      pillBg: 'rgba(6,118,71,0.08)',
-      pillFg: '#067647',
-    },
+    { label: 'Catalog entries', value: fmt(f.community_total), sub: 'Includes listings without npm packages', pill: 'Community' },
+    { label: 'Matched packages', value: fmt(items.length), sub: 'Unique names with both feeds aligned', pill: 'Same dates' },
+    { label: '30-day downloads', value: fmt(total), sub: 'Registry counts in the catalog snapshot', pill: 'npm' },
+    { label: 'Packages with ≥500', value: fmt(over), sub: 'Share of matched packages · npm only', pill: pct(over, items.length) },
   ];
 
   const growthPct = first.market_index_count > 0
@@ -123,14 +99,21 @@ function buildOgHtml(data) {
     : '0.0';
   const growthSign = last.market_index_count >= first.market_index_count ? '+' : '';
 
-  const blueTracks = (bog?.blue_categories || []).slice(0, 4);
-  const maxBlueRatio = Math.max(1.5, ...blueTracks.map((c) => c.ratio_mirror_ex_top3 || c.ratio_mirror || 1));
+  const categories = new Map();
+  for (const p of items) {
+    if (p.ambiguous) continue;
+    const row = categories.get(p.cat) || { category: p.cat, downloads: 0, count: 0 };
+    row.count++;
+    row.downloads += p.dlNpm;
+    categories.set(p.cat, row);
+  }
+  const leaders = [...categories.values()].sort((a, b) => b.downloads - a.downloads).slice(0, 4);
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>DSH Ecosystem Observatory</title>
+<title>DSH Plugin Observatory</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -244,18 +227,6 @@ function buildOgHtml(data) {
     color: #09090B;
     margin: 8px 0 10px;
   }
-  .track {
-    height: 5px;
-    background: #F4F4F5;
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 7px;
-  }
-  .track > i {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-  }
   .kpi-sub {
     font-size: 12.5px;
     color: #71717A;
@@ -309,22 +280,22 @@ function buildOgHtml(data) {
     font-weight: 600;
     fill: #09090B;
   }
-  .blue-list {
+  .category-list {
     display: flex;
     flex-direction: column;
     justify-content: center;
     flex: 1;
     margin-top: 8px;
   }
-  .blue-row {
+  .category-row {
     display: grid;
-    grid-template-columns: 154px 1fr auto;
+    grid-template-columns: 145px 1fr 70px;
     align-items: center;
     gap: 12px;
-    padding: 11px 0;
+    padding: 6px 0;
     border-bottom: 1px solid #F0F0F2;
   }
-  .blue-row:last-child {
+  .category-row:last-child {
     border-bottom: 0;
   }
   .cat-name {
@@ -371,10 +342,10 @@ function buildOgHtml(data) {
       <div>
         <div class="brand-row">
           <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path fill="#09090B" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-          <h1>DSH Ecosystem Observatory</h1>
-          <span class="pill" style="background:rgba(0,104,214,0.08);color:#0068D6"><i class="dot" style="background:#0068D6"></i>Creator BI &amp; Supply-Demand</span>
+          <h1>DSH Plugin Observatory</h1>
+          <span class="pill" style="background:rgba(0,104,214,0.08);color:#0068D6"><i class="dot" style="background:#0068D6"></i>V11 · Flash + Pro</span>
         </div>
-        <p class="subtitle">Independent DeepSeek Harness plugin catalog analytics · Category distribution, milestone ladder &amp; 0.3.x readiness</p>
+        <p class="subtitle">Independent DeepSeek Harness catalog · Review the evidence behind peer groups and compare downloads over the same 30 days.</p>
       </div>
       <div class="meta-right">
         <span class="pill mono" style="background:#F4F4F5;color:#09090B">Snapshot ${esc(meta.snapshot_date)}</span>
@@ -387,11 +358,10 @@ function buildOgHtml(data) {
       <article class="kpi">
         <div class="kpi-top">
           <span class="kpi-label">${esc(s.label)}</span>
-          <span class="pill" style="background:${s.pillBg};color:${s.pillFg};padding:2px 8px;font-size:11.5px">${esc(s.pill)}</span>
+          <span class="pill" style="background:#EFF6FF;color:#0056B3;padding:2px 8px;font-size:11.5px">${esc(s.pill)}</span>
         </div>
         <div class="kpi-val">${esc(s.value)}</div>
         <div>
-          <div class="track"><i style="width:${s.barPct.toFixed(1)}%;background:${s.color}"></i></div>
           <div class="kpi-sub">${esc(s.sub)}</div>
         </div>
       </article>`).join('')}
@@ -401,10 +371,10 @@ function buildOgHtml(data) {
       <div class="pane-left">
         <div>
           <div class="pane-head">
-            <span class="pane-title">Installable npm Catalog Trajectory</span>
+            <span class="pane-title">npm market index entries</span>
             <span class="pill mono" style="background:rgba(0,104,214,0.08);color:#0068D6">${growthSign}${growthPct}% since ${esc(first.date)}</span>
           </div>
-          <p class="pane-note">${first.is_npm_proxy ? 'Anchored to npm proxy baseline' : 'Observed daily snapshots'} · Hatched spans &amp; dashed bridges mark uninterpolated data gaps</p>
+          <p class="pane-note">Index size over time · Striped areas mark days without snapshots.</p>
         </div>
         <svg class="chart" viewBox="0 0 616 158">
           <defs>
@@ -424,23 +394,22 @@ function buildOgHtml(data) {
       <div class="pane-right">
         <div>
           <div class="pane-head">
-            <span class="pane-title">Blue-Ocean Track Signals</span>
-            <span class="pill" style="background:rgba(13,122,107,0.08);color:#0D7A6B"><i class="dot" style="background:#0D7A6B"></i>Ex-Top3 ≥ 0.70×</span>
+            <span class="pane-title">Top categories by downloads</span>
+            <span class="pill" style="background:rgba(13,122,107,0.08);color:#0D7A6B"><i class="dot" style="background:#0D7A6B"></i>npm · 30 days</span>
           </div>
-          <p class="pane-note">Tracks with >1.1× demand/supply and healthy non-head depth</p>
+          <p class="pane-note">Share of all matched downloads · Cross-listings excluded from ranks</p>
         </div>
-        <div class="blue-list">
-          ${blueTracks.map((c) => {
-            const exRatio = Number.isFinite(c.ratio_mirror_ex_top3) ? c.ratio_mirror_ex_top3 : c.ratio_mirror;
-            const barW = Math.min(100, Math.max(14, (100 * exRatio) / maxBlueRatio));
+        <div class="category-list">
+          ${leaders.map((c) => {
+            const barW = 100 * c.downloads / Math.max(1, leaders[0].downloads);
             return `
-            <div class="blue-row">
+            <div class="category-row">
               <div>
                 <div class="cat-name mono">${esc(c.category)}</div>
-                <div class="cat-meta">${fmt(c.count)} plugins · ${Number(c.active_500_pct ?? 0).toFixed(1)}% ≥500</div>
+                <div class="cat-meta">${fmt(c.downloads)} downloads</div>
               </div>
               <div class="ratio-bar"><i style="width:${barW.toFixed(1)}%"></i></div>
-              <span class="pill mono" style="background:rgba(13,122,107,0.08);color:#0D7A6B;padding:2px 9px;font-size:11.5px">${Number(exRatio).toFixed(2)}×</span>
+              <span class="pill mono" style="background:rgba(13,122,107,0.08);color:#0D7A6B;padding:2px 9px;font-size:11.5px">${pct(c.downloads, total)}</span>
             </div>`;
           }).join('')}
         </div>
@@ -448,7 +417,7 @@ function buildOgHtml(data) {
     </section>
 
     <footer>
-      <span>30d rolling downloads (${esc(meta.downloads_window.start)} – ${esc(meta.downloads_window.end)}) · Inline Plugin BI · 5-Rung Ladder · Zero-Key DSH Handoff</span>
+      <span>npm registry · ${esc(meta.downloads_window.start)} – ${esc(meta.downloads_window.end)} UTC · Counts may include automated downloads.</span>
       <strong>awesome-dsh-plugin.com · npm · GitHub</strong>
     </footer>
   </main>
@@ -483,13 +452,22 @@ async function renderWithLinuxChrome(html, outPath) {
 }
 
 async function main() {
+  const data = await readJson(join(PROJECT_ROOT, 'data/observatory-latest.json'));
+  const html = buildOgHtml(data, await loadUniverse(data.meta));
+  if (process.argv.includes('--html-only')) {
+    const dir = join(PROJECT_ROOT, '.local');
+    await mkdir(dir, { recursive: true });
+    const preview = join(dir, 'og-preview.html');
+    await writeFile(preview, html, 'utf8');
+    console.log(JSON.stringify({ ok: true, preview }));
+    return;
+  }
+
   if (process.env.CODEX_SANDBOX) {
     console.error('Refusing headless shell launch inside CODEX_SANDBOX.');
     process.exit(78);
   }
 
-  const data = await readJson(join(PROJECT_ROOT, 'data/observatory-latest.json'));
-  const html = buildOgHtml(data);
   const outPath = join(PROJECT_ROOT, 'docs/og-card.png');
 
   if (existsSync(SAFE_SHELL) && existsSync(PUPPETEER_CORE)) {
