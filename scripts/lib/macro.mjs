@@ -60,27 +60,12 @@ export function renderMacro({
       if (Object.hasOwn(tasks, task)) taskCounts.set(task, (taskCounts.get(task) || 0) + 1);
     }
   }
-  const oceanTier = (r) => {
-    if (!r || !r.n || !total || !count) return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
-    const globalMean = total / count;
-    const ratio = (r.value / total) / (r.n / count);
-    const exRatio = r.tail != null && globalMean > 0 ? r.tail / globalMean : null;
-    if (ratio >= 1.35 && (exRatio === null || exRatio < 0.70))
-      return { id: 'head_monopoly', zh: '巨头主导', en: 'Head-led', cls: 'is-head' };
-    if ((exRatio !== null && exRatio >= 0.70) || (ratio >= 1.15 && r.n < 700 && (exRatio === null || exRatio >= 0.55)))
-      return { id: 'blue_gap', zh: '蓝海机会', en: 'Blue ocean', cls: 'is-blue' };
-    if (r.n < 30)
-      return { id: 'early_niche', zh: '早期细分', en: 'Early niche', cls: 'is-bal' };
-    if ((r.n >= 650 && (ratio < 0.85 || (exRatio ?? 0) < 0.50)) || (ratio < 0.65 && (exRatio ?? 0) < 0.45))
-      return { id: 'red_crowded', zh: '红海拥挤', en: 'Crowded', cls: 'is-red' };
-    return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
-  };
   const buildGroup = (cat, list, labelText = catName(cat)) => {
     const n = list.length;
     const value = sum(list),
       top = sum(list.slice(0, 3));
     const tail = n > 3 ? (value - top) / (n - 3) : null;
-    const g = {
+    return {
       cat,
       label: labelText,
       n,
@@ -90,8 +75,6 @@ export function renderMacro({
       median: (list[Math.floor(n / 2)][metric] + list[Math.floor((n - 1) / 2)][metric]) / 2,
       tail,
     };
-    g.ocean = cat === '~' ? null : oceanTier(g);
-    return g;
   };
   // The source order within each group is descending, just like ordered.
   const categories = [...byCategory].map(([cat, list]) => buildGroup(cat, list, catName(cat)));
@@ -105,15 +88,27 @@ export function renderMacro({
   );
   let activeDim = state.supplyDim === 'task' && taskGroups.length >= 2 ? 'task' : 'cat';
   let activeGroups = activeDim === 'task' ? taskGroups : categories;
-  const activePrimaryTask = active
-    ? (active.primary ?? active.tasks?.find((k) => tasks[k]?.axis !== 'channel'))
-    : null;
-  const owners = [...byOwner].map(([id, list]) => ({
-    id,
-    display: list[0].owner,
-    n: list.length,
-    value: sum(list),
-  }));
+  const owners = [...byOwner].map(([id, list]) => {
+    const value = sum(list);
+    const topPkg = list[0]?.[metric] || 0;
+    const cr1 = value > 0 ? topPkg / value : 0;
+    const strat =
+      list.length === 1
+        ? { zh: '单品', en: 'Solo', cls: 'is-solo' }
+        : cr1 >= 0.75
+          ? { zh: '单爆旗舰', en: 'Flagship', cls: 'is-flag' }
+          : list.length >= 3 && cr1 < 0.55
+            ? { zh: '矩阵连发', en: 'Portfolio', cls: 'is-port' }
+            : { zh: '多品均衡', en: 'Multi', cls: 'is-bal' };
+    return {
+      id,
+      display: list[0].owner,
+      n: list.length,
+      value,
+      cr1,
+      strat,
+    };
+  });
   function ranked(list, sortKey) {
     let rank = 0;
     return list.map((item, i) => {
@@ -143,113 +138,15 @@ export function renderMacro({
     median: tr('中位数', 'Median'),
     tail: tr('去前三均值', 'Mean excl. top 3'),
   };
-  function renderQuadrant15(groupList, isTask) {
-    const pts = groupList.filter((g) => g.cat !== '~' && g.n > 0 && Math.max(g.tail ?? 0, g.median ?? 0) > 0);
-    if (pts.length < 4 || !total || !count) return '';
-    const yOf = (g) => Math.max(1, g.tail ?? g.median);
-    const lxMin = Math.log10(Math.max(1, Math.min(...pts.map((g) => g.n)))) - 0.14;
-    const lxMax = Math.log10(Math.max(2, Math.max(...pts.map((g) => g.n)))) + 0.14;
-    const lyVals = pts.map((g) => Math.log10(yOf(g)));
-    const lyMin = Math.min(...lyVals) - 0.16;
-    const lyMax = Math.max(...lyVals) + 0.16;
-    const left = 68,
-      right = 856,
-      top = 28,
-      bottom = 256;
-    const px = (n) => left + ((Math.log10(Math.max(1, n)) - lxMin) / Math.max(0.1, lxMax - lxMin)) * (right - left);
-    const py = (v) => bottom - ((Math.log10(Math.max(1, v)) - lyMin) / Math.max(0.1, lyMax - lyMin)) * (bottom - top);
-    const sortedNs = [...pts].map((g) => g.n).sort((a, b) => a - b);
-    const midN = sortedNs[Math.floor(sortedNs.length / 2)];
-    const globalMean = total / count;
-    const refYVal = Math.max(10 ** lyMin, Math.min(10 ** lyMax, globalMean * 0.70));
-    const cxMid = px(midN);
-    const cyMid = py(refYVal);
-    const maxVal = Math.max(...pts.map((g) => g.value), 1);
-    const colOf = (id) =>
-      id === 'blue_gap'
-        ? 'var(--signal-teal)'
-        : id === 'red_crowded'
-          ? 'var(--signal-amber)'
-          : id === 'head_monopoly'
-            ? 'var(--muted)'
-            : 'var(--signal-blue)';
-    const curKey = isTask ? activePrimaryTask : active ? category(active) : null;
-    const bubbles = [...pts]
-      .sort((a, b) => b.value - a.value)
-      .map((g) => {
-        const cx = px(g.n);
-        const cy = py(yOf(g));
-        const r = 6 + 16 * Math.sqrt(g.value / maxVal);
-        const isCurrent = curKey && g.cat === curKey;
-        const fillCol = colOf(g.ocean?.id);
-        const oceanLabel = g.ocean ? tr(g.ocean.zh, g.ocean.en) : '';
-        const info = `${g.label} (${oceanLabel})\n${tr('包数', 'Packages')} ${fmt(g.n)} · ${tr('下载', 'Pulls')} ${fmt(g.value)}\n${g.tail != null ? tr('去前三均值', 'Mean ex-top3') : tr('中位数', 'Median')} ${number(yOf(g))}`;
-        const attr = isTask ? `data-mx-task="${esc(g.cat)}"` : `data-mx-cat="${esc(g.cat)}"`;
-        return { g, cx, cy, r, isCurrent, svg: `<circle class="bub-pt${isCurrent ? ' is-current15' : ''}" ${attr} cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fillCol}" fill-opacity="${isCurrent ? '0.92' : '0.68'}" stroke="${isCurrent ? 'var(--ink)' : 'var(--sheet)'}" stroke-width="${isCurrent ? '2.2' : '1.4'}" tabindex="0" role="button" data-tip="${esc(info)}" aria-label="${esc(info)}"/>` };
-      });
-    // Pick high-signal labels and avoid overlaps
-    const labelSet = new Set();
-    const want = [
-      ...bubbles.filter((b) => b.isCurrent),
-      ...bubbles.slice(0, 4),
-      ...bubbles.filter((b) => b.g.ocean?.id === 'blue_gap').slice(0, 3),
-      ...[...bubbles].sort((a, b) => b.g.n - a.g.n).slice(0, 2),
-    ];
-    for (const b of want) if (labelSet.size < 10) labelSet.add(b.g.cat);
-    const placed = [];
-    const labelsSvg = [];
-    for (const b of bubbles) {
-      if (!labelSet.has(b.g.cat)) continue;
-      const anchor = b.cx > right - 95 ? 'end' : 'start';
-      const lx = anchor === 'end' ? b.cx - b.r - 5 : b.cx + b.r + 5;
-      const ly = Math.max(top + 12, Math.min(bottom - 6, b.cy + 4));
-      const boxLeft = anchor === 'end' ? lx - 72 : lx;
-      if (placed.some((p) => Math.abs(p.x - boxLeft) < 72 && Math.abs(p.y - ly) < 15)) continue;
-      placed.push({ x: boxLeft, y: ly });
-      const short = Array.from(b.g.label).length > 10 ? Array.from(b.g.label).slice(0, 9).join('') + '…' : b.g.label;
-      labelsSvg.push(`<text class="mx-bub-lbl15${b.isCurrent ? ' is-cur' : ''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}">${esc(short)}</text>`);
-    }
-    const xTicks = [...new Set([Math.min(...sortedNs), midN, Math.max(...sortedNs)])];
-    const yMinV = Math.min(...pts.map(yOf));
-    const yMaxV = Math.max(...pts.map(yOf));
-    const yTicks = [yMinV, yMaxV];
-    if (Math.abs(py(refYVal) - py(yMinV)) >= 24 && Math.abs(py(refYVal) - py(yMaxV)) >= 24) {
-      yTicks.splice(1, 0, refYVal);
-    }
-    return `<div class="mx-quad-wrap15">
-      <div class="mx-quad-head15">
-        <span>${tr('红蓝海四象限（横轴：供给包数 · 纵轴：去前三单包均值 · 气泡面积：总下载）', 'Red/Blue Ocean quadrant (X: packages · Y: mean ex-top3 · size: pulls)')}</span>
-        <div class="mx-quad-legend15">
-          <span><i style="background:var(--signal-teal)"></i>${tr('蓝海机会', 'Blue ocean')}</span>
-          <span><i style="background:var(--signal-blue)"></i>${tr('供需均衡 / 早期细分', 'Balanced / Niche')}</span>
-          <span><i style="background:var(--muted)"></i>${tr('巨头主导', 'Head-led')}</span>
-          <span><i style="background:var(--signal-amber)"></i>${tr('红海拥挤', 'Crowded')}</span>
-        </div>
-      </div>
-      <svg class="mx-quad-svg15" viewBox="0 0 880 306" width="100%" role="img" aria-label="${esc(tr('赛道供需四象限气泡图', 'Supply and demand quadrant chart'))}">
-        <rect x="${left}" y="${top}" width="${(cxMid - left).toFixed(1)}" height="${(cyMid - top).toFixed(1)}" fill="var(--tint-teal)" fill-opacity="0.45"/>
-        <rect x="${cxMid.toFixed(1)}" y="${cyMid.toFixed(1)}" width="${(right - cxMid).toFixed(1)}" height="${(bottom - cyMid).toFixed(1)}" fill="var(--tint-amber)" fill-opacity="0.38"/>
-        <rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" fill="none" stroke="var(--line)" stroke-width="1"/>
-        <line x1="${cxMid.toFixed(1)}" y1="${top}" x2="${cxMid.toFixed(1)}" y2="${bottom}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-        <line x1="${left}" y1="${cyMid.toFixed(1)}" x2="${right}" y2="${cyMid.toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-        <text x="${left + 10}" y="${top + 16}" class="mx-q-tag is-teal">${tr('蓝海机会区 · 供给少 / 去头部均值高', 'Blue Ocean · Low supply / high tail mean')}</text>
-        <text x="${right - 10}" y="${top + 16}" text-anchor="end" class="mx-q-tag">${tr('高景气主航道', 'High-demand main lane')}</text>
-        <text x="${left + 10}" y="${bottom - 8}" class="mx-q-tag">${tr('早期细分利基', 'Early niche')}</text>
-        <text x="${right - 10}" y="${bottom - 8}" text-anchor="end" class="mx-q-tag is-amber">${tr('红海拥挤区 · 供给扎堆 / 均值偏低', 'Crowded Red Ocean · High supply / low tail')}</text>
-        ${xTicks.map((xv) => `<text x="${px(xv).toFixed(1)}" y="${bottom + 18}" text-anchor="middle" class="axis">${fmt(xv)}</text>`).join('')}
-        ${yTicks.map((yv) => `<text x="${left - 8}" y="${(py(yv) + 4).toFixed(1)}" text-anchor="end" class="axis">${fmt(Math.round(yv))}</text>`).join('')}
-        <text x="${(left + right) / 2}" y="299" text-anchor="middle" class="axis">${tr('赛道内可比包数量（越靠右越拥挤 · 对数刻度）', 'Comparable packages in track (log scale)')}</text>
-        ${bubbles.map((b) => b.svg).join('')}
-        ${labelsSvg.join('')}
-      </svg>
-    </div>`;
-  }
   function categoryRows() {
     const sort = state.sort || 'value';
     const isTask = activeDim === 'task';
     const sorted = [...activeGroups].sort((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1) || a.cat.localeCompare(b.cat));
     const rows = ranked(sorted, sort);
     const shown = state.expanded ? rows : rows.slice(0, 6);
+    const activePrimaryTask = active
+      ? (active.primary ?? active.tasks?.find((k) => tasks[k]?.axis !== 'channel'))
+      : null;
     const pinnedKey = isTask ? activePrimaryTask : active ? category(active) : null;
     const pinned = rows.find((x) => pinnedKey && x.item.cat === pinnedKey);
     if (pinned && !shown.includes(pinned)) shown.push(pinned);
@@ -264,12 +161,9 @@ export function renderMacro({
       <span class="mx-key">${tr('下载占比 / 包数占比', 'Download / package share')}</span><span>${headings.median}</span><span>${top3}</span><span>${mean}</span><span>${headings.tail}</span></div>
       ${shown
         .map(({ item: r, rank }) => {
-          const oceanPill = r.ocean
-            ? `<span class="ocean-pill ${r.ocean.cls}">${tr(r.ocean.zh, r.ocean.en)}</span>`
-            : '';
           const drillAttr = isTask ? `data-mx-task="${esc(r.cat)}"` : `data-mx-cat="${esc(r.cat)}"`;
           return `<button type="button" class="mx-cat-grid mx-cat${pinned?.item === r ? ' mx-picked' : ''}" ${drillAttr} title="${tr('查看该赛道插件排名', 'See packages in group')}">
-        <span class="mx-name"><span class="mx-pos">${r[sort] == null ? '—' : rank}</span><b>${esc(r.label)} ↘</b>${oceanPill}${pinned?.item === r ? `<small>${tr('当前', 'Selected')}</small>` : ''}</span>
+        <span class="mx-name"><span class="mx-pos">${r[sort] == null ? '—' : rank}</span><b>${esc(r.label)}</b>${pinned?.item === r ? `<small>${tr('当前', 'Selected')}</small>` : ''}</span>
         ${col(headings.n, fmt(r.n), 'mx-n')}${col(headings.value, fmt(r.value), 'mx-strong')}
         <span class="mx-pairs">${pair(r.value, total, 'mx-dl')}${pair(r.n, count, 'mx-pkg')}</span>
         ${col(headings.median, number(r.median))}${col(top3, r.n >= 3 ? pct(r.top, r.value) : '—')}${col(mean, number(r.mean))}${col(headings.tail, number(r.tail))}
@@ -279,18 +173,6 @@ export function renderMacro({
       ${rows.length > 6 ? `<button type="button" class="mx-more" data-mx-action="categories" aria-expanded="${!!state.expanded}">${state.expanded ? tr('收起 ↑', 'Show fewer ↑') : tr(`展开全部 ${fmt(rows.length)} 组 ↓`, `All ${fmt(rows.length)} groups ↓`)}</button>` : ''}`;
   }
   function supply() {
-    const statement =
-      metric === 'dlRaw'
-        ? tr(
-            '官方源与镜像站相加，同一用户可能重复下载。',
-            'The two registries are added. A user may appear more than once.',
-          )
-        : metric === 'dlNpm'
-          ? tr('只计 npm 官方源，不含镜像站记录。', 'Only npm registry downloads are counted.')
-          : tr(
-              '只计 npmmirror 镜像站，未扣除自动下载。',
-              'Only npmmirror downloads are counted, including automated requests.',
-            );
     const dimSeg =
       taskGroups.length >= 2
         ? `<div class="seg mx-dim-seg15" id="mx-dim-seg" role="group" aria-label="${tr('供需分组维度', 'Grouping dimension')}">
@@ -299,14 +181,11 @@ export function renderMacro({
           </div>`
         : '';
     return `<section class="card panel" id="supply">
-      <div class="head"><div><h2>${tr('赛道供需与红蓝海定位', 'Category supply vs. demand')}</h2>${meta}${active ? `<p class="mx-anchor"><b>${esc(titleOf(active))}</b> <span>${tr('在本次快照中计入', 'contributes')} <strong>${fmt(active[metric])}</strong> ${tr('次下载', 'downloads')}</span></p>` : ''}</div>${sourceSwitcher()}</div>
-      <p class="guide15"><span class="guide-tag15">${tr('怎么看', 'How to read')}</span>${tr('先看气泡位置：左上角是「供给少 + 去前三均值高」的蓝海机会区，右下角是红海拥挤区；点击任意气泡或表格行即可直钻淘金榜。', 'Top-left bubbles mark blue oceans (low supply, strong ex-top-3 mean); bottom-right marks crowded red oceans. Click any bubble or row to filter the explorer below.')}</p>
+      <div class="head"><div><h2>${tr('目录类目与供需明细', 'Category supply vs. demand')}</h2>${meta}${active ? `<p class="mx-anchor"><b>${esc(titleOf(active))}</b> <span>${tr('在本次快照中计入', 'contributes')} <strong>${fmt(active[metric])}</strong> ${tr('次下载', 'downloads')}</span></p>` : ''}</div>${sourceSwitcher()}</div>
       <div class="mx-toolbar"><div class="row">${dimSeg}<span class="mx-legend"><span class="mx-dl">${tr('下载占比', 'Download share')}</span><span class="mx-pkg">${tr('包数占比', 'Package share')}</span></span></div>
         <label>${tr('排序', 'Sort')} <select id="mx-cat-sort">${options(Object.entries(headings), state.sort || 'value')}</select></label>
       </div>
-      <div id="mx-quadrant">${renderQuadrant15(activeGroups, activeDim === 'task')}</div>
       <div id="mx-category-rows">${categoryRows()}</div>
-      <p class="mx-note mx-foot-note15">${statement} ${tr('仅比较两站日期一致的包，按 npm 包名去重。去前三均值剔除该类下载最多的三个包；目录类目来自 catalog，真实任务赛道按主任务归组。', 'One row per npm package observed on both registries over the same period. Adjusted mean excludes the top 3 packages. Click any row to view its leaderboard.')}</p>
     </section>`;
   }
   function concentration() {
@@ -372,15 +251,15 @@ export function renderMacro({
           ({
             item: r,
             rank,
-          }) => `<button type="button" class="mx-owner-grid mx-owner${pinned?.item === r ? ' mx-picked' : ''}" data-mx-owner="${esc(r.id)}" title="${tr('查看作者名下的可比插件', 'See packages by this owner')}">
-        <span class="mx-pos">${fmt(rank)}</span><b>@${esc(r.display)} ↘</b><span>${fmt(r.n)}</span><strong>${fmt(r.value)}</strong><span>${pct(r.value, total)}</span></button>`,
+          }) => `<button type="button" class="mx-owner-grid mx-owner${pinned?.item === r ? ' mx-picked' : ''}" data-mx-owner="${esc(r.id)}" title="${tr('查看作者打法与全部作品', 'Inspect creator portfolio')}">
+        <span class="mx-pos">${fmt(rank)}</span><span class="mx-owner-id16"><b>@${esc(r.display)}</b><em class="mx-strat16 ${r.strat.cls}">${tr(r.strat.zh, r.strat.en)}</em></span><span>${fmt(r.n)}</span><strong>${fmt(r.value)}</strong><span>${pct(r.value, total)}</span></button>`,
         )
         .join('')}
       ${rankedOwners.length > 6 ? `<button type="button" data-mx-action="authors" class="mx-more" aria-expanded="${!!state.moreAuthors}">${state.moreAuthors ? tr('收起 ↑', 'Show fewer ↑') : tr(`查看前 ${Math.min(15, rankedOwners.length)} 位 ↓`, `Top ${Math.min(15, rankedOwners.length)} ↓`)}</button>` : ''}`;
   }
   function authorPanel() {
     const c = creators?.cohort_retention;
-    return `<div id="creators"><div class="head"><h2>${tr('高产与头部创作者', 'Creator rankings')}</h2>
+    return `<div id="creators"><div class="head"><h2>${tr('头部创作者与打法画像', 'Creator rankings & archetypes')}</h2>
       <label>${tr('按', 'By')} <select id="mx-owner-sort">${options(
         [
           ['value', headings.value],
@@ -389,7 +268,7 @@ export function renderMacro({
         state.authors || 'value',
       )}</select></label></div>
       <div class="mx-context"><strong>${label}</strong>${period}<span>${tr(`${fmt(owners.length)} 个作者账号`, `${fmt(owners.length)} owner accounts`)}</span></div>
-      <p class="mx-note">${tr('点任意作者可筛选其名下全部可比插件；全目录超七成作者目前仅发布过 1 款作品。', 'Select any owner to inspect all their comparable packages; over 70% of catalog authors have published a single plugin.')}</p>
+      <p class="mx-note">${tr('点任意作者打开组合档案：看他是「单爆旗舰」还是「矩阵连发」、更新频率与 0.3.x 跟进率。', 'Click any creator to inspect their portfolio archetype (flagship vs. serial shipper), update cadence, and 0.3.x readiness.')}</p>
       <div id="mx-owner-rows">${authorRows()}</div>
       ${
         c?.oct22_owners_total
@@ -411,8 +290,8 @@ export function renderMacro({
   function radarHeader() {
     const tasksAvailable = [...taskCounts.keys()].sort((a, b) => taskCounts.get(b) - taskCounts.get(a));
     const name = tr('搜索插件、包名或作者', 'Search plugins, packages or owners');
-    return `<div class="head"><div><h2>${tr('全量可比插件淘金榜', 'Plugin explorer & rankings')}</h2>${meta}</div></div>
-      <p class="guide15"><span class="guide-tag15">${tr('怎么用', 'How to use')}</span>${tr('按「产品赛道」找同行，或在筛选框选「下载 ≥1,500 且星标 <100」捕捉水下刚需黑马；点任意插件即可送回顶部体检台深度对标。', 'Filter by product track or choose "1,500+ downloads & <100 stars" to spot quiet high-utility dark horses. Click any row to load it into the top workbench.')}</p>
+    return `<div class="head"><div><h2>${tr('全量可比插件淘金榜', 'Plugin explorer & rankings')}</h2>${meta}</div>${sourceSwitcher()}</div>
+      <p class="guide15"><span class="guide-tag15">${tr('怎么用', 'How to use')}</span>${tr('按「产品赛道」找同行，或在筛选框选「下载 ≥1,500 且星标 <100」捕捉水下刚需黑马；点任意插件即可切回「我的数据」深度体检。', 'Filter by product track or choose "1,500+ downloads & <100 stars" to spot quiet high-utility dark horses. Click any row to open it in My Plugin.')}</p>
       <div class="mx-filters">
         <input id="mx-search" type="search" value="${esc(state.query)}" placeholder="${name}" aria-label="${name}" />
         <select id="mx-cat" aria-label="${tr('目录类目', 'Directory category')}">${options([['', tr('全部类目', 'All categories')], ...[...byCategory.keys()].sort().map((k) => [k, catName(k)])], state.category)}</select>
@@ -544,8 +423,6 @@ export function renderMacro({
       const isTask = d.mxDim === 'task' && taskGroups.length >= 2;
       activeDim = isTask ? 'task' : 'cat';
       activeGroups = isTask ? taskGroups : categories;
-      const qNode = get('mx-quadrant');
-      if (qNode) qNode.innerHTML = renderQuadrant15(activeGroups, isTask);
       const rNode = get('mx-category-rows');
       if (rNode) rNode.innerHTML = categoryRows();
       button.focus({ preventScroll: true });
@@ -613,10 +490,6 @@ export function renderMacro({
       e.preventDefault();
       gotoPage(Math.floor(Number(e.target.value)) - 1);
       return;
-    }
-    if (e.target.matches?.('.bub-pt') && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
-      e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }
   };
 }

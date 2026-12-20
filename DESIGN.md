@@ -1,26 +1,35 @@
-# DSH Ecosystem Observatory · V15 Design System
+# DSH Ecosystem Observatory · V16 Creator Studio Design System
 
-## Reading Order & Product Architecture
+## Reading Order & 4-Tab Creator Studio Architecture
 
-1. **Compact Editorial Opening & Single-Row Storyline Strip (`#hero-intro.is-compact15`).**
-   - Unboxed headline + 1-sentence methodology summary + single-row `.story-strip15` navigation chips (`01 单插件体检 → 02 真实规模 → 03 赛道红蓝海 → 04 0.3.x 兼容与权限`), keeping the plugin workbench **immediately visible above the fold** on both `1440×900` desktop and `390×844` mobile.
-   - Streamlined 52px sticky topbar (`Brand V15 + 宿主 Pill | 5 Nav Links | ★ 点 Star + 中/EN + Theme`), with snapshot date relocated into the opening meta line.
+Modeled after creator analytics studios (e.g., YouTube Studio, Xiaohongshu Creator Service Platform, SteamDB/Gamalytic) while staying 100% static, zero-backend, and URL-shareable:
 
-2. **STEP 01 — Unified Single-Card Plugin Workbench with Verdict Strip, Modal Compare, PNG Card & Direct Handoff (`#plugin-workbench`).**
-   - **Unified Header Bar (`.wb-switcher13`):** Sample/watched folder tabs on the left and inline global search (`/` shortcut, `@scope/package`, `@owner` claim) on the right of the exact same header strip.
-   - **3-Cell Deterministic Verdict Strip (`.verdict15`):** Zero-AI actionable summary right beneath the plugin title: Track position & ocean tier (`蓝海机会` / `供需均衡` / `巨头主导` / `红海拥挤`), Next milestone gap (`本类前 X% · 距 Top N 差 M 次`), and Delivery/0.3.x compatibility status.
-   - **Balanced Two-Column Evidence & Unified `.guide15` Micro-Labels:** Left combines dual-registry equation, daily npm release bars, and 3-scope percentile ranks; Right pairs AI-verified task tracks, README evidence, volume vs. relevance peers, and a calm 1-line collapsible **Boundary review**.
-   - **Zero-Jump Comparison Modal (`#panel10.is-wide15`):** Clicking `对比 →` opens a wide centered `<dialog>` without shifting page scroll position; supports changing peer and copying comparison permalink.
-   - **Always-Visible DSH Prompt Handoff (`.handoff15`) & 1-Click Share Card PNG (`导出名片`):** Direct copy button (`一键复制分析 Prompt`) + collapsible preview, and pure offline Canvas2D `1200×630` benchmark PNG export (`exportPluginCardPng15`) with zero external assets.
+- **Topbar (`#masthead`):** Brand (`DSH 生态观测台 V16`), centered **Global Search Box (`#global-search-box`, `/` shortcut, `@scope/package`, `@owner`)**, `★ 点 Star`, `中/EN`, and Theme toggle.
+- **Studio Tab Bar (`#studio-tabs16`):** 4 focused views with full bidirectional URL sync (`?tab=studio|tracks|ecosystem|directory&plugin=...&tSort=...&tLens=...&tDim=...&noMono=1&owner=...`, plus legacy `#chapter-*` hash redirects).
 
-3. **STEP 02 — True Four-Tier Population Funnel & 4-Month Trajectory (`#chapter-scale`).**
-   - Leads visually with the monotonic **4-Tier Population Funnel (`40,946 → 16,552 → 8,685 → 1,017`)**, followed by the 3-KPI takeaway strip and a 1-line collapsible GitHub star histogram (`#star-drawer`). Shows a subtle read-only current metric pill instead of repeating the global switcher bar.
+1. **Tab 1 — 我的数据 (`studio`, default):**
+   - Compact sample/watchlist rail (clearly disclosing maintainer samples), clean plugin header, **3-Answer Headline Grid (`.ans16`)**: 30d same-window downloads + median multiple (`普通插件的 X.X 倍`) + 7d momentum; global & primary-track rank; nearest reachable milestone (`前 3%` / `前 1%` / `#10` etc.).
+   - **YouTube Studio-style Release Self-Comparison (`.rel-self16`)**: Ranks the latest full `t+7d` release cycle against prior complete cycles on packages with daily series (falls back to same-month cohort rank otherwise).
+   - **2-Column Core Workspace (`.cols16`):** Left shows daily npm bars with a dashed `普通插件日均 41` reference line + collapsible dual-source breakdown, lifetime pulls & live recheck drawer; Right shows clean peer benchmarks with progress bars, wide zero-jump comparison modal (`#panel10.is-wide15`), and isolated attribution for upstream catalog auto-notes.
+   - Footer strip pairs 3 crisp delivery/compat checks with `预览 Prompt`, `导出名片` (`1200×630` PNG), and `复制这页数据，回 DSH 分析`.
 
-4. **STEP 03 — Red/Blue Ocean Quadrant Chart, AI Task Track Toggle & Concentration (`#chapter-supply`, `#macro9`).**
-   - Interactive log-scale **Red/Blue Ocean Quadrant SVG (`#mx-quadrant`)** plotting package count (X) vs. ex-top-3 mean (Y) sized by downloads, with **`目录类目 | AI 真实任务赛道`** toggle (`#mx-dim-seg`) and ocean-tier pills beside every row. Clicking any bubble or row drills straight into the Explorer table (`#radar`).
+2. **Tab 2 — 选方向 · 热点 (`tracks`):**
+   - Replaces the flawed V15 quadrant SVG with **3 verdict cards** (best open viability, most crowded, winner-take-all alert) + sortable **55 AI Task / 23 Category Viability Leaderboard**.
+   - Dual-guard concentration metrics: **`CR3`**, **`HHI`**, and **`N_eff` (effective competitors = `1/Σs²`)** with **`排除头部垄断 (CR3≥70% / HHI≥2500)`** toggle and dual viability lenses (`国内镜像 ≥500` vs `官方源 ≥3,000`).
+   - Clicking any row expands inline **Verified Hooks** (Top 3 winners' cleaned README excerpts + channel tags + drill-through to Tab 1 or Tab 4).
 
-5. **STEP 04 — Plain-Language Host 0.3.x Readiness & Permission Audit (`#chapter-health`, `#compat`, `#security`).**
-   - Left compares `0.3.x` compatibility declarations across all standard packages vs. top 200 core packages plus 4-bin freshness; Right explains declared host permissions and denoised static signals in plain language.
+3. **Tab 3 — 生态 · 学头部 (`ecosystem`):**
+   - 4 compact KPI tiles + collapsible 4-tier denoising funnel & star histogram + 4-month growth trajectory chart (`#timeline`).
+   - **Empirical Winners Anatomy (`#winners-anatomy16`)**: Live correlations on Top 100 latecomers, 14d active-update viability gap, and `0.3.x` readiness correlation (explicitly framed as correlation, not causal boost).
+   - **Breakout Newcomers (`#latecomers16`)**: `≤45d` entrants reaching Track Top 20% with default filter excluding mega-repo ports (`isMono || stars>=500 || ownerPkgs>=8`).
+   - **Lorenz Curve + Creator Archetypes (`#creators`)**: Tags creators as `单爆旗舰` / `矩阵连发` / `多品均衡` / `单品` and opens an **Author Portfolio Drawer** (`CR1`, `Gini`, 14d update rate, `0.3.x` rate, full clickable portfolio).
+
+4. **Tab 4 — 全量 · 体检 (`directory`):**
+   - Full searchable `8,755`-package explorer (`#radar`) with registry switcher (`npm 官方源 | 镜像站 | 两站合计`), plus `0.3.x` compatibility & denoised host permission audit (`#compat`, `#security`).
+
+5. **Ethical Toolkit & Unified Disclosure:**
+   - Contextual, explicitly badged **`站长开源工具 · MIT`** card for `@oxmumu3/dsh-ui v2.7.0` placed strictly beneath Tab 2 tracks and Tab 3 winners breakdown (zero causal ranking claims).
+   - Single collapsible footer disclosure (`#data-notes16`) documenting bot floor, regional mirror skew, AI classification limits, upstream auto-note stripping, and maintainer affiliation (`DSH Dot` & `@oxmumu3/dsh-ui`, zero algorithmic weighting).
 
 ## Visual, Performance & Engineering Tokens
 

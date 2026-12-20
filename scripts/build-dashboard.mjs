@@ -148,46 +148,19 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
   const metricKeys = ['dlNpm', 'dlMirror', 'dlRaw'];
   const over500 = {};
   const sum30d = {};
+  const median = {};
   const top200Compat = {};
   const compatKeys = ['explicit_03x', 'open_legacy', 'capped_below_03', 'undeclared', 'other_or_unparsed'];
   const sortedGlobal = {};
   const sortedOver500 = {};
-  const catOceanByMetric = {};
-  const classifyOceanNode = (n, value, tail, totVal, totCnt) => {
-    if (!n || !totVal || !totCnt) return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
-    const globalMean = totVal / totCnt;
-    const ratio = (value / totVal) / (n / totCnt);
-    const exRatio = tail != null && globalMean > 0 ? tail / globalMean : null;
-    if (ratio >= 1.35 && (exRatio === null || exRatio < 0.70))
-      return { id: 'head_monopoly', zh: '巨头主导', en: 'Head-led', cls: 'is-head' };
-    if ((exRatio !== null && exRatio >= 0.70) || (ratio >= 1.15 && n < 700 && (exRatio === null || exRatio >= 0.55)))
-      return { id: 'blue_gap', zh: '蓝海机会', en: 'Blue ocean', cls: 'is-blue' };
-    if (n < 30)
-      return { id: 'early_niche', zh: '早期细分', en: 'Early niche', cls: 'is-bal' };
-    if ((n >= 650 && (ratio < 0.85 || (exRatio ?? 0) < 0.50)) || (ratio < 0.65 && (exRatio ?? 0) < 0.45))
-      return { id: 'red_crowded', zh: '红海拥挤', en: 'Crowded', cls: 'is-red' };
-    return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
-  };
+  const activeMirror500 = universe.filter((p) => p.dlMirror >= 500).length;
   for (const mk of metricKeys) {
     over500[mk] = universe.filter((p) => p[mk] >= 500).length;
     sum30d[mk] = universe.reduce((s, p) => s + p[mk], 0);
     sortedGlobal[mk] = universe.map((p) => p[mk]).sort((a, b) => b - a);
     sortedOver500[mk] = universe.filter((p) => p[mk] >= 500).map((p) => p[mk]).sort((a, b) => b - a);
-    const catMap = new Map();
-    for (const p of universe) {
-      if (p.ambiguous) continue;
-      if (!catMap.has(p.cat)) catMap.set(p.cat, []);
-      catMap.get(p.cat).push(p[mk]);
-    }
-    const oMap = {};
-    for (const [ck, vals] of catMap.entries()) {
-      vals.sort((a, b) => b - a);
-      const valSum = vals.reduce((s, v) => s + v, 0);
-      const topSum = vals.slice(0, 3).reduce((s, v) => s + v, 0);
-      const tail = vals.length > 3 ? (valSum - topSum) / (vals.length - 3) : null;
-      oMap[ck] = classifyOceanNode(vals.length, valSum, tail, sum30d[mk], universe.length);
-    }
-    catOceanByMetric[mk] = oMap;
+    const len = sortedGlobal[mk].length;
+    median[mk] = len ? Math.round((sortedGlobal[mk][Math.floor(len / 2)] + sortedGlobal[mk][Math.floor((len - 1) / 2)]) / 2) : 0;
     const feat = [...universe].sort((a, b) => b[mk] - a[mk]).slice(0, 200);
     const sub = { total: feat.length, pcts: {} };
     for (const ck of compatKeys) {
@@ -196,6 +169,33 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
     }
     top200Compat[mk] = sub;
   }
+
+  const pickGlobalNextNode = (val, sortedArr) => {
+    const n = sortedArr.length;
+    if (!n || !Number.isFinite(val)) return null;
+    const rk = rankStatsNode(val, sortedArr);
+    if (!rk || rk.rank <= 1) return null;
+    const rungs = [
+      ['前 50%', Math.floor(0.5 * n)],
+      ['前 25%', Math.floor(0.25 * n)],
+      ['前 10%', Math.floor(0.1 * n)],
+      ['前 5%', Math.floor(0.05 * n)],
+      ['前 3%', Math.floor(0.03 * n)],
+      ['前 1%', Math.floor(0.01 * n)],
+      ['前 20 名', 20],
+      ['前 10 名', 10],
+      ['前 3 名', 3],
+      ['第 1 名', 1],
+    ];
+    for (const [label, targetRank] of rungs) {
+      const idx = Math.max(1, targetRank);
+      if (idx <= n && idx < rk.rank && sortedArr[idx - 1] > val) {
+        return [label, sortedArr[idx - 1], idx];
+      }
+    }
+    const prevVal = sortedArr[Math.max(0, rk.rank - 2)];
+    return prevVal > val ? [`#${rk.rank - 1}`, prevVal, rk.rank - 1] : null;
+  };
 
   const seedKeys = new Set();
   const views = {};
@@ -225,7 +225,7 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
         over500: p[mk] >= 500 ? rankStatsNode(p[mk], sortedOver500[mk]) : null,
         cat: !p.ambiguous ? rankStatsNode(p[mk], catSorted) : null,
         catTotal: catPeers.length,
-        catOcean: !p.ambiguous ? catOceanByMetric[mk][p.cat] || null : null,
+        globalNext16: (p.status === 'ok' || p.status === 'duplicate') ? pickGlobalNextNode(p[mk], sortedGlobal[mk]) : null,
         buckets,
         ladder: points,
       };
@@ -422,6 +422,7 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
     counts: rawResearch.counts,
     macro: {
       universeTotal: universe.length,
+      activeMirror500,
       npmRows: items.filter((p) => p.npm).length,
       staleRows: items.filter((p) => p.npm && p.status === 'stale').length,
       missingRows: items.filter((p) => p.status === 'missing').length,
@@ -430,7 +431,15 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
       lastDayGap,
       over500,
       sum30d,
+      median,
       top200Compat,
+      top1PctShare: (() => {
+        const s = sortedGlobal.dlNpm;
+        const nTop = Math.ceil(s.length / 100);
+        const tot = sum30d.dlNpm || 1;
+        return Math.round((1000 * s.slice(0, nTop).reduce((a, b) => a + b, 0)) / tot) / 10;
+      })(),
+      top1PctCount: Math.ceil(sortedGlobal.dlNpm.length / 100),
     },
     items: seedItems,
     views,
@@ -486,29 +495,31 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
   const hostRel = f.host.latest_release.replace(/^dsh-/, '');
   const snapShort = data.meta.snapshot_date.slice(5);
   const placeholder = '搜你的插件名、@scope/包名 或 @作者…';
-  const navStatic = [
-    ['chapter-workbench', '01 插件体检'],
-    ['chapter-scale', '02 真实规模'],
-    ['chapter-supply', '03 赛道红蓝海'],
-    ['radar', '插件淘金榜'],
-    ['chapter-health', '04 兼容与权限'],
+  const ssrTabBar = [
+    ['studio', '我的数据'],
+    ['tracks', '选方向 · 热点'],
+    ['ecosystem', '生态 · 学头部'],
+    ['directory', '全量 · 体检'],
   ]
-    .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+    .map(
+      ([id, label], idx) =>
+        `<button type="button" class="st-tab16${idx === 0 ? ' is-active' : ''}" role="tab" data-studio-tab="${id}" aria-selected="${idx === 0}">${h(label)}</button>`,
+    )
     .join('');
 
   const dotSeed = boot.items['oxmumu3/dsh-project-companion'];
-  const dotVer = verification[dotSeed?.npm];
-  const dotNpm = (dotVer?.npm ?? dotSeed?.dlNpm ?? 0).toLocaleString('en-US');
-  const dotMir = (dotVer?.mirror ?? dotSeed?.dlMirror ?? 0).toLocaleString('en-US');
-  const dotTot = ((dotVer?.npm ?? dotSeed?.dlNpm ?? 0) + (dotVer?.mirror ?? dotSeed?.dlMirror ?? 0)).toLocaleString('en-US');
+  const dotDl = dotSeed?.dlNpm ?? 0;
+  const dotMed = boot.macro.median?.dlNpm || 1239;
+  const dotMult = (dotDl / dotMed).toFixed(1);
   const dotRk = boot.views['oxmumu3/dsh-project-companion']?.ranks?.dlNpm?.global;
+  const dotNext = boot.views['oxmumu3/dsh-project-companion']?.ranks?.dlNpm?.globalNext16;
   const c31 = vis.cohorts.find((c) => c.id === '31-60d') || vis.cohorts[2];
   const c60 = vis.cohorts.find((c) => c.id === '60d+') || vis.cohorts[3];
   const ssrTabs = [
-    ['oxmumu3/dsh-project-companion', 'DSH Dot', '私人助理'],
+    ['oxmumu3/dsh-project-companion', 'DSH Dot', '示例 · 站长'],
     ['wnluo/dsh-mobile-plugin', 'mobile-plugin', '远程交办'],
     ['kenz1117/dsh-ui-usage-billing', 'usage-billing', '用量计费'],
-    ['oxmumu3/dsh-plugin-finder', '发现好插件', '选型发现'],
+    ['oxmumu3/dsh-plugin-finder', '发现好插件', '示例 · 站长'],
   ]
     .map(
       ([k, name, role], idx) =>
@@ -516,7 +527,7 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
     )
     .join('');
 
-  const ssrSearchBox = `<div class="global-search" id="global-search-box">
+  const ssrSearchBox = `<div class="global-search topbar-search16" id="global-search-box">
           <div class="search-wrap">
             <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 10.5m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M16 16l5 5"/></svg>
             <input type="search" id="global-search-input" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" placeholder="${h(placeholder)}" aria-label="${h(placeholder)}" aria-expanded="false" aria-controls="global-search-drop">
@@ -525,69 +536,41 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
           <div class="search-drop" id="global-search-drop" role="listbox" hidden></div>
         </div>`;
 
-  const ssrHeroIntro = `<div class="hero-top15"><span class="hero-kicker14">DSH 插件生态观测台 · 三道除噪方法论</span><span class="hero-meta15">快照 ${h(data.meta.snapshot_date)} · 独立第三方观测</span></div>
-    <h1 class="hero-title14">把水分挤干，看清 DSH 插件生态的真实供需与你的位置</h1>
-    <p class="hero-lead15">四层漏斗筛掉空壳与镜像底噪，双源对齐下载，AI 读文档找真实同行——直接体验示例或搜你的插件：</p>
-    <div class="story-strip15" role="navigation" aria-label="阅读导览">
-      <a class="story-chip15 is-active" href="#chapter-workbench"><b>01</b> 单插件体检</a>
-      <a class="story-chip15" href="#chapter-scale"><b>02</b> 真实规模 <em>${h(f.github_topic_raw.toLocaleString('en-US'))} → ${h(vis.effective_plugins_count.toLocaleString('en-US'))}</em></a>
-      <a class="story-chip15" href="#chapter-supply"><b>03</b> 赛道红蓝海</a>
-      <a class="story-chip15" href="#chapter-health"><b>04</b> 0.3.x 兼容与权限</a>
-    </div>`;
-
-  const dotCatRk = boot.views['oxmumu3/dsh-project-companion']?.ranks?.dlNpm;
-  const dotOcean = dotCatRk?.catOcean || { zh: '供需均衡', cls: 'is-bal' };
-  const dotNextStep = (() => {
-    const ld = dotCatRk?.ladder || [];
-    const val = dotSeed?.dlNpm ?? 0;
-    const next = ld.find(([, thresh]) => val < thresh);
-    if (dotCatRk?.cat) {
-      if (!next) return `本类 #1 已登顶`;
-      return `本类前 ${dotCatRk.cat.topPct}% · 距 Top ${next[0]} 差 ${(next[1] - val).toLocaleString('en-US')} 次`;
-    }
-    return '查看全网与类目排位';
-  })();
   const ssrWorkbench = `<div class="wb-switcher13">
-      <div class="wb-unified-bar14">
+      <div class="wb-rail16">
         <span class="wb-mode-tag13"><span class="dot-mark"></span>示例体验</span>
         <div class="wb-tabs13" role="group" aria-label="切换插件">${ssrTabs}<button type="button" id="btn-shuffle-sample" class="wb-shuffle-icon14"><span>换一个</span></button></div>
-        ${ssrSearchBox}
       </div>
     </div>
-    <div class="title9">
+    <div class="title9 wb-head16">
       <div class="product9">
-        <div class="row"><h2><a href="${h(dotSeed?.url || '#')}" target="_blank" rel="noopener noreferrer">DSH Dot · 随身参谋</a></h2><span class="muted9">★ ${h(dotSeed?.stars ?? 8)}</span><span class="sample-badge12">示例插件</span></div>
-        <div class="row sub9"><code>@oxmumu3/dsh-project-companion</code><span>v${h(dotSeed?.version || '')}</span><span>目录类目 · workflow</span><span class="pill-compat is-ok">声明 0.3.x</span></div>
+        <div class="row"><h2><a href="${h(dotSeed?.url || '#')}" target="_blank" rel="noopener noreferrer">DSH Dot · 随身参谋</a></h2><span class="muted9">★ ${h(dotSeed?.stars ?? 8)}</span><span class="sample-badge12">示例 · 点上方搜索换成你的</span></div>
+        <div class="row sub9"><code>@oxmumu3/dsh-project-companion</code><span>v${h(dotSeed?.version || '')}</span><span>私人工作助理</span></div>
       </div>
     </div>
-    <div class="verdict15">
-      <div class="verdict-cell15"><span>赛道水位</span><div class="verdict-val15"><b>目录 workflow</b><span class="ocean-pill ${h(dotOcean.cls)}">${h(dotOcean.zh)}</span><small class="verdict-sub15">主任务 · 私人工作助理</small></div></div>
-      <div class="verdict-cell15"><span>晋级阶梯</span><div class="verdict-val15"><b>${h(dotNextStep)}</b></div></div>
-      <div class="verdict-cell15"><span>交付与兼容</span><div class="verdict-val15"><span class="pill-compat is-ok">已发 npm · 声明支持 0.3.x</span></div></div>
-    </div>
-    <div class="split9">
-      <section class="downloads9">
-        <div class="between"><h3>近 30 天下载</h3></div>
-        <p class="guide15"><span class="guide-tag15">怎么看</span>官方源与国内镜像站各自独立记请求，不能直接相加当用户人数；深蓝柱代表当天发过新版本。</p>
-        <div class="formula">
-          <div class="measure9 primary9"><div>npm 官方源</div><strong>${h(dotNpm)}</strong><small>npmjs.org</small></div>
-          <span class="math9" aria-hidden="true">+</span>
-          <div class="measure9"><div>第三方镜像站</div><strong>${h(dotMir)}</strong><small>npmmirror.com</small></div>
-          <span class="math9" aria-hidden="true">=</span>
-          <div class="measure9"><div>两站合计</div><strong>${h(dotTot)}</strong><small>下载次数，未去重</small></div>
-        </div>
-        <section class="rank9">
-          <div class="between"><h3>生态下载排位</h3></div>
-          <div class="ranks9">
-            <div class="rankbox"><span>全部可比包</span><div class="rline"><b>前 ${h(dotRk?.topPct ?? 3.4)}%</b><span>#${h(dotRk?.rank ?? 286)} / ${h(univFmt)}</span></div></div>
-          </div>
-        </section>
-      </section>
-      <section class="near9">
-        <div class="between track-heading10"><h3>产品赛道 <span class="origin10">Pro 已复核</span></h3></div>
-        <p class="guide15"><span class="guide-tag15">怎么看</span>目录原分类较粗，这里按 AI 通读文档识别的「真实用户任务」找同行；点右侧「对比」弹窗并排核验。</p>
-        <div class="summary10"><div>${h(dotSeed?.ai?.evidence?.[0] || dotSeed?.desc || '')}</div></div>
-      </section>
+    <div class="ans16">
+      <div>
+        <p class="ans-q16">这 30 天有多少下载</p>
+        <div class="ans-big16 num">${h(dotDl.toLocaleString('en-US'))}<small>次</small></div>
+        <div class="ans-chips16"><span class="ans-chip16 is-ref">普通插件的 ${h(dotMult)} 倍</span></div>
+      </div>
+      <div>
+        <p class="ans-q16">排在哪</p>
+        <div class="ans-big16 num">前 ${h(dotRk?.topPct ?? 3.3)}%<small>全生态 #${h(dotRk?.rank ?? 290)} / ${h(univFmt)}</small></div>
+        <p class="ans-sub16">同类「私人工作助理」排行载入中…</p>
+      </div>
+      <div>
+        <p class="ans-q16">离下一档还差多少</p>
+        <div class="ans-big16 num">${h(dotNext ? (dotNext[1] - dotDl).toLocaleString('en-US') : '0')}<small>次</small></div>
+        <p class="ans-sub16">${h(dotNext ? `再多这些下载，进全生态${dotNext[0]}（#${dotNext[2]} 以内）` : '已登顶全生态第 1 名')}</p>
+      </div>
+    </div>`;
+
+  const ssrEcoTiles = `<div class="tiles16">
+      <div class="card tile16"><div class="tile-n16 num">${h(communityFmt)}<small>款</small></div><p>社区已收录的插件</p></div>
+      <div class="card tile16"><div class="tile-n16 num">${h(boot.macro.activeMirror500.toLocaleString('en-US'))}<small>款</small></div><p>国内镜像站 30 天 ≥500 次活跃包</p></div>
+      <div class="card tile16"><div class="tile-n16 num">${h(boot.macro.top1PctShare)}%</div><p>前 1% 插件（${h(boot.macro.top1PctCount)} 款）拿走的下载份额</p></div>
+      <div class="card tile16"><div class="tile-n16 num">${h(c31.over_threshold_pct.toFixed(1))}%</div><p>上架 31–60 天新插件跑出率</p></div>
     </div>`;
 
   const ssrFunnel = [
@@ -616,13 +599,13 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DSH 生态观测台 · V15</title>
-<!-- artifact-meta: local-v15 -->
+<title>DSH 生态观测台 · V16 创作者后台</title>
+<!-- artifact-meta: local-v16 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
-<meta property="og:title" content="DSH 生态观测台 · V15" />
+<meta property="og:title" content="DSH 生态观测台 · V16 创作者后台" />
 <meta property="og:description" content="${desc}" />
 <meta property="og:image" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/og-card.png" />
 <meta property="og:image:width" content="1200" />
@@ -1040,50 +1023,55 @@ ${css}
 </style>
 </head>
 <body>
-<header class="topbar" id="masthead"><div class="topbar-inner" id="topbar-inner">
-  <div class="brand-group">
-    <div class="brand-mark">
-      <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-      <span>DSH 生态观测台 <small class="edition11">V15</small></span>
+<header class="topbar" id="masthead">
+  <div class="topbar-inner" id="topbar-inner">
+    <div class="brand-group">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
+        <span>DSH 生态观测台 <small class="edition11">V16</small></span>
+      </div>
     </div>
-    <div class="host-pill"><span class="host-tag14">宿主</span><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer" title="${h('DeepSeek Harness 官方宿主仓库 · ' + f.host.repo)}">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span></div>
+    ${ssrSearchBox}
+    <div class="topbar-right">
+      <a class="gh-star-btn14" id="topbar-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer" title="觉得观测台有用？去 GitHub 点颗 Star 支持开源维护">${ssrOctocat}<span class="gh-star-glyph14" aria-hidden="true">★</span><span class="gh-star-txt14">点 Star</span></a>
+    </div>
   </div>
-  <nav class="jump-nav" aria-label="跳转到章节">${navStatic}</nav>
-  <div class="topbar-right">
-    <a class="gh-star-btn14" id="topbar-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer" title="觉得观测台有用？去 GitHub 点颗 Star 支持开源维护">${ssrOctocat}<span class="gh-star-glyph14" aria-hidden="true">★</span><span class="gh-star-txt14">点 Star</span></a>
-  </div>
-</div></header>
-<main class="shell">
-  <section class="hero-intro14 is-compact15" id="hero-intro">${ssrHeroIntro}</section>
-  <section class="ch14 is-first" id="chapter-workbench">
+  <nav class="studio-tabs-bar16" id="studio-tabs-bar16" aria-label="创作者后台视图">
+    <div class="studio-tabs-inner16">
+      <div class="studio-tabs16" id="studio-tabs16" role="tablist">${ssrTabBar}</div>
+      <div class="studio-meta16"><span class="host-tag14">宿主</span><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span><span>·</span><span>快照 ${h(snapShort)}</span></div>
+    </div>
+  </nav>
+</header>
+<main class="shell shell16" id="app-shell16" data-tab="studio">
+  <section id="tab-studio" class="tab-pane16" role="tabpanel">
     <section class="plugin-workbench card" id="plugin-workbench">${ssrWorkbench}</section>
   </section>
-  <section class="ch14" id="chapter-scale">
-    <div class="ch-head14" id="macro-scale"></div>
-    <div class="ch-stack14">
-      <section class="card macro-overview-card">
+  <section id="tab-tracks" class="tab-pane16" role="tabpanel">
+    <div id="tracks-studio16"></div>
+  </section>
+  <section id="tab-eco-top" class="tab-pane16" role="tabpanel">
+    <div class="sec-h16"><h2>生态现在什么样</h2><p>先把真实底盘看清，再拆解头部创作者到底赢在哪里</p></div>
+    <div id="eco-tiles16">${ssrEcoTiles}</div>
+    <section class="card panel" id="timeline"></section>
+    <details class="card method-drawer16" id="funnel-drawer16">
+      <summary><b>查看四层除噪漏斗与 GitHub 星标分档</b><small>${h(f.github_topic_raw.toLocaleString('en-US'))} 外围仓 → ${h(communityFmt)} 收录 → ${h(f.market_index_count.toLocaleString('en-US'))} npm 包 → ${h(boot.macro.activeMirror500.toLocaleString('en-US'))} 同窗活跃包</small></summary>
+      <div class="method-drawer-body16">
         <section class="funnel" id="funnel-row">${ssrFunnel}</section>
         <section class="exec-strip exec-strip13" id="exec-strip">${ssrExec}</section>
-        <details class="star-drawer14" id="star-drawer">
-          <summary id="star-summary"><b>GitHub 星标分档与单仓多包去重</b><small>${h(f.unique_github_repos.toLocaleString('en-US'))} 个独立仓库 · 展开分档直方图</small></summary>
-          <section class="star-strip between" id="star-strip"></section>
-        </details>
-      </section>
-      <section class="card panel" id="timeline"></section>
-    </div>
-  </section>
-  <section class="ch14" id="chapter-supply">
-    <div class="ch-head14" id="ch3-head"></div>
-    <div id="macro9"></div>
-  </section>
-  <section class="ch14" id="chapter-health">
-    <div class="ch-head14" id="ch4-head"></div>
-    <section class="card">
-      <div class="band">
-        <section class="panel" id="compat"></section>
-        <section class="panel" id="security"></section>
+        <section class="star-strip between" id="star-strip"></section>
       </div>
-    </section>
+    </details>
+    <div id="winners-anatomy16"></div>
+    <div id="latecomers16"></div>
+    <div id="eco-dshui16"></div>
+  </section>
+  <div id="macro9"></div>
+  <section id="tab-health" class="tab-pane16 card" role="tabpanel">
+    <div class="band">
+      <section class="panel" id="compat"></section>
+      <section class="panel" id="security"></section>
+    </div>
   </section>
   <footer id="site-footer"></footer>
 </main>
@@ -1108,6 +1096,7 @@ function dashboard() {
   const state = {
     lang: 'zh',
     theme: 'light',
+    tab: 'studio',
     sm: 'unique_repos',
     tl: 'cumulative',
     date: null,
@@ -1133,6 +1122,15 @@ function dashboard() {
     dropIdx: 0,
     watchExpanded: false,
     repoStars: 0,
+    tSort: 'rate',
+    tLens: 'mirror500',
+    tDim: 'task',
+    noMono: false,
+    tExpanded: false,
+    tOpenHook: null,
+    lateExcludeMono: true,
+    ownerModal: null,
+    dshUiCopied: null,
   };
   const WATCH_KEY = 'dsh_obs_watchlist_v1';
   const MAX_WATCH = 24;
@@ -1360,55 +1358,83 @@ function dashboard() {
   for (const event of ['pointerout', 'focusout', 'scroll', 'click'])
     document.addEventListener(event, hideTip, true);
 
-  const sections = [
-    ['chapter-workbench', '01 插件体检', '01 Workbench'],
-    ['chapter-scale', '02 真实规模', '02 True Scale'],
-    ['chapter-supply', '03 赛道红蓝海', '03 Categories'],
-    ['radar', '插件淘金榜', 'Explorer'],
-    ['chapter-health', '04 兼容与权限', '04 Health'],
+  const STUDIO_TABS_16 = [
+    ['studio', '我的数据', 'My Plugin'],
+    ['tracks', '选方向 · 热点', 'Pick a Track'],
+    ['ecosystem', '生态 · 学头部', 'Ecosystem & Leaders'],
+    ['directory', '全量 · 体检', 'Directory & Health'],
   ];
+  const stripAccessNote16 = (s) => {
+    const raw = String(s ?? '');
+    const re = /\s*它的 HTTP 路由没有 DSH 的访问检查[，,][^。]*。?/g;
+    const hadNote = re.test(raw);
+    return { text: raw.replace(re, '').trim(), hadNote };
+  };
+  const cleanText16 = (s) => stripAccessNote16(s).text;
   function updateNav() {
-    if (innerWidth < 1080) return;
-    const bar = $('masthead');
-    const edge = (bar?.offsetHeight || 52) + 20;
-    const atEnd = scrollY > 40 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const active = atEnd
-      ? sections.at(-1)
-      : sections.findLast(([id]) => $(id) && $(id).getBoundingClientRect().top <= edge);
-    for (const a of bar.querySelectorAll('.jump-nav a')) {
-      if (a.hash === '#' + (active || sections[0])[0]) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    }
+    const bar = $('studio-tabs16');
+    if (!bar) return;
+    bar.querySelectorAll('[data-studio-tab]').forEach((b) => {
+      const on = b.dataset.studioTab === state.tab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
   }
-  window.addEventListener('scroll', updateNav, { passive: true });
+  function switchTab16(tabId, { scroll = true, updateUrl = true } = {}) {
+    const valid = STUDIO_TABS_16.some(([id]) => id === tabId) ? tabId : 'studio';
+    state.tab = valid;
+    const shell = $('app-shell16');
+    if (shell) shell.dataset.tab = valid;
+    updateNav();
+    if (valid === 'studio') renderPluginWorkbench();
+    else if (valid === 'tracks') renderTracksStudio16();
+    else if (valid === 'ecosystem') {
+      renderEcoTab16();
+      historyChart();
+      stars();
+    } else if (valid === 'directory') {
+      paintOverview();
+      compat();
+      security();
+    }
+    if (updateUrl) remember();
+    if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 
   function header() {
     document.documentElement.lang = tr('zh-CN', 'en');
     document.documentElement.dataset.theme = state.theme;
-    const light = state.theme === 'light',
-      win = meta.downloads_window;
-    const provTitle = tr(
-      `独立第三方观测 · 与 DeepSeek 无官方隶属关系 · 快照 ${meta.snapshot_date} · ${win.days} 天滚动窗口 (${win.start} – ${win.end})`,
-      `Independent third-party observatory · Unaffiliated with DeepSeek · Snapshot ${meta.snapshot_date} · ${win.days}d window (${win.start} – ${win.end})`,
-    );
+    const light = state.theme === 'light';
+    const prevInput = $('global-search-input');
+    const hadSearchFocus = Boolean(prevInput && document.activeElement === prevInput);
+    const prevCursor = hadSearchFocus ? prevInput.selectionStart : null;
+    const p = getItem();
+    const snapShort = meta.snapshot_date.slice(5);
     $('topbar-inner').innerHTML = `<div class="brand-group">
       <div class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V15</small></span>
+        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V16</small></span>
       </div>
-      <div class="host-pill"><span class="host-tag14">${tr('宿主', 'Host')}</span><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('DeepSeek Harness 官方宿主仓库 · ', 'DeepSeek Harness host repo · ') + f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span></div>
     </div>
-    <nav class="jump-nav" aria-label="${tr('跳转到章节', 'Sections')}">${sections
-      .map(([id, zh, en]) => `<a href="#${id}">${tr(zh, en)}</a>`)
-      .join('')}</nav>
+    ${searchBoxHtml14(p)}
     <div class="topbar-right">
       <a class="gh-star-btn14" id="topbar-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer" title="${esc(tr('觉得观测台有用？去 GitHub 点颗 Star 支持开源维护', 'Find this useful? Star the repository on GitHub'))}">${ghOctocat()}<span class="gh-star-glyph14" aria-hidden="true">★</span><span class="gh-star-txt14">${tr('点 Star', 'Star')}</span>${repoStarBadge14()}</a>
       ${seg('lang', { zh: '中', en: 'EN' }, 'lang-mode-seg', 'lang-seg')}
       <button type="button" id="btn-theme" class="theme-btn" aria-label="${esc(light ? tr('切换深色主题', 'Switch to dark theme') : tr('切换浅色主题', 'Switch to light theme'))}" title="${esc(light ? tr('深色', 'Dark') : tr('浅色', 'Light'))}">${icon(light ? 'moon' : 'sun')}</button>
     </div>`;
+    const tabBar = $('studio-tabs-bar16');
+    if (tabBar) {
+      tabBar.innerHTML = `<div class="studio-tabs-inner16">
+        <div class="studio-tabs16" id="studio-tabs16" role="tablist" aria-label="${esc(tr('创作者后台视图', 'Studio views'))}">
+          ${STUDIO_TABS_16.map(([id, zh, en]) => `<button type="button" class="st-tab16${state.tab === id ? ' is-active' : ''}" role="tab" data-studio-tab="${id}" aria-selected="${state.tab === id}">${tr(zh, en)}</button>`).join('')}
+        </div>
+        <div class="studio-meta16"><span class="host-tag14">${tr('宿主', 'Host')}</span><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('DeepSeek Harness 官方宿主仓库 · ', 'DeepSeek Harness host repo · ') + f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span><span>·</span><span>${tr('快照', 'Snap')} ${esc(snapShort)}</span></div>
+      </div>`;
+    }
+    const shell = $('app-shell16');
+    if (shell) shell.dataset.tab = state.tab;
+    bindSearchBox14({ restoreFocus: hadSearchFocus, cursorPos: prevCursor });
     updateNav();
-
-    paintOverview();
   }
 
   function fmtYYMMDD(s) {
@@ -1462,42 +1488,14 @@ function dashboard() {
     return map[code] || map.undeclared;
   }
   function renderStoryChapters14() {
-    const vis = DATA.visibility;
-    const hero = $('hero-intro');
-    if (hero) {
-      hero.innerHTML = `<div class="hero-top15"><span class="hero-kicker14">${tr('DSH 插件生态观测台 · 三道除噪方法论', 'DSH Ecosystem Observatory · 3-Step Denoising')}</span><span class="hero-meta15">${tr(`快照 ${meta.snapshot_date} · 独立第三方观测`, `Snapshot ${meta.snapshot_date} · Independent`)}</span></div>
-        <h1 class="hero-title14">${tr('把水分挤干，看清 DSH 插件生态的真实供需与你的位置', 'Strip out the noise to see true supply, demand, and your plugin rank')}</h1>
-        <p class="hero-lead15">${tr('四层漏斗筛掉空壳与镜像底噪，双源对齐下载，AI 读文档找真实同行——直接体验示例或搜你的插件：', 'Four-tier funnel, dual-registry matching, and README-verified peers — try an example or search yours:')}</p>
-        <div class="story-strip15" role="navigation" aria-label="${esc(tr('阅读导览', 'Reading guide'))}">
-          <a class="story-chip15 is-active" href="#chapter-workbench"><b>01</b> ${tr('单插件体检', 'Workbench')}</a>
-          <a class="story-chip15" href="#chapter-scale"><b>02</b> ${tr('真实规模', 'True Scale')} <em>${fmt(f.github_topic_raw)} → ${fmt(vis.effective_plugins_count)}</em></a>
-          <a class="story-chip15" href="#chapter-supply"><b>03</b> ${tr('赛道红蓝海', 'Red/Blue Ocean')}</a>
-          <a class="story-chip15" href="#chapter-health"><b>04</b> ${tr('0.3.x 兼容与权限', 'Compat & Perms')}</a>
-        </div>`;
-    }
-    const ch3 = $('ch3-head');
-    if (ch3) {
-      ch3.innerHTML = `<div class="ch-head-copy14">
-        <span class="ch-step14">${tr('STEP 03 · 赛道供需错配与马太效应', 'STEP 03 · CATEGORY GAPS & CONCENTRATION')}</span>
-        <h2 class="ch-title14">${tr('做新插件该选哪个方向？避开「巨头通吃」的假热门，找去头部后依然健康的赛道', 'Choosing a direction? Avoid winner-take-all mirages and find healthy tracks beyond the top 3')}</h2>
-        <p class="ch-desc14">${tr('支持在「目录类目」与「AI 真实任务赛道」之间一键切换；结合四象限气泡图和去前三均值，快速分辨蓝海机会与红海拥挤。', 'Toggle between directory categories and AI-verified task tracks; combine the quadrant chart and ex-top-3 mean to separate real blue oceans from crowded lanes.')}</p>
-      </div>`;
-    }
-    const ch4 = $('ch4-head');
-    if (ch4) {
-      ch4.innerHTML = `<div class="ch-head-copy14">
-        <span class="ch-step14">${tr('STEP 04 · 宿主升级兼容与本地权限底线', 'STEP 04 · UPGRADE READINESS & PERMISSIONS')}</span>
-        <h2 class="ch-title14">${tr('装插件与发插件前的最后两道体检：升上 0.3.x 会不会断联？申请了哪些本地权限？', 'Two final checks before shipping or installing: 0.3.x readiness and declared local permissions')}</h2>
-        <p class="ch-desc14">${tr('左栏核对 package.json 版本声明与近期发版活跃度；右栏将声明的本地读写、联网、凭据等权限翻译成大白话，方便装前排查。', 'Left: check engines.dsh ranges for 0.3.x compatibility and release freshness. Right: plain-language host permissions and denoised static signals.')}</p>
-      </div>`;
-    }
+    // V16 Creator Studio organizes views into 4 focused tabs instead of a vertical manifesto banner.
   }
   function searchBoxHtml14(p) {
     const basePh = tr('搜你的插件名、@scope/包名 或 @作者…', 'Search your plugin, @scope/pkg, or @owner…');
     const activePh = state.custom
       ? tr(`为「${p ? named(p) : ''}」选择对比插件…`, `Choose a plugin to compare with ${p ? named(p) : ''}…`)
       : basePh;
-    return `<div class="global-search${state.custom ? ' is-custom-mode' : ''}" id="global-search-box">
+    return `<div class="global-search topbar-search16${state.custom ? ' is-custom-mode' : ''}" id="global-search-box">
       <div class="search-wrap">
         ${icon('search')}
         <input type="search" id="global-search-input" aria-keyshortcuts="/" autocomplete="off" spellcheck="false"
@@ -1678,10 +1676,10 @@ function dashboard() {
 
   const stripBullet = (s) => String(s ?? '').replace(/^(?:[-*+•]|\d+\.)\s+/, '').trim();
   const sampleTabDefs14 = () => [
-    ['oxmumu3/dsh-project-companion', tr('DSH Dot', 'DSH Dot'), tr('私人助理', 'Assistant')],
+    ['oxmumu3/dsh-project-companion', tr('DSH Dot', 'DSH Dot'), tr('示例 · 站长', 'Sample')],
     ['wnluo/dsh-mobile-plugin', 'mobile-plugin', tr('远程交办', 'Remote')],
     ['kenz1117/dsh-ui-usage-billing', 'usage-billing', tr('用量计费', 'Billing')],
-    ['oxmumu3/dsh-plugin-finder', tr('发现好插件', 'Plugin Finder'), tr('选型发现', 'Discovery')],
+    ['oxmumu3/dsh-plugin-finder', tr('发现好插件', 'Plugin Finder'), tr('示例 · 站长', 'Sample')],
   ];
   const sampleDefs13 = () => [
     ...sampleTabDefs14(),
@@ -1723,10 +1721,9 @@ function dashboard() {
         })
         .join('');
       return `<div class="wb-switcher13">
-        <div class="wb-unified-bar14">
+        <div class="wb-rail16">
           <span class="wb-mode-tag13"><span class="dot-mark"></span>${inTabSamples ? tr('示例体验', 'Examples') : tr('当前查看', 'Viewing')}</span>
           <div class="wb-tabs13" role="group" aria-label="${esc(tr('切换插件', 'Switch plugin'))}">${customLead}${tabs}<button type="button" id="btn-shuffle-sample" class="wb-shuffle-icon14" title="${esc(tr('随机换一款真实插件看看', 'Shuffle another plugin'))}">${icon('shuffle')} <span>${tr('换一个', 'Shuffle')}</span></button></div>
-          ${searchBoxHtml14(p)}
         </div>
       </div>`;
     }
@@ -1764,7 +1761,6 @@ function dashboard() {
           <button type="button" id="btn-shuffle-sample" class="btn-ghost">${icon('shuffle')} ${tr('随机逛', 'Explore')}</button>
           <button type="button" class="btn-ghost" id="btn-clear-watch">${tr('清空', 'Clear')}</button>
         </div>
-        ${searchBoxHtml14(p)}
       </div>
       <div class="row" style="gap:6px">
         <div class="wb-tabs13" style="flex:1 1 auto" role="group" aria-label="${esc(tr('已关注插件切换', 'Watched plugins'))}">${tempLead}${watchTabs}</div>
@@ -1830,7 +1826,7 @@ function dashboard() {
   function buildDshPrompt(p, sample = forTask(p)) {
     const { id, list, mode, rank } = sample;
     const { npm, mirror, total } = figures(p);
-    const peers = list.map((x) => `- ${x.item.display} (${x.item.cat}) | ${x.reason} | ${x.item.desc}`).join('\n');
+    const peers = list.map((x) => `- ${x.item.display} (${x.item.cat}) | ${cleanText16(x.reason)} | ${cleanText16(x.item.desc)}`).join('\n');
     return [
       `请从插件作者的角度，先读我授权的当前项目 README 和 package.json，确认用户交给产品的核心任务。`,
       `本插件 ${p.display}。社区目录类目 ${p.cat} 仅供统计。当前比较任务为「${id ? taskName(id) : '待核对'}」。`,
@@ -1858,25 +1854,146 @@ function dashboard() {
         )
         .join('')}</div></details>`;
   }
-  function dayChart(v) {
+  function dayChart16(p, v) {
     if (!v?.series?.length || !ok(v.npm)) return '';
-    const peak = Math.max(...v.series.map((s) => s.n), 1);
+    const medNpm = coord.universe?.length
+      ? (() => {
+          const s = coord.universe.map((x) => x.dlNpm).sort((a, b) => a - b);
+          return s[Math.floor(s.length / 2)] || 0;
+        })()
+      : BOOT.macro.median?.dlNpm || 1239;
+    const medDaily = Math.round(medNpm / 30);
+    const peak = Math.max(...v.series.map((s) => s.n), medDaily, 1);
     const published = ok(v.versions);
+    const peakItem = v.series.reduce((a, b) => (b.n > a.n ? b : a), v.series[0]);
+    const refPct = Math.min(96, Math.max(2, (medDaily * 100) / peak));
     const bars = v.series
       .map((s, i) => {
         const label = `${s.date} · npm ${fmt(s.n)}${ok(s.versions) ? tr(` · ${s.versions} 次发版`, ` · ${s.versions} releases`) : ''}`;
-        return `<button type="button" class="day-col ${s.versions ? 'published' : ''}" data-day9="${i}" ${tip(label)}><i style="height:${(s.n * 100) / peak}%"></i></button>`;
+        return `<button type="button" class="day-col ${s.versions ? 'published' : ''}" data-day9="${i}" ${tip(label)}><i style="height:${Math.max(1.5, (s.n * 100) / peak)}%"></i></button>`;
       })
       .join('');
-    const active = v.series[state.day9] || v.series.find((x) => x.n === peak) || v.series.at(-1);
-    return `<div class="dayhead between"><b>${tr('每日下载与发版', 'Downloads & releases')} <small>npm</small></b>
+    const active = v.series[state.day9] || peakItem || v.series.at(-1);
+    return `<div class="dayhead between"><b>${tr('每天的下载', 'Daily downloads')} <small>${range}</small></b>
       <span id="picked9" aria-live="polite">${esc(dayDetails(active))}</span></div>
-      <div class="days9" aria-label="npm ${esc(period)}"><div class="dayaxis"><span>${fmt(peak)}</span><span>0</span></div><div class="daybars">${bars}</div></div>
+      <div class="days9 days16" aria-label="npm ${esc(period)}">
+        <div class="dayaxis"><span>${fmt(peak)}</span><span>0</span></div>
+        <div class="daybars">${bars}<div class="ref-line16" style="bottom:${refPct.toFixed(2)}%" title="${esc(tr(`普通插件日均 ${medDaily} 次（中位数 ÷ 30）`, `Typical plugin daily avg: ${medDaily}`))}"><span>${tr(`日均 ${medDaily}`, `Avg ${medDaily}`)}</span></div></div>
+      </div>
       <div class="dayticks">${v.series
         .filter((s, i) => (i % 7 === 0 && i < v.series.length - 4) || i === v.series.length - 1)
         .map((s) => `<span>${fmtDay(s.date)}</span>`)
         .join('')}</div>
-      ${published ? `<div class="dayfoot"><span><i class="sw9"></i>${tr('发版日均', 'Release days')} <b>${readable(v.on == null ? null : Math.round(v.on))}</b></span><span><i class="sw9 off"></i>${tr('非发版日均', 'Other days')} <b>${readable(v.off == null ? null : Math.round(v.off))}</b></span><span>${tr(`${v.releaseDays} 天发布 ${v.versions} 个版本`, `${v.versions} releases in ${v.releaseDays} days`)}</span></div>` : ''}`;
+      <div class="dayfoot">${published ? `<span><i class="sw9"></i>${tr('发版当天', 'Release day')} <b>${readable(v.on == null ? null : Math.round(v.on))}</b></span><span><i class="sw9 off"></i>${tr('平时', 'Other days')} <b>${readable(v.off == null ? null : Math.round(v.off))}</b></span>` : ''}<span><i class="sw-dash16"></i>${tr(`普通插件日均 ${medDaily}`, `Median daily ${medDaily}`)}</span></div>`;
+  }
+  function releaseSelfCheck16(p) {
+    const v = verified(p);
+    if (v?.series?.length === 30) {
+      const cycles = [];
+      let lastIdx = -10;
+      for (let i = 0; i < v.series.length; i++) {
+        if ((v.series[i].versions || 0) > 0 && i - lastIdx >= 3) {
+          lastIdx = i;
+          const win = v.series.slice(i, i + 7);
+          cycles.push({
+            date: v.series[i].date,
+            complete: win.length === 7,
+            sum: win.reduce((s, d) => s + d.n, 0),
+          });
+        }
+      }
+      const done = cycles.filter((c) => c.complete);
+      if (done.length >= 2) {
+        const latest = done.at(-1);
+        const sorted = [...done].sort((a, b) => b.sum - a.sum);
+        const rk = sorted.findIndex((c) => c.date === latest.date) + 1;
+        const recentOpen = cycles.at(-1) && !cycles.at(-1).complete;
+        return `<div class="rel-self16">
+          <span class="rel-tag16">${tr('发版自对比', 'Release check')}</span>
+          <span>${tr(
+            `最近完整 7 天周期（${fmtDay(latest.date)} 发版）累计 <b>${fmt(latest.sum)}</b> 次，在近 <b>${done.length}</b> 个发版周期中排 <b>第 ${rk} 名</b>${recentOpen ? `（${fmtDay(cycles.at(-1).date)} 新版未满 7 天）` : ''}。`,
+            `Latest full 7d cycle (${fmtDay(latest.date)}) reached <b>${fmt(latest.sum)}</b> pulls — <b>#${rk}</b> of ${done.length} cycles${recentOpen ? ` (${fmtDay(cycles.at(-1).date)} still accumulating)` : ''}.`,
+          )}</span>
+        </div>`;
+      }
+    }
+    if (p.added && coord.universe?.length && comparable(p)) {
+      const ym = p.added.slice(0, 7);
+      const cohort = coord.universe.filter((x) => x.added?.startsWith(ym));
+      if (cohort.length >= 10) {
+        const rk = rank9(p, cohort);
+        if (rk) {
+          return `<div class="rel-self16">
+            <span class="rel-tag16">${tr('同龄队列', 'Age cohort')}</span>
+            <span>${tr(
+              `在 ${ym} 同期收录的 <b>${fmt(cohort.length)}</b> 款可比包中，排 <b>第 ${fmt(rk.rank)} 名（前 ${rk.topPct}%）</b>。`,
+              `Ranks <b>#${fmt(rk.rank)} of ${fmt(cohort.length)}</b> (Top ${rk.topPct}%) among ${ym} entrants.`,
+            )}</span>
+          </div>`;
+        }
+      }
+    }
+    return '';
+  }
+  function globalNextStep16(p) {
+    const k = state.metric;
+    const pre = coord.status !== 'ready' ? BOOT.views[p.key]?.ranks?.[k] : null;
+    if (pre) return pre.globalNext16 || null;
+    const a = coord.universe || [];
+    if (!a.length || !comparable(p)) return null;
+    const arr = a.map((x) => x[k]).sort((x, y) => y - x);
+    const val = p[k];
+    const rk = rankStats(val, arr);
+    if (!rk || rk.rank <= 1) return null;
+    const n = arr.length;
+    const rungs = [
+      [tr('前 50%', 'Top 50%'), Math.floor(0.5 * n)],
+      [tr('前 25%', 'Top 25%'), Math.floor(0.25 * n)],
+      [tr('前 10%', 'Top 10%'), Math.floor(0.1 * n)],
+      [tr('前 5%', 'Top 5%'), Math.floor(0.05 * n)],
+      [tr('前 3%', 'Top 3%'), Math.floor(0.03 * n)],
+      [tr('前 1%', 'Top 1%'), Math.floor(0.01 * n)],
+      [tr('前 20 名', 'Top 20'), 20],
+      [tr('前 10 名', 'Top 10'), 10],
+      [tr('前 3 名', 'Top 3'), 3],
+      [tr('第 1 名', '#1'), 1],
+    ];
+    for (const [label, targetRank] of rungs) {
+      const idx = Math.max(1, targetRank);
+      if (idx <= n && idx < rk.rank && arr[idx - 1] > val) return [label, arr[idx - 1], idx];
+    }
+    const prevVal = arr[Math.max(0, rk.rank - 2)];
+    return prevVal > val ? [`#${rk.rank - 1}`, prevVal, rk.rank - 1] : null;
+  }
+  function globalMedian16(k = state.metric) {
+    if (coord.universe?.length) {
+      const arr = coord.universe.map((x) => x[k]).sort((a, b) => a - b);
+      return arr[Math.floor(arr.length / 2)] || 0;
+    }
+    return BOOT.macro.median?.[k] || (k === 'dlNpm' ? 1239 : 86);
+  }
+  function dualSourceDrawer16(p) {
+    const { npm, mirror, total, v } = figures(p);
+    const canCheck = Boolean(p.npm);
+    const button = canCheck
+      ? `<button class="btn-ghost check9" id="verify9" ${pending.has(p.key) ? 'disabled' : ''}>${pending.has(p.key) ? tr('核对中…', 'Checking…') : v ? tr('重新核对', 'Refresh') : tr('在线核对', 'Verify online')}</button>`
+      : '';
+    return `<details class="method9 detail-drawer16"><summary>${tr('查看双源明细、累计下载与实时核对', 'Dual-source breakdown, lifetime & live check')}</summary>
+      <div class="drawer-inner16">
+        <div class="between" style="margin-bottom:8px">${opts9()}${button}</div>
+        <div class="formula formula16">
+          <div class="measure9 primary9"><div>npm 官方源</div><strong>${readable(npm)}</strong><small>npmjs.org</small></div>
+          <span class="math9">+</span>
+          <div class="measure9"><div>镜像站</div><strong>${readable(mirror)}</strong><small>npmmirror.com</small></div>
+          <span class="math9">=</span>
+          <div class="measure9"><div>两站合计</div><strong>${readable(total)}</strong><small>${tr('未去重', 'Un-deduped')}</small></div>
+        </div>
+        ${ok(v?.npm) ? `<div class="life9"><span>${tr('npm 累计', 'npm lifetime')} <b>${readable(v.life)}</b> ${v.first ? `<small>${esc(fmtDay(v.first))} – ${fmtDay(end)}</small>` : ''}</span><span>${tr('最后一天', 'Last day')} <b>${readable(v.day)}</b></span></div>` : ''}
+        ${comparable(p) && ok(v?.npm) && v.npm !== p.dlNpm ? `<p class="note" style="margin-top:6px">${tr(`单包实时复核值为 ${fmt(v.npm)} 次，与全网排名同批快照（${fmt(p.dlNpm)} 次）相差 ${fmt(Math.abs(v.npm - p.dlNpm))} 次；主数字与排位严格采用同批快照以保持公平。`, `Live check returned ${fmt(v.npm)} vs. ${fmt(p.dlNpm)} in the common snapshot; headline matches ranking snapshot.`)}</p>` : ''}
+        ${snapshotDetails(p)}
+        <p class="note" style="margin-top:6px">${tr('两站各自独立记请求，不能相加当用户人数；官方源含更新与 CI 自动化拉取。', 'Each registry counts requests independently (includes updates & CI).')}</p>
+      </div>
+    </details>`;
   }
   function dayDetails(s) {
     return `${fmtDay(s.date)}　${fmt(s.n)} ${tr('次', 'pulls')}${s.versions ? tr(` · 发版 ${s.versions} 次`, ` · ${s.versions} releases`) : ''}`;
@@ -1955,17 +2072,20 @@ function dashboard() {
     const shared = sample.mode === 'channel' ? item.primary && taskName(item.primary)
       : sample.id !== item.primary ? tr('次赛道', 'Secondary') : '';
     const rawEvidence = !tracks.override(item.key)&&item.ai.reason&&item.ai.reason!=='未提供可展示的说明' ? item.ai.reason : tr(reason,en);
-    const evidence = stripBullet(rawEvidence);
+    const evidence = cleanText16(stripBullet(rawEvidence));
     const active = state.compare === key;
     const isComp = comparable(item);
     const placeLabel = matchTag ? matchTag : (rank ? `#${fmt(rank)}` : '—');
     const valLabel = isComp ? fmt(item[state.metric]) : item.npm ? tr('缺同期', 'No match') : ghOnly();
-    return `<div class="neighbor9">
+    const maxVal = sample.maxPeerVal16 || item[state.metric] || 1;
+    const barW = isComp ? Math.max(2, Math.min(100, (100 * item[state.metric]) / maxVal)) : 0;
+    return `<div class="neighbor9 neighbor16">
       <span class="place11">${esc(placeLabel)}</span>
       <div class="peer-text10"><strong title="${esc(named(item))}">${esc(named(item))}</strong>
-        <div class="job9" title="${esc(evidence)}">${shared ? `<span>${esc(shared)} · </span>` : ''}${esc(evidence)}</div></div>
+        <div class="job9" title="${esc(evidence)}">${shared ? `<span>${esc(shared)} · </span>` : ''}${esc(evidence)}</div>
+        <div class="peer-bar16"><i style="width:${barW.toFixed(1)}%"></i></div></div>
       <span class="value11">${esc(valLabel)}</span>
-      <button class="compare9" data-compare9="${esc(key)}" aria-label="${esc((active ? tr('收起 ', 'Close ') : tr('对比 ', 'Compare ')) + named(item))}" aria-pressed="${active}">${active ? tr('收起', 'Close') : tr('对比', 'Compare')} ${icon(active ? 'arrowUp' : 'arrow')}</button>
+      <button class="compare9" data-compare9="${esc(key)}" aria-label="${esc((active ? tr('收起 ', 'Close ') : tr('对比 ', 'Compare ')) + named(item))}" aria-pressed="${active}">${active ? tr('收起', 'Close') : tr('对比', 'Compare')}</button>
     </div>`;
   }
   function boundaryContenders12(p, sample) {
@@ -2166,22 +2286,23 @@ function dashboard() {
           <button type="button" class="${state.peerSort === 'relevance' ? 'active' : ''}" data-peer-sort="relevance" aria-pressed="${state.peerSort === 'relevance'}">${tr('按任务相关度', 'Closest match')}</button>
         </div>`
       : '';
-    const card = (v) => comparisonCard11(v,sample);
-    return `<div class="between track-heading10"><h3>${tr('产品赛道','Product tracks')} <span class="origin10 ${custom ? 'manual10' : waiting ? 'pending11' : ''}">${label}</span></h3><button class="link10" data-edit10>${icon('edit10')}${tr('修改赛道','Edit tracks')}</button></div>
-      <p class="guide15"><span class="guide-tag15">${tr('怎么看', 'How to read')}</span>${tr('目录原分类较粗，这里按 AI 通读文档识别的「真实用户任务」找同行；点右侧「对比」弹窗并排核验。', 'Raw directory categories are coarse; peers here are matched by AI-verified user tasks from READMEs. Click Compare to open side by side.')}</p>
+    const peerMax16 = Math.max(comparable(p) ? p[state.metric] : 0, ...activeList.map((x) => (comparable(x.item) ? x.item[state.metric] : 0)), 1);
+    const peerSample16 = { ...sample, maxPeerVal16: peerMax16 };
+    const card = (v) => comparisonCard11(v, peerSample16);
+    const myRow16 = `<div class="neighbor9 neighbor16 is-me16"><span class="place11">${rank ? `#${fmt(rank.rank)}` : '—'}</span><div class="peer-text10"><strong>${esc(named(p))} <em class="you-tag16">${tr('这款', 'This')}</em></strong><div class="job9">${esc(cleanText16(stripBullet(p.ai?.reason || desc9(p))))}</div><div class="peer-bar16"><i style="width:${comparable(p) ? Math.max(2, Math.min(100, (100 * p[state.metric]) / peerMax16)).toFixed(1) : 0}%"></i></div></div><span class="value11">${comparable(p) ? fmt(p[state.metric]) : '—'}</span><span style="width:48px"></span></div>`;
+    const otherTracks16 = p.tasks.filter((t) => t !== id).map(taskName);
+    return `<div class="between track-heading10"><h3>${tr('和谁在比', 'Peer benchmark')} <span class="muted-tag16">${id ? esc(taskName(id)) + (group.total ? ` · ${fmt(group.total)} ${tr('款', '')}` : '') : ''}</span></h3><button class="link10" data-edit10>${icon('edit10')}${tr('改赛道', 'Edit')}</button></div>
       ${trackNotice ? `<div class="notice10" role="status">${esc(trackNotice)}</div>` : ''}
-      ${id ? `<div class="tasks9" role="group" aria-label="${tr('按任务或方式找同类','Find peers by task or channel')}">${switches}</div>` : ''}
-      <div class="summary10">
-        <div>${excerpt ? `<span>${quoteSource11(p.ai,index)}</span>${esc(excerpt)}` : empty}</div>
-        <button class="link10" data-proof10>${tr('查看判断依据','See evidence')}${icon('arrow')}</button>
-      </div>
+      ${id && p.tasks.length > 1 ? `<div class="tasks9" role="group" aria-label="${tr('按任务或方式找同类','Find peers by task or channel')}">${switches}</div>` : ''}
       ${ranked}
-      <div class="between peers-header10"><div class="row"><b>${mode === 'channel' ? tr('同方式插件','Same channel') : mode === 'all' ? tr('相关产品','Related products') : tr('同主赛道','Same primary track')}</b>${peerSortSeg}</div>
-      <button class="link10" data-custom9>${icon('search')}${tr('自选对比','Choose a plugin')}</button></div>
-      ${activeList.length ? `<div>${activeList.slice(0,3).map(card).join('')}</div>` : `<p class="noSeries">${tr('暂无其他可比包，可自选插件对比。','No other comparable packages. Choose a plugin to compare.')}</p>`}
-      ${activeList.length > 3 || group.total > 1 ? `<div class="between more-panel11">${activeList.length > 3 ? `<details class="more9" ${activeList.slice(3).some(x => x.key === state.compare) ? 'open' : ''}><summary>${tr(`再看 ${activeList.length-3} 款`, `Show ${activeList.length-3} more`)}</summary>${activeList.slice(3).map(card).join('')}</details>` : ''}<button class="link10" data-rank10="${esc(id)}">${tr('查看完整榜单','View ranking')}${icon('arrow')}</button></div>` : ''}
+      <div class="between peers-header10"><div class="row">${peerSortSeg}</div>
+      <button class="link10" data-custom9>${icon('search')}${tr('自选对比', 'Compare any')}</button></div>
+      ${myRow16}
+      ${activeList.length ? `<div>${activeList.slice(0, 4).map(card).join('')}</div>` : `<p class="noSeries">${tr('暂无其他可比包，可自选插件对比。','No other comparable packages. Choose a plugin to compare.')}</p>`}
+      ${activeList.length > 4 || group.total > 1 ? `<div class="between more-panel11">${activeList.length > 4 ? `<details class="more9" ${activeList.slice(4).some(x => x.key === state.compare) ? 'open' : ''}><summary>${tr(`看全部 ${activeList.length + 1} 款`, `Show ${activeList.length - 4} more`)}</summary>${activeList.slice(4).map(card).join('')}</details>` : '<span></span>'}<button class="link10" data-rank10="${esc(id)}">${tr('看完整榜单', 'Full ranking')}${icon('arrow')}</button></div>` : ''}
+      ${otherTracks16.length ? `<p class="also16">${tr(`这款插件也算进「${otherTracks16.join('」「')}」`, `Also listed in ${otherTracks16.join(', ')}`)} · <button class="link10 inline16" data-proof10>${tr('查看 AI 判断依据', 'Evidence')}</button></p>` : `<p class="also16"><button class="link10 inline16" data-proof10>${tr('查看 AI 判断依据', 'See classification evidence')}</button></p>`}
       ${boundaryContenders12(p, sample)}
-      ${overlap11(p,sample)}`;
+      ${overlap11(p, sample)}`;
   }
   function openPanel10(title, body, footer = '', { wide = false, onClose = null } = {}) {
     const d = $('panel10');
@@ -2335,7 +2456,6 @@ function dashboard() {
     const ctx = canvas.getContext('2d');
     const sans = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
     const mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    // Canvas background & outer editorial sheet
     ctx.fillStyle = '#F7F8FA';
     ctx.fillRect(0, 0, 1200, 630);
     ctx.fillStyle = '#FFFFFF';
@@ -2353,43 +2473,41 @@ function dashboard() {
     rr(48, 44, 1104, 542, 20);
     ctx.fill();
     ctx.stroke();
-    // Brand top accent line clipped cleanly inside rounded card
     ctx.save();
     rr(48, 44, 1104, 542, 20);
     ctx.clip();
     ctx.fillStyle = '#0062D1';
     ctx.fillRect(48, 44, 1104, 7);
     ctx.restore();
-    // Header label
     ctx.fillStyle = '#0062D1';
     ctx.font = `600 18px ${sans}`;
-    ctx.fillText(tr('DSH 生态观测台 · 插件生态坐标卡', 'DSH Ecosystem Observatory · Benchmark Card'), 92, 106);
+    ctx.fillText(tr('DSH 生态观测台 · 创作者坐标卡', 'DSH Ecosystem Observatory · Creator Card'), 92, 106);
     ctx.fillStyle = '#646D80';
     ctx.font = `500 16px ${mono}`;
     const dateTxt = `SNAPSHOT ${meta.snapshot_date} · 30D UTC`;
     ctx.fillText(dateTxt, 1108 - ctx.measureText(dateTxt).width, 106);
-    // Plugin Title & Meta
     ctx.fillStyle = '#0B0F19';
     ctx.font = `700 44px ${sans}`;
     const titleStr = named(p).length > 26 ? named(p).slice(0, 25) + '…' : named(p);
     ctx.fillText(titleStr, 92, 178);
     ctx.fillStyle = '#3B4252';
     ctx.font = `500 21px ${mono}`;
-    ctx.fillText(`${p.display || p.owner + '/' + p.name}   ·   ★ ${fmt(p.stars)}   ·   ${p.cat}`, 92, 222);
-    // Divider
+    ctx.fillText(`${p.display || p.owner + '/' + p.name}   ·   ★ ${fmt(p.stars)}   ·   ${sample?.id ? taskName(sample.id) : p.cat}`, 92, 222);
     ctx.fillStyle = '#EEF0F4';
     ctx.fillRect(92, 256, 1016, 2);
-    // 3 Metric Boxes
-    const { npm, mirror, total } = figures(p);
     const k = state.metric;
     const pre = coord.status !== 'ready' ? BOOT.views[p.key]?.ranks?.[k] : null;
     const gRank = pre ? pre.global : comparable(p) && coord.universe?.length ? rank9(p, coord.universe) : null;
+    const med = globalMedian16(k) || 1;
+    const val = comparable(p) ? p[k] : null;
+    const multTxt = val != null ? `${(val / med).toFixed(1)}×` : '—';
+    const nextRung = globalNextStep16(p);
     const cells = [
-      ['npm 官方源 (30d)', readable(npm), '#0062D1', 'npmjs.org'],
-      ['第三方镜像站 (30d)', readable(mirror), '#0C7768', 'npmmirror.com'],
-      ['全网同窗排位', gRank ? `前 ${gRank.topPct}%` : '—', '#0B0F19', gRank ? `#${fmt(gRank.rank)} / ${fmt(gRank.total)}` : tr('两站合计 ', 'Total ') + readable(total)],
+      [`${metricName()} (30d)`, readable(val), '#0062D1', val != null ? tr(`普通插件的 ${multTxt}`, `${multTxt} vs median`) : ''],
+      [tr('全生态排位', 'Ecosystem rank'), gRank ? `前 ${gRank.topPct}%` : '—', '#0B0F19', gRank ? `#${fmt(gRank.rank)} / ${fmt(gRank.total)}` : ''],
+      [tr('离下一档', 'Next milestone'), nextRung ? `+${fmt(nextRung[1] - val)}` : gRank?.rank === 1 ? '#1' : '—', '#0C7768', nextRung ? `${nextRung[0]} (#${nextRung[2]})` : ''],
     ];
-    cells.forEach(([lbl, val, col, sub], i) => {
+    cells.forEach(([lbl, vTxt, col, sub], i) => {
       const bx = 92 + i * 348;
       rr(bx, 290, 320, 152, 14);
       ctx.fillStyle = '#F7F8FA';
@@ -2401,30 +2519,27 @@ function dashboard() {
       ctx.font = `600 18px ${sans}`;
       ctx.fillText(lbl, bx + 26, 332);
       ctx.fillStyle = col;
-      ctx.font = `700 46px ${mono}`;
-      ctx.fillText(val, bx + 26, 392);
+      ctx.font = `700 44px ${mono}`;
+      ctx.fillText(vTxt, bx + 26, 392);
       ctx.fillStyle = '#646D80';
       ctx.font = `500 17px ${mono}`;
       ctx.fillText(sub, bx + 26, 424);
     });
-    // Verdict footer row
-    const vd = computeVerdictInfo15(p, sample);
+    const peerTxt = sample?.id && sample?.rank ? `${tr('主赛道', 'Track')} ${taskName(sample.id)} · #${fmt(sample.rank.rank)} / ${fmt(sample.rank.total)}` : `${tr('目录', 'Cat')} ${p.cat}`;
     ctx.fillStyle = '#0B0F19';
     ctx.font = `600 20px ${sans}`;
-    const catPart = `${tr('目录', 'Cat')} ${vd.catLabel}${vd.ocean ? ' (' + tr(vd.ocean.zh, vd.ocean.en) + ')' : ''}`;
-    const trackLine = vd.trackText ? `${tr('主任务', 'Task')}: ${vd.trackText}   ·   ${catPart}` : catPart;
-    ctx.fillText(trackLine, 92, 496);
+    ctx.fillText(peerTxt, 92, 496);
+    const [cLabel] = compatMeta(p.compat);
     ctx.fillStyle = '#3B4252';
     ctx.font = `500 19px ${sans}`;
-    ctx.fillText(`${vd.ladderText}   ·   ${vd.delivery.text}`, 92, 532);
-    // Footer URL
+    ctx.fillText(`${p.npm ? tr('已发 npm', 'npm live') : tr('仅 GitHub', 'GH-only')} · ${cLabel}${p.pubDate ? ` · ${tr('最近发版', 'Last release')} ${fmtDay(p.pubDate)}` : ''}`, 92, 532);
     ctx.fillStyle = '#0062D1';
     ctx.font = `600 17px ${mono}`;
     const urlStr = 'oxmumu3.github.io/dsh-ecosystem-observatory';
     ctx.fillText(urlStr, 1108 - ctx.measureText(urlStr).width, 558);
     ctx.fillStyle = '#646D80';
     ctx.font = `500 15px ${sans}`;
-    ctx.fillText('数据来自公开目录与官方源 · 独立观测 · 下载含更新与自动化请求', 92, 560);
+    ctx.fillText(tr('公开同窗快照 · 独立开源观测 · 下载含更新与自动化请求', 'Same-window public snapshot · MIT independent observatory'), 92, 560);
     return canvas.toDataURL('image/png');
   }
   function exportPluginCardPng15(btn, key) {
@@ -2615,10 +2730,13 @@ function dashboard() {
       ${trRow(tr('分类依据', 'Evidence'), v => {
         const a=v.ai;
         const i=a.tasks.indexOf(id);
-        const text=stripBullet(i>=0 ? a.evidence[i] : a.reason);
+        const text=cleanText16(stripBullet(i>=0 ? a.evidence[i] : a.reason));
         return `${esc(text || '—')}<small>${engine10(v)}${a.url ? ' · ' + link(a.url, source11(a)) : a.method==='pending' ? '' : ' · ' + source11(a)}${tracks.override(v.key)!==null ? ' · ' + tr('有本机调整','Edited') : ''}</small>`;
       })}
-      ${trRow(tr('公开说明', 'Public claim'), (v) => esc(desc9(v) || tr('暂无简介', 'Unknown')))}
+      ${trRow(tr('公开说明', 'Public claim'), (v) => {
+        const cleaned = stripAccessNote16(desc9(v));
+        return `${esc(cleaned.text || tr('暂无简介', 'Unknown'))}${cleaned.hadNote ? `<small class="note-attrib16">${tr('目录源附注（awesome-dsh-plugin.com）：未检测到 DSH HTTP 访问检查。', 'Catalog auto-note (awesome-dsh-plugin.com): HTTP routes without DSH access check.')}</small>` : ''}`;
+      })}
       ${trRow(metricName(), (v) => {
         const rk = coord.universe?.length ? rank9(v, coord.universe) : BOOT.views[v.key]?.ranks?.[state.metric]?.global || null;
         return `<b>${comparable(v) ? fmt(v[state.metric]) : '—'}</b> ${tr('次', 'pulls')} <small>${tr('快照排名', 'Rank')} ${rankText(rk)}</small>`;
@@ -2723,66 +2841,468 @@ function dashboard() {
         : `<div class="skeleton12" aria-busy="true"><div class="sk-line12 w40"></div><div class="sk-line12 w70"></div><div class="sk-grid12"><div class="sk-block12"></div><div class="sk-block12"></div></div><small>${tr('正在定位所选插件…', 'Locating requested plugin…')}</small></div>`;
       return;
     }
-    const prevInput = $('global-search-input');
-    const hadSearchFocus = Boolean(prevInput && document.activeElement === prevInput);
-    const prevCursor = hadSearchFocus ? prevInput.selectionStart : null;
     if (animate) {
       wb.classList.remove('is-refreshing');
       void wb.offsetWidth;
       wb.classList.add('is-refreshing');
     }
     const owner = coord.ownerIndex.get(p.ownerLower) || [];
-    const q = coord.byKey.get(state.compare);
     const sample = forTask(p);
     const watching = isWatched(p.key);
     const watchText = watching ? tr('已关注', 'Watching') : tr('关注此插件', 'Watch');
     const shareable = /^https?:$/.test(location.protocol) && window === window.top;
-    const intro = desc9(p).split(/[。；]/)[0];
+    const cleanedDesc = cleanText16(desc9(p));
+    const intro = cleanedDesc.split(/[。；]/)[0];
     const title = named(p);
     const inSamples = sampleDefs13().some(([k]) => k === p.key);
-    const [cLabel, cCls] = compatMeta(p.compat);
+    const isMaintainer = p.ownerLower === 'oxmumu3';
     const statusBadge13 = watching
       ? `<span class="watch-badge12"><span class="dot-mark"></span>${tr('已关注', 'Watching')}</span>`
       : !coord.watchlist.length && inSamples
-        ? `<span class="sample-badge12">${tr('示例插件', 'Sample')}</span>`
+        ? `<span class="sample-badge12">${isMaintainer ? tr('示例（站长作品），搜你的插件切换', 'Sample (maintainer), search yours above') : tr('示例，点上方搜索切换你的插件', 'Sample · search yours above')}</span>`
         : '';
-    wb.innerHTML = `${workbenchSwitcher13(p)}<div class="title9">
-      <div class="product9"><div class="row"><h2>${link(p.url, title)}</h2>
-      <span class="muted9">★ ${fmt(p.stars)}</span>${statusBadge13}</div>
-      <div class="row sub9">${p.title ? `<code>${esc(p.display)}</code>` : `<button class="btn-ghost" data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>`}
-      ${p.version ? `<span>v${esc(p.version)}</span>` : ''}<span>${tr('目录类目', 'Category')} · ${esc(p.cat)}</span><span class="pill-compat ${cCls}">${esc(cLabel)}</span></div></div>
-      <div class="row commands9">${state.returnScrollY !== null ? `<button id="btn-return-scroll">${tr('返回榜单', 'Back')}</button>` : ''}
-      ${shareable ? `<button class="btn-secondary" data-share-plugin="${esc(p.key)}" id="btn-wb-share">${icon('share')} ${tr('分享', 'Share')}</button>` : ''}
-      <button type="button" class="btn-secondary" data-export-card="${esc(p.key)}" id="btn-wb-card">${icon('image')} ${tr('导出名片', 'Card PNG')}</button>
-      <button class="btn-secondary" data-custom9>${icon('search')} ${tr('选插件对比', 'Compare')}</button>
-      <button class="btn-primary${watching ? ' is-watched' : ''}" data-watch-key="${esc(p.key)}">${icon(watching ? 'bookmarkFill' : 'bookmark')} ${watchText}</button></div>
-      <details class="author9"><summary>${esc(intro.slice(0, 88))}${intro.length > 88 ? '…' : ''} <span>${tr('项目与作者', 'Package & author')}</span></summary>
-      <p>${esc(desc9(p))}</p><p>${esc(p.engine || cLabel)} · ${tr('仅核对版本声明', 'Declared version only')}</p>
-      <div class="row"><button data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>
-      ${owner.length > 1 ? `<button data-watch-owner="${esc(p.owner)}">${tr(`关注作者的 ${Math.min(owner.length, 24)} 款插件`, `Watch ${Math.min(owner.length, 24)} packages`)}</button>` : ''}
-      ${owner
-        .slice(0, 12)
-        .map((i) => coord.items[i])
-        .filter((s) => s && s.key !== p.key)
-        .map((s) => `<button class="sib-chip" data-select-plugin="${esc(s.key)}">${esc(named(s))}</button>`)
-        .join('')}</div></details>
+    const k = state.metric;
+    const val = comparable(p) ? p[k] : null;
+    const med = globalMedian16(k) || 1;
+    const mult = val != null ? val / med : null;
+    const v = verified(p);
+    let momChip = '';
+    if (v?.series?.length >= 14) {
+      const w1 = v.series.slice(-7).reduce((s, d) => s + d.n, 0);
+      const w0 = v.series.slice(-14, -7).reduce((s, d) => s + d.n, 0);
+      if (w0 > 0) {
+        const diff = Math.round(((w1 - w0) / w0) * 100);
+        if (diff !== 0) {
+          momChip = `<span class="ans-chip16 ${diff > 0 ? 'is-up' : 'is-down'}">${diff > 0 ? '↑' : '↓'} ${tr(`近 7 天比前一周${diff > 0 ? '多' : '少'} ${Math.abs(diff)}%`, `${diff > 0 ? '+' : ''}${diff}% vs prior 7d`)}</span>`;
+        }
+      }
+    } else if (p.added && coord.universe?.length && comparable(p)) {
+      const ym = p.added.slice(0, 7);
+      const coh = coord.universe.filter((x) => x.added?.startsWith(ym));
+      if (coh.length >= 10) {
+        const rk = rank9(p, coh);
+        if (rk) momChip = `<span class="ans-chip16 is-muted">${tr(`${ym.slice(5)} 月上架前 ${rk.topPct}%`, `${ym} cohort Top ${rk.topPct}%`)}</span>`;
+      }
+    }
+    const preRank = coord.status !== 'ready' ? BOOT.views[p.key]?.ranks?.[k] : null;
+    const rGlobal = preRank ? preRank.global : comparable(p) && coord.universe?.length ? rank9(p, coord.universe) : null;
+    const nextRung = globalNextStep16(p);
+    let peerDeltaTxt = '';
+    if (sample?.id && sample?.rank) {
+      const isThin = sample.group?.total < 30;
+      const thinTag = isThin ? ` <em class="thin-tag16">${tr('样本少', 'Small n')}</em>` : '';
+      if (sample.rank.rank === 1 && sample.list?.[0] && comparable(sample.list[0].item)) {
+        const lead = p[k] - sample.list[0].item[k];
+        peerDeltaTxt = tr(`同类「${esc(taskName(sample.id))}」<b>第 1</b> / ${fmt(sample.rank.total)}${thinTag}，领先第 2 名 <b class="num">${fmt(lead)}</b> 次`, `<b>#1</b> / ${fmt(sample.rank.total)} in ${esc(taskName(sample.id))}${thinTag} (+${fmt(lead)})`);
+      } else {
+        const ahead = sample.list?.find((x) => x.rank < sample.rank.rank && comparable(x.item));
+        const gapTxt = ahead ? tr(`，距第 ${ahead.rank} 名差 <b class="num">${fmt(ahead.item[k] - p[k])}</b> 次`, `, +${fmt(ahead.item[k] - p[k])} to #${ahead.rank}`) : '';
+        peerDeltaTxt = tr(`同类「${esc(taskName(sample.id))}」<b>第 ${fmt(sample.rank.rank)}</b> / ${fmt(sample.rank.total)}${thinTag}${gapTxt}`, `<b>#${fmt(sample.rank.rank)}</b> / ${fmt(sample.rank.total)} in ${esc(taskName(sample.id))}${thinTag}${gapTxt}`);
+      }
+    }
+    const [cLabel] = compatMeta(p.compat);
+    const checkItems = [
+      [Boolean(p.npm), p.npm ? tr('已发 npm', 'npm published') : tr('仅 GitHub（建议发 npm）', 'GitHub-only')],
+      [p.compat === 'explicit_03x', p.compat === 'explicit_03x' ? tr('声明支持宿主 0.3.x', 'Declares 0.3.x') : p.compat === 'capped_below_03' ? tr('封顶 <0.3.0（建议放开）', 'Capped <0.3.0') : tr(`${cLabel}（建议声明 0.3.x）`, cLabel)],
+      [Boolean(p.pubDate), p.pubDate ? tr(`最近发版 ${fmtDay(p.pubDate)}`, `Updated ${fmtDay(p.pubDate)}`) : tr('暂无发版日期', 'No release date')],
+    ];
+    const dailyHtml = dayChart16(p, v);
+    wb.innerHTML = `${workbenchSwitcher13(p)}
+      <div class="title9 wb-head16">
+        <div class="product9">
+          <div class="row"><h2>${link(p.url, title)}</h2>${statusBadge13}</div>
+          <div class="row sub9">${p.title ? `<code>${esc(p.display)}</code>` : `<button class="btn-ghost" data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>`}
+            ${p.version ? `<span>v${esc(p.version)}</span>` : ''}<span>${esc(sample?.id ? taskName(sample.id) : p.cat)}</span><span>★ ${fmt(p.stars)}</span></div>
+          ${intro ? `<p class="wb-desc16">${esc(intro.slice(0, 120))}${intro.length > 120 ? '…' : ''}</p>` : ''}
+        </div>
+        <div class="row commands9">
+          ${state.returnScrollY !== null ? `<button id="btn-return-scroll">${tr('返回榜单', 'Back')}</button>` : ''}
+          <button type="button" class="btn-secondary" data-export-card="${esc(p.key)}" id="btn-wb-card">${icon('image')} ${tr('导出名片', 'Card PNG')}</button>
+          ${shareable ? `<button class="btn-secondary" data-share-plugin="${esc(p.key)}" id="btn-wb-share">${icon('share')} ${tr('分享', 'Share')}</button>` : ''}
+          <button class="btn-primary${watching ? ' is-watched' : ''}" data-watch-key="${esc(p.key)}">${icon(watching ? 'bookmarkFill' : 'bookmark')} ${watchText}</button>
+        </div>
       </div>
-      ${verdictStrip15(p, sample)}
-      <div class="split9"><section class="downloads9">${downloadsBlock(p)}${rankBlock(p)}</section>
-      <section class="near9">${neighbors(p, sample)}</section></div>
-      <div class="handoff15">
-        <div class="handoff-row15">
-          <div class="handoff-copy15"><strong>${tr('带着本插件与竞品证据回 DSH 深挖细分切口', 'Continue in Harness with this evidence')}</strong><span>${tr('网页不发资料、免填 API Key，复制后粘贴到 DSH 会话调本地模型分析。', 'No data leaves your browser and no API key is needed — paste into your DSH chat.')}</span></div>
-          <div class="row handoff-actions15">
-            <button type="button" id="btn-toggle-prompt15" class="btn-secondary" aria-expanded="${Boolean(state.promptOpen)}" aria-controls="prompt-preview15">${state.promptOpen ? tr('收起预览', 'Hide preview') : tr('预览 Prompt', 'Preview')}</button>
-            <button type="button" id="btn-wb-copy-dsh" class="btn-accent" data-copy-dsh="${esc(p.key)}">${icon('copy')} ${tr('一键复制分析 Prompt', 'Copy Prompt')}</button>
+      <div class="ans16">
+        <div>
+          <p class="ans-q16">${tr(`这 30 天有多少下载（${metricName()}）`, `30d downloads (${metricName()})`)}</p>
+          <div class="ans-big16 num">${val != null ? `${fmt(val)}<small>${tr('次', '')}</small>` : '—'}</div>
+          <div class="ans-chips16">
+            ${mult != null ? `<span class="ans-chip16 is-ref">${mult >= 1 ? tr(`普通插件的 ${mult.toFixed(1)} 倍`, `${mult.toFixed(1)}× median`) : tr(`普通插件中位数 ${fmt(med)}`, `Median ${fmt(med)}`)}</span>` : ''}
+            ${momChip}
           </div>
+        </div>
+        <div>
+          <p class="ans-q16">${tr('排在哪', 'Where it ranks')}</p>
+          <div class="ans-big16 num">${rGlobal ? `${tr(`前 ${rGlobal.topPct}%`, `Top ${rGlobal.topPct}%`)}<small>${tr('全生态', 'All')} #${fmt(rGlobal.rank)} / ${fmt(rGlobal.total)}</small>` : '—'}</div>
+          <p class="ans-sub16">${peerDeltaTxt || tr('仅展示双源同窗可比包排位', 'Matched same-window packages only')}</p>
+        </div>
+        <div>
+          <p class="ans-q16">${tr('离下一档还差多少', 'Next reachable milestone')}</p>
+          <div class="ans-big16 num">${nextRung ? `${fmt(nextRung[1] - val)}<small>${tr('次', '')}</small>` : rGlobal?.rank === 1 ? tr('已登顶', '#1') : '—'}</div>
+          <p class="ans-sub16">${nextRung ? tr(`再多这些下载，进全生态<b>${esc(nextRung[0])}</b>（#${fmt(nextRung[2])} 以内）`, `+${fmt(nextRung[1] - val)} more to reach <b>${esc(nextRung[0])}</b> (#${fmt(nextRung[2])})`) : rGlobal?.rank === 1 ? tr('当前为同窗第 1 名', 'Current #1 in cohort') : tr('补充 npm 同窗数据后可计算', 'Requires matched npm data')}</p>
+        </div>
+      </div>
+      ${releaseSelfCheck16(p)}
+      <div class="cols16">
+        <section class="col-left16">
+          ${dailyHtml || `<div class="no-daily16"><h3>${tr('每天的下载', 'Daily downloads')}</h3><p>${p.npm ? tr('点击下方「在线核对」拉取该包 30 天逐日下载曲线与发版日标记。', 'Open breakdown below and click Verify online for 30d daily bars.') : tr('仅 GitHub 项目，暂无 npm 每日下载记录。', 'GitHub-only project; no npm daily stream.')}</p></div>`}
+          ${dualSourceDrawer16(p)}
+          <details class="method9 author-drawer16"><summary>${tr(`作者 @${esc(p.owner)} 的 ${fmt(owner.length)} 款作品与项目简介`, `@${esc(p.owner)} (${fmt(owner.length)} packages) & details`)}</summary>
+            <p>${esc(cleanedDesc || tr('暂无简介', 'No description'))}</p>
+            <div class="row" style="margin-top:8px"><button type="button" data-open-author16="${esc(p.ownerLower)}">${tr('打开作者打法档案', 'Creator portfolio')}</button>
+            ${owner.length > 1 ? `<button type="button" data-watch-owner="${esc(p.owner)}">${tr(`关注全部 ${Math.min(owner.length, 24)} 款`, `Watch all`)}</button>` : ''}
+            ${owner.slice(0, 8).map((i) => coord.items[i]).filter((s) => s && s.key !== p.key).map((s) => `<button type="button" class="sib-chip" data-select-plugin="${esc(s.key)}">${esc(named(s))}</button>`).join('')}</div>
+          </details>
+        </section>
+        <section class="col-right16 near9">${neighbors(p, sample)}</section>
+      </div>
+      <div class="foot16">
+        <div class="checks16">${checkItems.map(([good, label]) => `<span class="${good ? 'is-ok' : 'is-warn'}">${icon(good ? 'check' : 'terminal')} ${esc(label)}</span>`).join('')}</div>
+        <div class="row handoff-actions15">
+          <button type="button" id="btn-toggle-prompt15" class="btn-secondary" aria-expanded="${Boolean(state.promptOpen)}" aria-controls="prompt-preview15">${state.promptOpen ? tr('收起预览', 'Hide') : tr('预览 Prompt', 'Preview')}</button>
+          <button type="button" id="btn-wb-copy-dsh" class="btn-accent" data-copy-dsh="${esc(p.key)}">${icon('copy')} ${tr('复制这页数据，回 DSH 分析', 'Copy data for DSH')}</button>
         </div>
         <div class="handoff-preview15" id="prompt-preview15"${state.promptOpen ? '' : ' hidden'}>
           <textarea readonly rows="7">${esc(buildDshPrompt(p, sample))}</textarea>
         </div>
       </div>`;
-    bindSearchBox14({ restoreFocus: hadSearchFocus, cursorPos: prevCursor });
+  }
+  function renderDshUiCard16(ctx) {
+    const copy =
+      ctx === 'tracks'
+        ? {
+            k: tr('选好方向准备动手？', 'Ready to build in a chosen track?'),
+            p: tr('别把开发精力耗在反复调样式和改布局上。用宿主原生视觉规范与自动化体检工具，把迭代留给核心功能。', 'Skip wrestling with CSS drift and layout fixes. Ship host-native UI faster and focus on your core product.'),
+          }
+        : {
+            k: tr('如何保持高频持续迭代？', 'How to sustain fast iteration?'),
+            p: tr('上方数据显示，持续更新是拉开差距的关键；用贴合宿主原生的组件规范与体检 CLI，减少界面返工的时间与 Token。', 'The data above highlights sustained updates as the key divider. Cut UI rework time and tokens with host-native primitives and automated checks.'),
+          };
+    const isCopied = state.dshUiCopied === ctx;
+    return `<aside class="dshui-card16" aria-label="${esc(tr('站长开源提效工具', 'Maintainer open-source toolkit'))}">
+      <div class="dshui-copy16">
+        <div class="dshui-eyebrow16"><span class="dshui-badge16">${tr('站长开源工具 · MIT', 'Maintainer OSS · MIT')}</span><span>@oxmumu3/dsh-ui v2.7.0</span></div>
+        <strong>${esc(copy.k)}</strong>
+        <p>${esc(copy.p)} <small>${tr('仅作独立提效工具推荐，与本站榜单排名无任何加权关系。', 'Optional workflow tool only — zero effect on rankings.')}</small></p>
+      </div>
+      <div class="dshui-actions16">
+        <button type="button" class="btn-secondary" data-copy-dshui="${esc(ctx)}">${icon(isCopied ? 'check' : 'copy')} ${isCopied ? tr('已复制安装口令', 'Prompt copied') : tr('复制创造模式用法', 'Copy setup prompt')}</button>
+        <a class="btn-secondary dshui-link16" href="https://oxmumu3.github.io/dsh-ui/playground.html" target="_blank" rel="noopener noreferrer">${tr('在线画廊', 'Playground')} ${icon('external')}</a>
+        <a class="btn-ghost dshui-link16" href="https://github.com/oxmumu3/dsh-ui" target="_blank" rel="noopener noreferrer">GitHub ${icon('external')}</a>
+      </div>
+    </aside>`;
+  }
+  function computeTrackStats16(dim, lens) {
+    const a = coord.universe || [];
+    if (!a.length) return [];
+    const byKey = new Map();
+    for (const p of a) {
+      if (dim === 'cat') {
+        if (p.ambiguous) continue;
+        if (!byKey.has(p.cat)) byKey.set(p.cat, []);
+        byKey.get(p.cat).push(p);
+      } else {
+        const pt = p.primary ?? p.tasks?.find((tid) => coord.tasks[tid]?.axis !== 'channel');
+        if (!pt || !coord.tasks[pt]) continue;
+        if (!byKey.has(pt)) byKey.set(pt, []);
+        byKey.get(pt).push(p);
+      }
+    }
+    const out = [];
+    for (const [id, list] of byKey.entries()) {
+      const sorted = [...list].sort((x, y) => y.dlNpm - x.dlNpm || x.npm.localeCompare(y.npm));
+      const n = sorted.length;
+      const act = lens === 'npm3k' ? sorted.filter((x) => x.dlNpm >= 3000).length : sorted.filter((x) => x.dlMirror >= 500).length;
+      const totalVal = sorted.reduce((s, x) => s + x.dlNpm, 0);
+      const top3Sum = sorted.slice(0, 3).reduce((s, x) => s + x.dlNpm, 0);
+      const top3Share = totalVal > 0 ? (100 * top3Sum) / totalVal : 0;
+      const hhiFrac = totalVal > 0 ? sorted.reduce((s, x) => s + (x.dlNpm / totalVal) ** 2, 0) : 1;
+      const hhi = Math.round(hhiFrac * 10000);
+      const neff = hhiFrac > 0 ? 1 / hhiFrac : 0;
+      const isMono = top3Share >= 70 || hhi >= 2500;
+      const label = dim === 'cat' ? id : tr(coord.tasks[id].zh, coord.tasks[id].en);
+      out.push({ id, label, n, act, rate: n ? (100 * act) / n : 0, totalVal, top3Share, hhi, neff, isMono, top1: sorted[0], top3: sorted.slice(0, 3) });
+    }
+    return out;
+  }
+  function renderTracksStudio16() {
+    const el = $('tracks-studio16');
+    if (!el) return;
+    if (!coord.universe?.length) {
+      el.innerHTML = `<section class="card panel"><p class="loader9">${tr('正在载入 8,755 款同窗插件的赛道分布与竞品切入点…', 'Loading 8,755 same-window packages across tracks…')}</p></section>`;
+      return;
+    }
+    const dim = state.tDim === 'cat' ? 'cat' : 'task';
+    const lens = state.tLens === 'npm3k' ? 'npm3k' : 'mirror500';
+    const sortKey = ['rate', 'n', 'neff', 'top3'].includes(state.tSort) ? state.tSort : 'rate';
+    const groups = computeTrackStats16(dim, lens);
+    const big = groups.filter((g) => g.n >= 30);
+    const bestOpen = [...big].filter((g) => !g.isMono).sort((a, b) => b.rate - a.rate)[0] || [...big].sort((a, b) => b.rate - a.rate)[0];
+    const crowded = [...big].sort((a, b) => b.n - a.n)[0];
+    const winnerAll = [...big].sort((a, b) => b.top3Share - a.top3Share)[0];
+    const curItem = getItem();
+    const mineId = dim === 'cat' ? (curItem && !curItem.ambiguous ? curItem.cat : null) : curItem ? (curItem.primary ?? curItem.tasks?.find((tid) => coord.tasks[tid]?.axis !== 'channel')) : null;
+    const lensNote =
+      lens === 'mirror500'
+        ? tr('「跑出」= 国内镜像站 30 天 ≥500 次（更能反映国内真实安装活跃度，但工具/海外向偏低估）。', '"Viable" = 30d npmmirror ≥500 (low bot noise, slightly skewed toward Chinese-community usage).')
+        : tr('「跑出」= npm 官方源 30 天 ≥3,000 次（无地域偏向，作交叉对照）。', '"Viable" = 30d npm registry ≥3,000 (region-neutral cross-check).');
+    let rows = [...groups];
+    if (state.noMono) rows = rows.filter((g) => !g.isMono || g.id === mineId);
+    const cmpFn =
+      sortKey === 'n'
+        ? (a, b) => b.n - a.n || b.rate - a.rate
+        : sortKey === 'neff'
+          ? (a, b) => b.neff - a.neff || b.rate - a.rate
+          : sortKey === 'top3'
+            ? (a, b) => b.top3Share - a.top3Share || b.n - a.n
+            : (a, b) => b.rate - a.rate || b.act - a.act;
+    rows.sort(cmpFn);
+    const pinned = mineId ? rows.find((g) => g.id === mineId) : null;
+    const nonPinned = rows.filter((g) => g !== pinned && (state.tExpanded || g.n >= 30));
+    const shown = nonPinned.slice(0, state.tExpanded ? 999 : 12);
+    const maxRate = Math.max(...groups.map((g) => g.rate), 1);
+    const rowHtml = (g, idxStr, isPinned = false) => {
+      const open = state.tOpenHook === g.id;
+      const hooksHtml = open
+        ? `<div class="hook-drawer16" id="hook-drawer-${esc(g.id)}">
+            <div class="hook-meta16">
+              <span>${tr('集中度体检：', 'Concentration: ')}<b>HHI ${fmt(g.hhi)}</b> · ${tr(`等效 <b>${g.neff.toFixed(1)}</b> 个玩家`, `<b>${g.neff.toFixed(1)}</b> eff. competitors`)} · ${tr(`前三占 <b>${Math.round(g.top3Share)}%</b>`, `CR3 <b>${Math.round(g.top3Share)}%</b>`)} ${g.isMono ? `<em class="mono-flag16">${tr('寡头预警', 'Top-heavy')}</em>` : `<em class="open-flag16">${tr('分布健康', 'Open field')}</em>`}</span>
+              <button type="button" class="link10" data-drill-dir16="${esc(g.id)}" data-drill-dim16="${dim}">${tr(`在全量榜看全部 ${fmt(g.n)} 款`, `View all ${fmt(g.n)} in directory`)} ${icon('arrow')}</button>
+            </div>
+            <div class="hook-cards16">${g.top3.map((p, ti) => {
+              const idxT = dim === 'task' ? (p.ai?.tasks?.indexOf(g.id) ?? -1) : -1;
+              const quote = cleanText16(stripBullet((idxT >= 0 && p.ai?.evidence?.[idxT]) || p.ai?.reason || desc9(p)));
+              const chans = (p.tasks || []).filter((t) => coord.tasks[t]?.axis === 'channel').map((t) => taskName(t));
+              return `<div class="hook-card16">
+                <div class="between"><b>#${ti + 1} ${esc(named(p))}</b><span class="num">${fmt(p.dlNpm)}</span></div>
+                <p>${esc(quote.slice(0, 96))}${quote.length > 96 ? '…' : ''}</p>
+                <div class="between"><small>${chans.length ? esc(chans.join(' · ')) : esc(p.cat)}</small><button type="button" class="link10" data-select-plugin="${esc(p.key)}">${tr('体检此插件', 'Inspect')} ↗</button></div>
+              </div>`;
+            }).join('')}</div>
+          </div>`
+        : '';
+      return `<div class="tk-item16${isPinned ? ' is-mine16' : ''}${open ? ' is-open16' : ''}">
+        <button type="button" class="tk-row16" data-toggle-hook="${esc(g.id)}" aria-expanded="${open}">
+          <span class="tk-ix16 num">${idxStr}</span>
+          <span class="tk-nm16"><b>${esc(g.label)}</b>${isPinned ? `<em class="you-tag16">${tr('这款所在', 'Current')}</em>` : ''}${g.n < 30 ? `<em class="thin-tag16">${tr('样本少', 'Small n')}</em>` : ''}${g.isMono ? `<em class="mono-flag16">${tr('垄断', 'Top-heavy')}</em>` : ''}</span>
+          <span class="tk-n16 num">${fmt(g.n)} ${tr('款', '')}</span>
+          <span class="tk-rate16"><span class="tk-bar16"><i style="width:${((100 * g.rate) / maxRate).toFixed(1)}%"></i></span><b class="num">${g.rate.toFixed(1)}%</b><small class="num">${fmt(g.act)} ${tr('款', '')}</small></span>
+          <span class="tk-cr316 num">${Math.round(g.top3Share)}%</span>
+          <span class="tk-neff16 num">${g.neff.toFixed(1)}</span>
+          <span class="tk-top116">${g.top1 ? esc(named(g.top1)) : '—'}</span>
+        </button>${hooksHtml}</div>`;
+    };
+    const restCount = rows.filter((g) => g !== pinned).length;
+    el.innerHTML = `<div class="sec-h16"><h2>${tr('做新插件，选什么方向', 'Pick a direction for your next plugin')}</h2><p>${tr('点任意赛道展开 Top 3 赢家的 README 切入点原句与等效玩家数', 'Click any track to inspect Top 3 README hooks and effective competitors')}</p></div>
+      <div class="picks16">
+        ${bestOpen ? `<div class="card pick16"><span class="pick-k16 is-green"><i></i>${tr('最容易跑出来（非垄断）', 'Best open viability')}</span><h4>${esc(bestOpen.label)}</h4><p>${tr(`<b>${fmt(bestOpen.n)}</b> 款里 <b>${fmt(bestOpen.act)}</b> 款跑出（<b>${bestOpen.rate.toFixed(1)}%</b>）· 等效 <b>${bestOpen.neff.toFixed(1)}</b> 个玩家`, `<b>${fmt(bestOpen.act)}/${fmt(bestOpen.n)}</b> viable (<b>${bestOpen.rate.toFixed(1)}%</b>) · <b>${bestOpen.neff.toFixed(1)}</b> eff. players`)}</p></div>` : ''}
+        ${crowded ? `<div class="card pick16"><span class="pick-k16 is-amber"><i></i>${tr('最挤红海', 'Most crowded')}</span><h4>${esc(crowded.label)}</h4><p>${tr(`已有 <b>${fmt(crowded.n)}</b> 款，仅 <b>${crowded.rate.toFixed(1)}%</b> 跑出`, `<b>${fmt(crowded.n)}</b> plugins; only <b>${crowded.rate.toFixed(1)}%</b> viable`)}</p></div>` : ''}
+        ${winnerAll ? `<div class="card pick16"><span class="pick-k16 is-muted"><i></i>${tr('头部通吃预警', 'Winner-take-all alert')}</span><h4>${esc(winnerAll.label)}</h4><p>${tr(`前 3 款拿走 <b>${Math.round(winnerAll.top3Share)}%</b>，等效仅 <b>${winnerAll.neff.toFixed(1)}</b> 个玩家`, `Top 3 hold <b>${Math.round(winnerAll.top3Share)}%</b> (~<b>${winnerAll.neff.toFixed(1)}</b> eff. players)`)}</p></div>` : ''}
+      </div>
+      <section class="card tk-card16">
+        <div class="tk-ctl16">
+          <div class="row">
+            <div class="seg" role="group" aria-label="${esc(tr('排序维度', 'Sort'))}">${[['rate', tr('跑出率', 'Viability')], ['neff', tr('等效玩家', 'Eff. players')], ['n', tr('已有款数', 'Count')], ['top3', tr('头部占比', 'Top 3')]]
+              .map(([k, lbl]) => `<button type="button" data-t-sort="${k}" class="${sortKey === k ? 'active' : ''}" aria-pressed="${sortKey === k}">${lbl}</button>`)
+              .join('')}</div>
+            <label class="tk-chk16"><input type="checkbox" id="chk-nomono16"${state.noMono ? ' checked' : ''}><span>${tr('排除头部垄断 (CR3≥70% / HHI≥2500)', 'Hide top-heavy (CR3≥70% / HHI≥2500)')}</span></label>
+          </div>
+          <div class="row">
+            <div class="seg" role="group" aria-label="${esc(tr('跑出定义视角', 'Viability lens'))}">${[['mirror500', tr('国内镜像 ≥500', 'Mirror ≥500')], ['npm3k', tr('官方源 ≥3,000', 'npm ≥3,000')]]
+              .map(([k, lbl]) => `<button type="button" data-t-lens="${k}" class="${lens === k ? 'active' : ''}" aria-pressed="${lens === k}">${lbl}</button>`)
+              .join('')}</div>
+            <div class="seg" role="group" aria-label="${esc(tr('分类维度', 'Grouping'))}">${[['task', tr('55 个 AI 任务', '55 AI Tasks')], ['cat', tr('23 个目录类目', '23 Categories')]]
+              .map(([k, lbl]) => `<button type="button" data-t-dim="${k}" class="${dim === k ? 'active' : ''}" aria-pressed="${dim === k}">${lbl}</button>`)
+              .join('')}</div>
+          </div>
+        </div>
+        <p class="tk-note16">${lensNote}</p>
+        <div class="tk-row16 is-head16"><span></span><span>${dim === 'cat' ? tr('目录类目', 'Category') : tr('任务方向', 'Task track')}</span><span class="r">${tr('已有', 'Total')}</span><span>${tr('跑出率', 'Viability')}</span><span class="r">${tr('前 3 占', 'CR3')}</span><span class="r" title="${esc(tr('1 ÷ 份额平方和，越小越被巨头通吃', '1 / sum(share²); lower means winner-take-all'))}">${tr('等效玩家', 'N_eff')}</span><span>${tr('第一名', 'Leader')}</span></div>
+        ${pinned ? rowHtml(pinned, '•', true) : ''}
+        ${shown.map((g, i) => rowHtml(g, String(i + 1))).join('') || `<div class="mx-empty">${tr('当前筛选下无匹配赛道，试着取消「排除头部垄断」。', 'No tracks match — try unchecking Hide top-heavy.')}</div>`}
+        ${restCount > 12 ? `<div class="tk-more16"><button type="button" class="btn-ghost" id="btn-t-expand16">${state.tExpanded ? tr('收起 ↑', 'Show top 12 ↑') : tr(`展开全部 ${fmt(restCount)} 个方向 ↓`, `Show all ${fmt(restCount)} tracks ↓`)}</button></div>` : ''}
+      </section>
+      ${renderDshUiCard16('tracks')}`;
+  }
+  function renderEcoTab16() {
+    const a = coord.universe || [];
+    const vis = DATA.visibility;
+    const c31 = vis.cohorts.find((c) => c.id === '31-60d') || vis.cohorts[2];
+    const activeCount = a.length ? a.filter((p) => p.dlMirror >= 500).length : BOOT.macro.activeMirror500;
+    const univTotal = a.length || BOOT.macro.universeTotal;
+    const topN = Math.ceil(univTotal / 100);
+    let topShare = BOOT.macro.top1PctShare;
+    if (a.length) {
+      const s = [...a].sort((x, y) => y[state.metric] - x[state.metric]);
+      const tot = s.reduce((acc, x) => acc + x[state.metric], 0) || 1;
+      topShare = Math.round((1000 * s.slice(0, topN).reduce((acc, x) => acc + x[state.metric], 0)) / tot) / 10;
+    }
+    const tilesEl = $('eco-tiles16');
+    if (tilesEl) {
+      tilesEl.innerHTML = `<div class="tiles16">
+        <div class="card tile16"><div class="tile-n16 num">${fmt(f.community_total)}<small>${tr('款', '')}</small></div><p>${tr('社区已收录插件，58 天前为 6,565 款', 'Listed plugins (6,565 two months ago)')}</p></div>
+        <div class="card tile16"><div class="tile-n16 num">${fmt(activeCount)}<small>${tr('款', '')}</small></div><p>${tr(`同窗镜像站 ≥500 次活跃包（约占 ${pct(share(activeCount, univTotal))}）`, `Same-window mirror ≥500 (${pct(share(activeCount, univTotal))})`)}</p></div>
+        <div class="card tile16"><div class="tile-n16 num">${topShare}%</div><p>${tr(`前 1% 插件（${fmt(topN)} 款）拿走的下载份额`, `Share captured by Top 1% (${fmt(topN)} pkgs)`)}</p></div>
+        <div class="card tile16"><div class="tile-n16 num">${pct(c31.over_threshold_pct)}</div><p>${tr('新插件上架 31–60 天跑出率', '31–60d newcomer viability')}</p></div>
+      </div>`;
+    }
+    const winEl = $('winners-anatomy16');
+    if (winEl && a.length) {
+      const snapMs = Date.parse(meta.snapshot_date + 'T00:00:00Z');
+      const dAgo = (iso) => (iso ? Math.floor((snapMs - Date.parse(iso + 'T00:00:00Z')) / 86400000) : 9999);
+      const top100 = [...a].sort((x, y) => y.dlNpm - x.dlNpm).slice(0, 100);
+      const late100 = top100.filter((p) => dAgo(p.added) <= 50).length;
+      const upd14Top = top100.filter((p) => dAgo(p.pubDate) <= 15).length;
+      const preDec = a.filter((p) => p.added && p.added < '2026-12-01');
+      const preUpd = preDec.filter((p) => dAgo(p.pubDate) <= 15);
+      const preStale = preDec.filter((p) => dAgo(p.pubDate) > 15);
+      const preUpdRate = preUpd.length ? (100 * preUpd.filter((p) => p.dlMirror >= 500).length) / preUpd.length : 0;
+      const preStaleRate = preStale.length ? (100 * preStale.filter((p) => p.dlMirror >= 500).length) / preStale.length : 0;
+      const multUpd = preStaleRate > 0 ? (preUpdRate / preStaleRate).toFixed(1) : '—';
+      const c03 = a.filter((p) => p.compat === 'explicit_03x');
+      const cNon = a.filter((p) => p.compat !== 'explicit_03x');
+      const r03 = c03.length ? (100 * c03.filter((p) => p.dlMirror >= 500).length) / c03.length : 0;
+      const rNon = cNon.length ? (100 * cNon.filter((p) => p.dlMirror >= 500).length) / cNon.length : 0;
+      const mult03 = rNon > 0 ? (r03 / rNon).toFixed(1) : '—';
+      winEl.innerHTML = `<section class="winners-sec16">
+        <div class="sec-h16"><h2>${tr('头部创作者到底赢在哪里？', 'What separates top creators?')}</h2><p>${tr(`基于 ${fmt(a.length)} 款同窗包的实证观察（相关性，非平台流量加权保证）`, `Empirical correlations across ${fmt(a.length)} same-window packages`)}</p></div>
+        <div class="winners-grid16">
+          <div class="card win-card16"><span class="win-num16 num">${late100}%</span><strong>${tr('Top 100 里仍有后发黑马', 'Latecomers still reach Top 100')}</strong><p>${tr(`近 50 天内新收录的插件占 Top 100 的 <b>${late100} 款</b>——早进场有先发红利，但绝非铁壁。`, `<b>${late100}</b> of the Top 100 entered within the past 50 days.`)}</p></div>
+          <div class="card win-card16"><span class="win-num16 num">${multUpd}×</span><strong>${tr('持续迭代是头号分水岭', 'Active updates separate winners')}</strong><p>${tr(`12 月前老包中，近 14 天更新的跑出率 <b>${preUpdRate.toFixed(1)}%</b> vs 停更 <b>${preStaleRate.toFixed(1)}%</b>；Top 100 有 <b>${upd14Top}%</b> 近 14 天都在发版。`, `Pre-Dec plugins updated in 14d hit <b>${preUpdRate.toFixed(1)}%</b> viability vs <b>${preStaleRate.toFixed(1)}%</b> stale.`)}</p></div>
+          <div class="card win-card16"><span class="win-num16 num">${mult03}×</span><strong>${tr('跟紧宿主 0.3.x 兼容差一倍', '0.3.x readiness correlates 2×')}</strong><p>${tr(`明确声明 0.3.x 的包跑出率 <b>${r03.toFixed(1)}%</b>，未声明的仅 <b>${rNon.toFixed(1)}%</b>（仅反映版本声明，非运行实测）。`, `Explicit 0.3.x packages hit <b>${r03.toFixed(1)}%</b> vs <b>${rNon.toFixed(1)}%</b> undeclared.`)}</p></div>
+        </div>
+      </section>`;
+    }
+    const lateEl = $('latecomers16');
+    if (lateEl && a.length) {
+      const snapMs = Date.parse(meta.snapshot_date + 'T00:00:00Z');
+      const dAgo = (iso) => (iso ? Math.floor((snapMs - Date.parse(iso + 'T00:00:00Z')) / 86400000) : 9999);
+      const trackTop20 = new Map();
+      const byT = new Map();
+      for (const p of a) {
+        const pt = p.primary ?? p.tasks?.find((t) => coord.tasks[t]?.axis !== 'channel');
+        if (!pt) continue;
+        if (!byT.has(pt)) byT.set(pt, []);
+        byT.get(pt).push(p.dlNpm);
+      }
+      for (const [tid, vals] of byT.entries()) {
+        vals.sort((x, y) => y - x);
+        trackTop20.set(tid, vals[Math.max(0, Math.floor(vals.length * 0.2) - 1)] || 0);
+      }
+      const global100 = [...a].sort((x, y) => y.dlNpm - x.dlNpm)[99]?.dlNpm || 0;
+      const cand = a
+        .filter((p) => {
+          const age = dAgo(p.added);
+          if (age < 0 || age > 45) return false;
+          if (state.lateExcludeMono) {
+            const ownerCnt = (coord.ownerIndex.get(p.ownerLower) || []).length;
+            if (p.isMono || p.stars >= 500 || ownerCnt >= 8) return false;
+          }
+          const pt = p.primary ?? p.tasks?.find((t) => coord.tasks[t]?.axis !== 'channel');
+          return p.dlNpm >= global100 || (pt && p.dlNpm >= (trackTop20.get(pt) || Infinity));
+        })
+        .sort((x, y) => y.dlNpm - x.dlNpm)
+        .slice(0, 6);
+      lateEl.innerHTML = `<section class="late-sec16">
+        <div class="between late-head16">
+          <div><h3>${tr('真·独立后发黑马（近 45 天入场冲进赛道前 20%）', 'Breakout newcomers (≤45d old, track Top 20%)')}</h3><small>${tr('按星标与作者包数粗筛，避免混入成熟大仓平移项目', 'Filters out mega-repo ports by star count & studio size')}</small></div>
+          <label class="tk-chk16"><input type="checkbox" id="chk-latemono16"${state.lateExcludeMono ? ' checked' : ''}><span>${tr('排除高星大仓平移', 'Exclude mega-repo ports')}</span></label>
+        </div>
+        <div class="late-grid16">${cand.map((p) => {
+          const pt = p.primary ?? p.tasks?.find((t) => coord.tasks[t]?.axis !== 'channel');
+          const pitch = cleanText16(stripBullet(p.ai?.reason || desc9(p)));
+          return `<button type="button" class="card late-card16" data-select-plugin="${esc(p.key)}">
+            <div class="between"><span class="late-date16">${fmtDay(p.added)} ${tr('入场', 'added')}</span><b class="num">${fmt(p.dlNpm)}</b></div>
+            <strong>${esc(named(p))}</strong>
+            <p>${esc(pitch.slice(0, 64))}${pitch.length > 64 ? '…' : ''}</p>
+            <div class="between"><small>${pt ? esc(taskName(pt)) : esc(p.cat)}</small><small>★ ${fmt(p.stars)}</small></div>
+          </button>`;
+        }).join('') || `<p class="note">${tr('当前筛选下暂无符合条件的新晋黑马。', 'No matching breakout newcomers.')}</p>`}</div>
+      </section>`;
+    }
+    const dsEl = $('eco-dshui16');
+    if (dsEl) dsEl.innerHTML = renderDshUiCard16('ecosystem');
+  }
+  function openAuthorModal16(ownerRaw) {
+    const ownerLower = String(ownerRaw || '').trim().toLowerCase();
+    const indices = coord.ownerIndex.get(ownerLower) || [];
+    const list = indices.map((i) => coord.items[i]).filter(Boolean);
+    if (!list.length) return;
+    const display = list[0].owner;
+    const compList = list.filter((p) => comparable(p)).sort((a, b) => b[state.metric] - a[state.metric]);
+    const showList = compList.length ? compList : [...list].sort((a, b) => b.stars - a.stars);
+    const k = state.metric;
+    const totDl = compList.reduce((s, p) => s + p[k], 0);
+    const cr1 = totDl > 0 && compList[0] ? (100 * compList[0][k]) / totDl : 0;
+    let gini = 0;
+    if (compList.length > 1 && totDl > 0) {
+      const asc = [...compList].map((p) => p[k]).sort((a, b) => a - b);
+      const n = asc.length;
+      const sumW = asc.reduce((s, v, idx) => s + (idx + 1) * v, 0);
+      gini = Math.max(0, Math.min(1, (2 * sumW) / (n * totDl) - (n + 1) / n));
+    }
+    const strat =
+      compList.length <= 1
+        ? tr('单品专注', 'Solo product')
+        : cr1 >= 75
+          ? tr('单爆旗舰', 'Single flagship')
+          : compList.length >= 3 && cr1 < 55
+            ? tr('矩阵连发', 'Serial portfolio')
+            : tr('多品均衡', 'Balanced multi');
+    const snapMs = Date.parse(meta.snapshot_date + 'T00:00:00Z');
+    const upd14 = list.filter((p) => p.pubDate && (snapMs - Date.parse(p.pubDate + 'T00:00:00Z')) / 86400000 <= 15).length;
+    const c03 = list.filter((p) => p.compat === 'explicit_03x').length;
+    const body = `<div class="auth-stats16">
+        <div><small>${tr('打法结构', 'Archetype')}</small><b>${esc(strat)}</b></div>
+        <div><small>${tr('可比 / 总包', 'Pkgs')}</small><b class="num">${fmt(compList.length)} / ${fmt(list.length)}</b></div>
+        <div><small>${tr('CR1 单品占比', 'Top pkg share')}</small><b class="num">${compList.length ? cr1.toFixed(0) + '%' : '—'}</b></div>
+        <div><small>${tr('组合 Gini', 'Portfolio Gini')}</small><b class="num">${compList.length > 1 ? gini.toFixed(2) : '—'}</b></div>
+        <div><small>${tr('14 天更新率', '14d update')}</small><b class="num">${Math.round((100 * upd14) / list.length)}%</b></div>
+        <div><small>${tr('0.3.x 声明率', '0.3.x declared')}</small><b class="num">${Math.round((100 * c03) / list.length)}%</b></div>
+      </div>
+      <div class="auth-list16">${showList.slice(0, 20).map((p) => `<button type="button" class="auth-row16" data-auth-pick="${esc(p.key)}">
+        <div><b>${esc(named(p))}</b><small>${esc(p.primary ? taskName(p.primary) : p.cat)}${p.version ? ' · v' + esc(p.version) : ''}${p.pubDate ? ' · ' + fmtDay(p.pubDate) : ''}</small></div>
+        <span class="num">${comparable(p) ? fmt(p[k]) : '★ ' + fmt(p.stars)}</span>
+      </button>`).join('')}</div>`;
+    const foot = `<button type="button" class="btn-secondary" id="auth-watch-all16">${icon('bookmarkFill')} ${tr('关注该作者作品', 'Watch owner')}</button><button type="button" class="btn-primary" id="auth-filter-dir16">${tr('在全量榜筛选 @' + display, 'Filter in directory')} ${icon('arrow')}</button>`;
+    const d = openPanel10(`@${esc(display)} · ${tr('创作者组合档案', 'Creator portfolio')}`, body, foot, {
+      wide: true,
+      onClose: () => {
+        if (state.ownerModal) {
+          state.ownerModal = null;
+          remember();
+        }
+      },
+    });
+    state.ownerModal = ownerLower;
+    remember();
+    d.querySelectorAll('[data-auth-pick]').forEach((b) => {
+      b.onclick = () => {
+        d.onclose = null;
+        d.close();
+        state.ownerModal = null;
+        selectPlugin(b.dataset.authPick, { scroll: true });
+      };
+    });
+    const wbBtn = d.querySelector('#auth-watch-all16');
+    if (wbBtn) {
+      wbBtn.onclick = () => {
+        d.onclose = null;
+        d.close();
+        state.ownerModal = null;
+        watchOwner(display);
+      };
+    }
+    const dirBtn = d.querySelector('#auth-filter-dir16');
+    if (dirBtn) {
+      dirBtn.onclick = () => {
+        d.onclose = null;
+        d.close();
+        state.ownerModal = null;
+        Object.assign(mState, { owner: ownerLower, category: '', task: '', filter: 'all', query: '', page: 0 });
+        switchTab16('directory', { scroll: true });
+      };
+    }
   }
   function paintOverview() {
     const a = coord.universe;
@@ -2791,6 +3311,7 @@ function dashboard() {
     const mc = BOOT.macro;
     const univCount = a ? a.length : mc.universeTotal;
     const sum30d = a ? a.reduce((s, p) => s + p[k], 0) : mc.sum30d[k];
+    const activeCount = a ? a.filter((p) => p.dlMirror >= 500).length : mc.activeMirror500;
     const n = a ? coord.items.filter((p) => p.npm).length : mc.npmRows;
     const incomplete = a ? coord.items.filter((p) => p.npm && p.status === 'stale').length : mc.staleRows;
     const missing = a ? coord.items.filter((p) => p.status === 'missing').length : mc.missingRows;
@@ -2812,15 +3333,10 @@ function dashboard() {
         ? tr(`（部分包缺 ${fmtDay(end)} 当日增量，全榜统一按目录快照排位）`, ` (some packages lack ${fmtDay(end)} npm pulls; ranks use common snapshot)`)
         : '';
 
-    $('macro-scale').innerHTML = `<div class="ch-head-copy14">
-        <span class="ch-step14">${tr('STEP 02 · 大盘除噪漏斗与增长轨迹', 'STEP 02 · TRUE ECOSYSTEM SCALE & GROWTH')}</span>
-        <h2 class="ch-title14">${tr(`别拿「4 万个 GitHub 仓库」当生态规模：四层筛完，真跨过底噪的活跃包是 ${fmt(vis.effective_plugins_count)} 款`, `Don't mistake 40k GitHub repos for true scale: after 4 filters, ${fmt(vis.effective_plugins_count)} active packages clear the noise floor`)}</h2>
-        <p class="ch-desc14">${tr('外围仓含大量空壳模板，目录近半数未发 npm 包，镜像同步自带约 80 次基础下载。逐层筛掉水分，才看清真实底座。', 'Topic repos include empty templates, nearly half of listings lack npm packages, and mirror sync adds ~80 baseline pulls.')} <small>(${period} UTC)</small></p>
-      </div>
-      <div class="row"><span class="metric-pill15">${tr(`当前口径：${m}`, `Source: ${m}`)}</span><button class="btn-secondary" id="btn-jump-top-wb">${icon('arrowUp')} ${tr('回到工作台', 'Workbench')}</button></div>`;
-
-    $('exec-strip').className = 'exec-strip exec-strip13';
-    $('exec-strip').innerHTML = `<div class="exec-kpi13">
+    const execEl = $('exec-strip');
+    if (execEl) {
+      execEl.className = 'exec-strip exec-strip13';
+      execEl.innerHTML = `<div class="exec-kpi13">
         <span class="exec-kpi-label13">${tr(`30 天总下载量 · ${m}`, `30d total pulls · ${m}`)}</span>
         <div class="exec-kpi-val13"><strong>${fmt(sum30d)}</strong><span>${tr('次请求', 'requests')}</span></div>
         <small>${tr(`${fmt(univCount)} 个双源同窗可比包累计下载，含版本更新与自动化拉取`, `Across ${fmt(univCount)} matched packages, including updates & CI`)}${esc(notice)}</small>
@@ -2844,6 +3360,7 @@ function dashboard() {
           `${gapCount} of ${checkedCount} verified packages differ from catalog snapshot (${lastDayGap} equal final-day pulls); rankings keep a uniform snapshot.`,
         )}</p></details>
       </div>`;
+    }
 
     const tiers13 = [
       [
@@ -2874,22 +3391,23 @@ function dashboard() {
         teal,
       ],
       [
-        tr('④ 跨过底噪有效活跃包', '4 · Active above noise floor'),
-        vis.effective_plugins_count,
-        tr(`占可测包 ${pct(vis.effective_plugins_pct)}`, `${pct(vis.effective_plugins_pct)} of tracked`),
-        track(vis.effective_plugins_pct, green),
-        tr(`30 天镜像下载 ≥ ${fmt(vis.threshold)} 次（显著高于约 80 次镜像同步底噪）`, `≥ ${fmt(vis.threshold)} 30d mirror pulls (above ~80 mirror sync baseline)`),
+        tr('④ 同窗镜像 ≥500 活跃包', '4 · Active same-window pkgs'),
+        activeCount,
+        tr(`占可比包 ${pct(share(activeCount, univCount))}`, `${pct(share(activeCount, univCount))} of comparable`),
+        track(share(activeCount, univCount), green),
+        tr(`同窗包中 30 天国内镜像下载 ≥ ${fmt(vis.threshold)} 次`, `≥ ${fmt(vis.threshold)} 30d npmmirror pulls in comparable cohort`),
         'tier',
         green,
       ],
     ];
-    $('funnel-row').innerHTML = tiers13
-      .map(
-        ([label, val, badge, barHtml, note, cls, col]) =>
-          `<div class="${cls}" style="--tier-color:${col}"><div class="tier-step13"><strong>${esc(label)}</strong><span class="tier-badge13">${esc(badge)}</span></div><div class="tier-num">${fmt(val)}</div>${barHtml}<p class="note">${esc(note)}</p></div>`,
-      )
-      .join('');
-
+    if ($('funnel-row')) {
+      $('funnel-row').innerHTML = tiers13
+        .map(
+          ([label, val, badge, barHtml, note, cls, col]) =>
+            `<div class="${cls}" style="--tier-color:${col}"><div class="tier-step13"><strong>${esc(label)}</strong><span class="tier-badge13">${esc(badge)}</span></div><div class="tier-num">${fmt(val)}</div>${barHtml}<p class="note">${esc(note)}</p></div>`,
+        )
+        .join('');
+    }
     if (a) {
       renderMacro({
         root: $('macro9'),
@@ -2906,14 +3424,24 @@ function dashboard() {
         creators,
       });
     } else if ($('macro9') && !$('macro9').innerHTML.trim()) {
-      $('macro9').innerHTML = `<section class="card mx-loading13">${tr(`正在载入 ${fmt(univCount)} 个可比包的类目供需、集中度与完整榜单…`, `Loading category, concentration & ranking tables for ${fmt(univCount)} packages…`)}</section>`;
+      $('macro9').innerHTML = `<section class="card mx-loading13">${tr(`正在载入 ${fmt(univCount)} 个可比包的集中度与完整榜单…`, `Loading rankings for ${fmt(univCount)} packages…`)}</section>`;
     }
+    if (state.tab === 'tracks') renderTracksStudio16();
+    if (state.tab === 'ecosystem') renderEcoTab16();
   }
   function permalink() {
-    const q = new URLSearchParams({ plugin: state.activeKey || '', metric: state.metric });
+    const q = new URLSearchParams();
+    if (state.tab && state.tab !== 'studio') q.set('tab', state.tab);
+    if (state.activeKey) q.set('plugin', state.activeKey);
+    q.set('metric', state.metric);
     if (state.task) q.set('task', state.task);
     if (state.trackScope) q.set('scope', state.trackScope);
     if (state.compare) q.set('compare', state.compare);
+    if (state.tSort !== 'rate') q.set('tSort', state.tSort);
+    if (state.tLens !== 'mirror500') q.set('tLens', state.tLens);
+    if (state.tDim !== 'task') q.set('tDim', state.tDim);
+    if (state.noMono) q.set('noMono', '1');
+    if (state.ownerModal) q.set('owner', state.ownerModal);
     return '?' + q.toString();
   }
   function remember() {
@@ -2935,6 +3463,7 @@ function dashboard() {
       state.day9 = null;
       state.isSample = Boolean(isSample);
       state.returnScrollY = saveReturn ? scrollY : null;
+      if (state.tab !== 'studio') switchTab16('studio', { scroll: false, updateUrl: false });
     }
     state.custom = false;
     state.dropOpen = false;
@@ -2981,8 +3510,8 @@ function dashboard() {
     const d = btn.dataset;
     if (d.rank10 && getItem().tasks.includes(d.rank10)) {
       Object.assign(mState,{owner:'',category:'',task:d.rank10,scope:forTask(getItem()).mode,filter:'all',query:'',page:0});
-      paintOverview();
-      $('radar').scrollIntoView({block:'start',behavior:'instant'});
+      switchTab16('directory', { scroll: false });
+      $('radar')?.scrollIntoView({block:'start',behavior:'instant'});
       $('mx-task')?.focus({preventScroll:true});
       return true;
     }
@@ -3090,6 +3619,15 @@ function dashboard() {
     const urlKey = query.get('plugin')?.toLowerCase();
     state.metric = Object.hasOwn(metrics9(), query.get('metric')) ? query.get('metric') : 'dlNpm';
     state.trackScope = ['all', 'primary'].includes(query.get('scope')) ? query.get('scope') : null;
+    const rawTab = query.get('tab');
+    const hashMap = { '#chapter-supply': 'tracks', '#chapter-scale': 'ecosystem', '#chapter-health': 'directory', '#radar': 'directory', '#lorenz': 'ecosystem', '#creators': 'ecosystem' };
+    if (STUDIO_TABS_16.some(([id]) => id === rawTab)) state.tab = rawTab;
+    else if (hashMap[location.hash]) state.tab = hashMap[location.hash];
+    if (['rate', 'n', 'neff', 'top3'].includes(query.get('tSort'))) state.tSort = query.get('tSort');
+    if (['mirror500', 'npm3k'].includes(query.get('tLens'))) state.tLens = query.get('tLens');
+    if (['task', 'cat'].includes(query.get('tDim'))) state.tDim = query.get('tDim');
+    if (query.get('noMono') === '1') state.noMono = true;
+    if (query.get('owner')) state.ownerModal = query.get('owner').toLowerCase();
     if (urlKey) {
       if (coord.byKey.has(urlKey)) {
         state.activeKey = urlKey;
@@ -3311,6 +3849,9 @@ function dashboard() {
             if (state.activeKey && (!BOOT.items[state.activeKey] || (state.compare && !BOOT.items[state.compare]))) {
               renderPluginWorkbench();
             }
+            if (state.tab === 'tracks') renderTracksStudio16();
+            if (state.tab === 'ecosystem') renderEcoTab16();
+            if (state.ownerModal && !$('panel10')?.open) openAuthorModal16(state.ownerModal);
             if (query.get('view') === 'evidence') showProof();
             else if (state.compare && coord.byKey.get(state.compare) && !$('panel10')?.open) {
               showComparisonModal15(getItem(), coord.byKey.get(state.compare), forTask(getItem()));
@@ -3412,6 +3953,7 @@ function dashboard() {
       if (needWbRefresh) renderPluginWorkbench();
       paintOverview();
       compat();
+      if (state.ownerModal && !$('panel10')?.open) openAuthorModal16(state.ownerModal);
       if (query.get('view') === 'evidence') showProof();
       else if (state.compare && coord.byKey.get(state.compare) && !$('panel10')?.open) {
         showComparisonModal15(getItem(), coord.byKey.get(state.compare), forTask(getItem()));
@@ -3938,7 +4480,26 @@ function dashboard() {
 
   function footer() {
     const win = meta.downloads_window;
-    $('site-footer').innerHTML = `<div class="oss-star-bar14">
+    const medNpm = globalMedian16('dlNpm');
+    $('site-footer').innerHTML = `<details class="card notes16" id="data-notes16">
+      <summary>${tr('数据说明、统计口径与站长披露', 'Methodology, caveats & maintainer disclosure')}</summary>
+      <ul>
+        <li>${tr(`下载次数默认取 npm 官方源，统计窗口为最近 30 天（${win.start} – ${win.end} UTC），主数字与排位严格采用同批快照。`, `Primary downloads use the npm registry over the 30-day window (${win.start} – ${win.end} UTC), matching the ranking snapshot.`)}</li>
+        <li>${tr(`官方源含更新与 CI 自动化请求：最冷门的一成包一个月也有 600 多次。因此页面用普通插件（中位数 ${fmt(medNpm)} 次 / 日均约 ${Math.round(medNpm / 30)} 次）作参照。`, `npm counts include updates and CI traffic (P10 > 600/mo). Headline cards benchmark against the median package (${fmt(medNpm)} / ~${Math.round(medNpm / 30)} daily).`)}</li>
+        <li>${tr('「跑出率」「活跃包」默认以国内镜像站 npmmirror 30 天 ≥500 次为准（自动请求更少，但偏重国内用户；可在「选方向」页切至「官方源 ≥3,000」交叉对照）。', 'Viability defaults to npmmirror 30d ≥500 (lower bot noise, skewed toward Chinese community; toggle npm ≥3,000 in Pick a Track to cross-check).')}</li>
+        <li>${tr('55 个任务方向由 AI 通读各款 README 归类，存在误判可能，作者可在本机手动改赛道。少于 30 款的方向标「样本少」，不参与推荐排序。', '55 task tracks are AI-classified from READMEs (local overrides supported). Tracks under 30 packages are tagged Small n.')}</li>
+        <li>${tr('社区收录曲线按现存条目的 added 日期还原，不含已下架的约 3%；兼容性「声明 0.3.x」只核对 package.json，未逐款实测运行。', 'Growth curve reconstructs surviving added dates (~3% delisted excluded). 0.3.x badges reflect metadata declarations, not runtime tests.')}</li>
+        <li>${tr('上游目录 awesome-dsh-plugin.com 在部分描述末尾自动附带 HTTP 访问检查提示；本站已将其与产品功能简介分离并保留中性出处标注。', 'Upstream catalog auto-appends HTTP access-check notes to some descriptions; separated cleanly from product pitches with source attribution.')}</li>
+        <li><b>${tr('站长身份与利益披露：', 'Maintainer disclosure: ')}</b>${tr('本站是独立、MIT 开源的观测台，与 DeepSeek 官方无关。维护者本人也是 DSH 生态的插件开发者，默认示例展示的 DSH Dot 及工具箱中的开源 UI 套件 @oxmumu3/dsh-ui 均由维护者开发。本站不对任何使用或未使用特定工具的插件做加权、筛选或排序倾斜，全部算法与脚本均在 GitHub 公开可审计。', 'Independent MIT observatory unaffiliated with DeepSeek. The maintainer also develops DSH Dot and @oxmumu3/dsh-ui. Zero algorithmic preference or ranking distortion is applied; all code and pipelines are publicly auditable on GitHub.')}</li>
+      </ul>
+    </details>
+    <div class="footer-links16">
+      <button type="button" class="link10" data-studio-tab="studio">${tr('我的数据', 'My Plugin')}</button>
+      <button type="button" class="link10" data-studio-tab="tracks">${tr('选方向 · 热点', 'Pick a Track')}</button>
+      <button type="button" class="link10" data-studio-tab="ecosystem">${tr('生态 · 学头部', 'Ecosystem & Leaders')}</button>
+      <button type="button" class="link10" data-studio-tab="directory">${tr('全量榜与生态体检', 'Directory & Health')}</button>
+    </div>
+    <div class="oss-star-bar14">
       <div class="oss-star-copy14">
         <strong>${tr('本项目 100% 开源（MIT）· 每日自动更新生态快照', '100% Open Source (MIT) · Automated daily ecosystem snapshots')}</strong>
         <span>${tr('如果这份除噪数据帮你省了选型或找方向的时间，欢迎去 GitHub 点一颗 Star 支持持续维护。', 'If these denoised benchmarks saved you research time, consider starring the repository on GitHub.')}</span>
@@ -3947,11 +4508,7 @@ function dashboard() {
         ${ghOctocat()}<span class="gh-star-glyph14" aria-hidden="true">★</span><span>${tr('去 GitHub 点 Star', 'Star on GitHub')}</span>${repoStarBadge14()}${icon('external')}
       </a>
     </div>
-    <p>${tr(
-      '公开口径 · 默认按 GitHub 仓库去重星标。滚动下载含自动化请求，无法据此推算独立用户数。兼容性依据版本声明，未做逐包运行测试。',
-      'Open methodology · Stars default to unique GitHub repositories. Rolling downloads include automated requests and cannot identify unique users. Compatibility reflects declared ranges only.',
-    )}</p>
-      <div class="row">${esc(win.start)} – ${esc(win.end)} · ${tr('MIT 许可', 'MIT License')} · ${link('https://github.com/oxmumu3/dsh-ecosystem-observatory', 'GitHub')} · ${tr('数据来源', 'Sources')}
+    <div class="row">${esc(win.start)} – ${esc(win.end)} · ${tr('快照', 'Snapshot')} ${esc(meta.snapshot_date)} · ${tr('MIT 许可', 'MIT License')} · ${tr('数据来源', 'Sources')}
       ${meta.data_sources.map((s) => link(s.url, s.label)).join('')}</div>`;
   }
   async function initRepoStarCount14() {
@@ -3999,8 +4556,10 @@ function dashboard() {
 
   function renderAll() {
     header();
-    renderStoryChapters14();
     renderPluginWorkbench();
+    paintOverview();
+    renderTracksStudio16();
+    renderEcoTab16();
     stars();
     historyChart();
     compat();
@@ -4014,6 +4573,102 @@ function dashboard() {
     security,
   };
   document.addEventListener('click', (e) => {
+    const creatorRow = e.target.closest('#creators [data-mx-owner]');
+    if (creatorRow) {
+      e.preventDefault();
+      e.stopPropagation();
+      openAuthorModal16(creatorRow.dataset.mxOwner);
+      return;
+    }
+  }, true);
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'chk-nomono16') {
+      state.noMono = Boolean(e.target.checked);
+      renderTracksStudio16();
+      remember();
+    } else if (e.target.id === 'chk-latemono16') {
+      state.lateExcludeMono = Boolean(e.target.checked);
+      renderEcoTab16();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const tabBtn = e.target.closest('[data-studio-tab]');
+    if (tabBtn) {
+      e.stopPropagation();
+      switchTab16(tabBtn.dataset.studioTab, { scroll: true });
+      return;
+    }
+    const openAuth = e.target.closest('[data-open-author16]');
+    if (openAuth) {
+      e.stopPropagation();
+      openAuthorModal16(openAuth.dataset.openAuthor16);
+      return;
+    }
+    const tSortBtn = e.target.closest('[data-t-sort]');
+    if (tSortBtn) {
+      state.tSort = tSortBtn.dataset.tSort;
+      renderTracksStudio16();
+      remember();
+      return;
+    }
+    const tLensBtn = e.target.closest('[data-t-lens]');
+    if (tLensBtn) {
+      state.tLens = tLensBtn.dataset.tLens;
+      renderTracksStudio16();
+      remember();
+      return;
+    }
+    const tDimBtn = e.target.closest('[data-t-dim]');
+    if (tDimBtn) {
+      state.tDim = tDimBtn.dataset.tDim;
+      state.tOpenHook = null;
+      state.tExpanded = false;
+      renderTracksStudio16();
+      remember();
+      return;
+    }
+    if (e.target.closest('#btn-t-expand16')) {
+      state.tExpanded = !state.tExpanded;
+      renderTracksStudio16();
+      return;
+    }
+    const hookBtn = e.target.closest('[data-toggle-hook]');
+    if (hookBtn) {
+      const id = hookBtn.dataset.toggleHook;
+      state.tOpenHook = state.tOpenHook === id ? null : id;
+      renderTracksStudio16();
+      return;
+    }
+    const drillDir = e.target.closest('[data-drill-dir16]');
+    if (drillDir) {
+      const id = drillDir.dataset.drillDir16;
+      const isCat = drillDir.dataset.drillDim16 === 'cat';
+      Object.assign(mState, { owner: '', category: isCat ? id : '', task: isCat ? '' : id, scope: 'primary', filter: 'all', query: '', page: 0 });
+      switchTab16('directory', { scroll: true });
+      return;
+    }
+    const copyUiBtn = e.target.closest('[data-copy-dshui]');
+    if (copyUiBtn) {
+      const ctx = copyUiBtn.dataset.copyDshui;
+      const cmd = '请通过插件管理器，从 npm 官方源安装并启用 @oxmumu3/dsh-ui@latest，帮我按宿主原生设计规范构建与体检插件界面。';
+      copyTextSafe(cmd).then((okCopy) => {
+        if (!okCopy) {
+          copyUiBtn.textContent = tr('复制失败', 'Copy failed');
+          return;
+        }
+        state.dshUiCopied = ctx;
+        if (state.tab === 'tracks') renderTracksStudio16();
+        if (state.tab === 'ecosystem') renderEcoTab16();
+        setTimeout(() => {
+          if (state.dshUiCopied === ctx) {
+            state.dshUiCopied = null;
+            if (state.tab === 'tracks') renderTracksStudio16();
+            if (state.tab === 'ecosystem') renderEcoTab16();
+          }
+        }, 2500);
+      });
+      return;
+    }
     if (e.target.closest('#cancel-custom9')) {
       closeCustom();
       return;
