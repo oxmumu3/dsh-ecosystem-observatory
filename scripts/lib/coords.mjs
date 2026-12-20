@@ -39,7 +39,7 @@ export function classifyCategoryOcean({ count = 0, ratio_mirror = 0, ratio_mirro
   const r = Number.isFinite(ratio_mirror) ? ratio_mirror : 0;
   const ex = Number.isFinite(ratio_mirror_ex_top3) ? ratio_mirror_ex_top3 : null;
   if (r >= 1.35 && (ex === null || ex < 0.70)) return 'head_monopoly';
-  if ((ex !== null && ex >= 0.70) || (r >= 1.15 && count < 700)) return 'blue_gap';
+  if ((ex !== null && ex >= 0.70) || (r >= 1.15 && count < 700 && (ex === null || ex >= 0.55))) return 'blue_gap';
   if ((count >= 650 && (r < 0.85 || (ex ?? 0) < 0.50)) || (r < 0.65 && (ex ?? 0) < 0.45)) return 'red_crowded';
   return 'balanced';
 }
@@ -65,6 +65,36 @@ export function computeStepUpLadder(value, sortedDescValues) {
     return { rank, total, top_pct, target_tier: 'top1', target_value, gap: Math.max(1, target_value - value) };
   }
   return { rank, total, top_pct, target_tier: 'leader', target_value: value, gap: 0 };
+}
+
+/**
+ * Computes a 5-rung step-up ladder: Active (>=activeFloor) -> Top 25% -> Top 10% -> Top 3 -> #1 (leader).
+ */
+export function computeStepUpLadder5(value, sortedDescValues, activeFloor = 500) {
+  const stats = computeRankStats(value, sortedDescValues);
+  if (!stats) return null;
+  const { rank, total, top_pct } = stats;
+  const t25 = sortedDescValues[Math.max(0, Math.ceil(total * 0.25) - 1)];
+  const t10 = sortedDescValues[Math.max(0, Math.ceil(total * 0.10) - 1)];
+  const t3 = sortedDescValues[Math.min(2, total - 1)];
+  const t1 = sortedDescValues[0];
+  const rungs = [
+    { id: 'active', threshold: activeFloor, reached: value >= activeFloor },
+    { id: 'top25', threshold: t25, reached: rank <= Math.ceil(total * 0.25) },
+    { id: 'top10', threshold: t10, reached: rank <= Math.ceil(total * 0.10) },
+    { id: 'top3', threshold: t3, reached: rank <= 3 },
+    { id: 'top1', threshold: t1, reached: rank === 1 },
+  ];
+  const nextRung = rungs.find((r) => !r.reached) || null;
+  return {
+    rank,
+    total,
+    top_pct,
+    rungs,
+    next_tier: nextRung ? nextRung.id : 'leader',
+    next_threshold: nextRung ? nextRung.threshold : value,
+    gap: nextRung ? Math.max(1, nextRung.threshold - value) : 0,
+  };
 }
 
 /**

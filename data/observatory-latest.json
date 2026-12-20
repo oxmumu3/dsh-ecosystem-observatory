@@ -4,7 +4,7 @@
     "name": "DSH Ecosystem Observatory",
     "name_zh": "DSH 插件生态日常观测台",
     "snapshot_date": "2026-12-20",
-    "generated_at": "2026-12-20T09:10:58+08:00",
+    "generated_at": "2026-12-20T09:43:38+08:00",
     "plugins_updated": "2026-12-19",
     "downloads_window": {
       "start": "2026-11-19",
@@ -2240,9 +2240,29 @@
       "ratio_mirror": 0.5,
       "ratio_mirror_ex_top3": 0.38,
       "ocean_tier": "red_crowded",
+      "active_500_count": 122,
+      "active_500_pct": 7.6,
+      "mirror_thresholds": {
+        "p50": 69,
+        "p25": 143,
+        "p10": 368,
+        "top3": 28949,
+        "top1": 118435
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 2,
+        "p10": 6,
+        "top3": 9201,
+        "top1": 10856
+      },
       "top_exemplars": [
         {
+          "key": "omdsh-dev/dsh-better-sidebar",
+          "raw_name": "DSH-better-sidebar",
           "name": "dsh-better-sidebar",
+          "npm": "dsh-better-sidebar",
+          "compat": "explicit_03x",
           "owner": "omdsh-dev",
           "stars": 5524,
           "downloads_mirror": 118435,
@@ -2250,7 +2270,11 @@
           "desc_en": "Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party p…"
         },
         {
+          "key": "meteornox/deepseek-balance-whale-widget",
+          "raw_name": "DeepSeek-Balance-Whale-Widget",
           "name": "dsh-whale-widget",
+          "npm": "dsh-whale-widget",
+          "compat": "undeclared",
           "owner": "MeteorNOX",
           "stars": 7681,
           "downloads_mirror": 70302,
@@ -2258,7 +2282,11 @@
           "desc_en": "A fixed-corner whale widget for the DSH web GUI — balance, today's usage and per-turn cost with pea…"
         },
         {
+          "key": "zhu1090093659/dsh-web#packages/dsh-task-board",
+          "raw_name": "dsh-web#packages/dsh-task-board",
           "name": "@linxin666/dsh-client-ui-task-board",
+          "npm": "@linxin666/dsh-client-ui-task-board",
+          "compat": "undeclared",
           "owner": "zhu1090093659",
           "stars": 10856,
           "downloads_mirror": 28949,
@@ -2266,7 +2294,11 @@
           "desc_en": "Task board for the dsh web GUI: a sidebar multi-column kanban whose cards run in real DSH agent ses…"
         },
         {
+          "key": "drscrewdriver/dsh-tidy-display",
+          "raw_name": "dsh-tidy-display",
           "name": "dsh-tidy-display",
+          "npm": "dsh-tidy-display",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 6,
           "downloads_mirror": 25916,
@@ -2294,9 +2326,29 @@
       "ratio_mirror": 0.54,
       "ratio_mirror_ex_top3": 0.37,
       "ocean_tier": "red_crowded",
+      "active_500_count": 159,
+      "active_500_pct": 11.4,
+      "mirror_thresholds": {
+        "p50": 87,
+        "p25": 202,
+        "p10": 567,
+        "top3": 28823,
+        "top1": 84037
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 9,
+        "top3": 30343,
+        "top1": 39687
+      },
       "top_exemplars": [
         {
+          "key": "t-auto/dsh-ops",
+          "raw_name": "dsh-ops",
           "name": "dsh-ops",
+          "npm": "dsh-ops",
+          "compat": "other_or_unparsed",
           "owner": "T-Auto",
           "stars": 6444,
           "downloads_mirror": 84037,
@@ -2304,7 +2356,11 @@
           "desc_en": "Provides bash, PowerShell 7, and high-performance Rust tools for DSH on Windows to reduce token usa…"
         },
         {
+          "key": "hellohub1212/dsh-windows-mcp",
+          "raw_name": "dsh-windows-mcp",
           "name": "dsh-windows-mcp",
+          "npm": "dsh-windows-mcp",
+          "compat": "undeclared",
           "owner": "helloHub1212",
           "stars": 3933,
           "downloads_mirror": 32912,
@@ -2312,7 +2368,11 @@
           "desc_en": "Bridges the CursorTouch/Windows-MCP desktop automation server into DSH through the official MCP cli…"
         },
         {
+          "key": "duhu2000/dsh-mcp-connector",
+          "raw_name": "dsh-mcp-connector",
           "name": "dsh-mcp-connector",
+          "npm": "dsh-mcp-connector",
+          "compat": "undeclared",
           "owner": "duhu2000",
           "stars": 164,
           "downloads_mirror": 28823,
@@ -2320,7 +2380,11 @@
           "desc_en": "MCP Connector for DeepSeek Harness: a specialist MCP marketplace and MCP manager panel for Model Co…"
         },
         {
+          "key": "yu-tao-li/dsh-computer-use-win",
+          "raw_name": "dsh-computer-use-win",
           "name": "dsh-computer-use-win",
+          "npm": "dsh-computer-use-win",
+          "compat": "open_legacy",
           "owner": "Yu-tao-Li",
           "stars": 1232,
           "downloads_mirror": 19481,
@@ -2348,9 +2412,29 @@
       "ratio_mirror": 1.5,
       "ratio_mirror_ex_top3": 0.48,
       "ocean_tier": "head_monopoly",
+      "active_500_count": 66,
+      "active_500_pct": 9.6,
+      "mirror_thresholds": {
+        "p50": 89,
+        "p25": 173,
+        "p10": 485,
+        "top3": 22593,
+        "top1": 511259
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 2,
+        "p10": 8,
+        "top3": 1320,
+        "top1": 9540
+      },
       "top_exemplars": [
         {
+          "key": "ranxianglei/billion-context",
+          "raw_name": "billion-context",
           "name": "billion-context",
+          "npm": "billion-context",
+          "compat": "undeclared",
           "owner": "ranxianglei",
           "stars": 9540,
           "downloads_mirror": 511259,
@@ -2358,7 +2442,11 @@
           "desc_en": "The official billion-context plugin: a context-compression plugin for small context windows (a 100K…"
         },
         {
+          "key": "michengai/dsh-archive-manager",
+          "raw_name": "dsh-archive-manager",
           "name": "@michengai/dsh-archive-manager",
+          "npm": "@michengai/dsh-archive-manager",
+          "compat": "explicit_03x",
           "owner": "MichengAI",
           "stars": 458,
           "downloads_mirror": 46312,
@@ -2366,7 +2454,11 @@
           "desc_en": "Adds an archived-sessions page in Settings to search, restore, and delete archived DeepSeek Harness…"
         },
         {
+          "key": "drscrewdriver/dsh-manage-session",
+          "raw_name": "dsh-manage-session",
           "name": "dsh-manage-session",
+          "npm": "dsh-manage-session",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 5,
           "downloads_mirror": 22593,
@@ -2374,7 +2466,11 @@
           "desc_en": "DSH session console: archive management — search, restore and delete archived sessions by workspace…"
         },
         {
+          "key": "sirilee/dsh-rewind",
+          "raw_name": "dsh-rewind",
           "name": "dsh-rewind-plugin",
+          "npm": "dsh-rewind-plugin",
+          "compat": "explicit_03x",
           "owner": "SiriLee",
           "stars": 356,
           "downloads_mirror": 20286,
@@ -2402,9 +2498,29 @@
       "ratio_mirror": 0.67,
       "ratio_mirror_ex_top3": 0.45,
       "ocean_tier": "red_crowded",
+      "active_500_count": 86,
+      "active_500_pct": 14,
+      "mirror_thresholds": {
+        "p50": 93,
+        "p25": 251,
+        "p10": 724,
+        "top3": 9730,
+        "top1": 45732
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 4,
+        "p10": 17,
+        "top3": 3604,
+        "top1": 6873
+      },
       "top_exemplars": [
         {
+          "key": "shanliuling/dsh-image-gen",
+          "raw_name": "dsh-image-gen",
           "name": "dsh-image-gen",
+          "npm": "dsh-image-gen",
+          "compat": "undeclared",
           "owner": "shanliuling",
           "stars": 2166,
           "downloads_mirror": 45732,
@@ -2412,7 +2528,11 @@
           "desc_en": "Native conversational image generation for DeepSeek Harness: ask the agent to create an image, and…"
         },
         {
+          "key": "nanmicoder/dsh-agent-teams",
+          "raw_name": "dsh-agent-teams",
           "name": "@nanmicoder/dsh-agent-teams",
+          "npm": "@nanmicoder/dsh-agent-teams",
+          "compat": "open_legacy",
           "owner": "NanmiCoder",
           "stars": 3385,
           "downloads_mirror": 30360,
@@ -2420,7 +2540,11 @@
           "desc_en": "AgentTeams multi-agent teams."
         },
         {
+          "key": "woniuniuniu/dsh-media-desk",
+          "raw_name": "dsh-media-desk",
           "name": "dsh-media-desk",
+          "npm": "dsh-media-desk",
+          "compat": "capped_below_03",
           "owner": "woniuniuniu",
           "stars": 1960,
           "downloads_mirror": 9730,
@@ -2428,7 +2552,11 @@
           "desc_en": "Content-creator workbench: capture ideas in one line, then turn an idea into a finished piece with…"
         },
         {
+          "key": "larrye135/dsh-flash-presets",
+          "raw_name": "dsh-flash-presets",
           "name": "dsh-flash-presets",
+          "npm": "dsh-flash-presets",
+          "compat": "open_legacy",
           "owner": "LarryE135",
           "stars": 358,
           "downloads_mirror": 9493,
@@ -2456,9 +2584,29 @@
       "ratio_mirror": 0.48,
       "ratio_mirror_ex_top3": 0.25,
       "ocean_tier": "red_crowded",
+      "active_500_count": 30,
+      "active_500_pct": 6,
+      "mirror_thresholds": {
+        "p50": 74,
+        "p25": 167,
+        "p10": 362,
+        "top3": 14321,
+        "top1": 51838
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 2,
+        "p10": 9,
+        "top3": 1518,
+        "top1": 6991
+      },
       "top_exemplars": [
         {
+          "key": "michengai/dsh-skills-manager",
+          "raw_name": "dsh-skills-manager",
           "name": "@michengai/dsh-skills-manager",
+          "npm": "@michengai/dsh-skills-manager",
+          "compat": "explicit_03x",
           "owner": "MichengAI",
           "stars": 687,
           "downloads_mirror": 51838,
@@ -2466,7 +2614,11 @@
           "desc_en": "Manages local DeepSeek Harness skills in Settings and shows shared Agent skills as read-only."
         },
         {
+          "key": "regrevia/dsh-unlag",
+          "raw_name": "dsh-unlag",
           "name": "dsh-unlag",
+          "npm": "dsh-unlag",
+          "compat": "open_legacy",
           "owner": "regrevia",
           "stars": 144,
           "downloads_mirror": 15227,
@@ -2474,7 +2626,11 @@
           "desc_en": "A refresh button for the DSH desktop app and web UI, at the top left before a session opens and in…"
         },
         {
+          "key": "drscrewdriver/dsh-mcp-registry",
+          "raw_name": "dsh-mcp-registry",
           "name": "dsh-mcp-registry",
+          "npm": "dsh-mcp-registry",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 7,
           "downloads_mirror": 14321,
@@ -2482,7 +2638,11 @@
           "desc_en": "A governed registry for MCP connectors (stdio and streamable-http): four-level fail-closed authoriz…"
         },
         {
+          "key": "drscrewdriver/dsh-preset-doctor",
+          "raw_name": "dsh-preset-doctor",
           "name": "dsh-preset-doctor",
+          "npm": "dsh-preset-doctor",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 4,
           "downloads_mirror": 8667,
@@ -2510,9 +2670,29 @@
       "ratio_mirror": 1.11,
       "ratio_mirror_ex_top3": 0.25,
       "ocean_tier": "red_crowded",
+      "active_500_count": 32,
+      "active_500_pct": 7.7,
+      "mirror_thresholds": {
+        "p50": 80,
+        "p25": 171,
+        "p10": 391,
+        "top3": 4878,
+        "top1": 215650
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 2,
+        "p10": 5,
+        "top3": 290,
+        "top1": 5647
+      },
       "top_exemplars": [
         {
+          "key": "bowenliang123/dsh-context",
+          "raw_name": "dsh-context",
           "name": "dsh-context",
+          "npm": "dsh-context",
+          "compat": "explicit_03x",
           "owner": "bowenliang123",
           "stars": 5647,
           "downloads_mirror": 215650,
@@ -2520,7 +2700,11 @@
           "desc_en": "DeepSeek Harness officially recommended - a context insight plugin for context composition, evoluti…"
         },
         {
+          "key": "han-1413141/dsh-cost-meter",
+          "raw_name": "dsh-cost-meter",
           "name": "dsh-cost-meter",
+          "npm": "dsh-cost-meter",
+          "compat": "open_legacy",
           "owner": "Han-1413141",
           "stars": 859,
           "downloads_mirror": 103018,
@@ -2528,7 +2712,11 @@
           "desc_en": "Per-session and daily API cost, budget with usage %, official balance, history dashboard, and one-c…"
         },
         {
+          "key": "kenz1117/dsh-ui-usage-billing",
+          "raw_name": "dsh-ui-usage-billing",
           "name": "@kenz1117/dsh-ui-usage-billing",
+          "npm": "@kenz1117/dsh-ui-usage-billing",
+          "compat": "open_legacy",
           "owner": "kenz1117",
           "stars": 114,
           "downloads_mirror": 4878,
@@ -2536,7 +2724,11 @@
           "desc_en": "Sidebar billing dashboard: real usage aggregated from session logs (per-model and per-day calls/tok…"
         },
         {
+          "key": "regrevia/dsh-fast-mode",
+          "raw_name": "dsh-fast-mode",
           "name": "dsh-fast-mode",
+          "npm": "dsh-fast-mode",
+          "compat": "open_legacy",
           "owner": "regrevia",
           "stars": 21,
           "downloads_mirror": 3047,
@@ -2564,9 +2756,29 @@
       "ratio_mirror": 1,
       "ratio_mirror_ex_top3": 0.58,
       "ocean_tier": "balanced",
+      "active_500_count": 67,
+      "active_500_pct": 14.9,
+      "mirror_thresholds": {
+        "p50": 104,
+        "p25": 294,
+        "p10": 834,
+        "top3": 16789,
+        "top1": 109445
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 4,
+        "p10": 16,
+        "top3": 1038,
+        "top1": 99715
+      },
       "top_exemplars": [
         {
+          "key": "dingminhua/dsh-connect-workbuddy",
+          "raw_name": "dsh-connect-workbuddy",
           "name": "dsh-connect-workbuddy",
+          "npm": "dsh-connect-workbuddy",
+          "compat": "explicit_03x",
           "owner": "dingminhua",
           "stars": 2727,
           "downloads_mirror": 109445,
@@ -2574,7 +2786,11 @@
           "desc_en": "Connects locally signed-in WorkBuddy models, CN and international alike, to DSH, reading each model…"
         },
         {
+          "key": "dingminhua/dsh-connect-trae",
+          "raw_name": "dsh-connect-trae",
           "name": "dsh-connect-trae",
+          "npm": "dsh-connect-trae",
+          "compat": "undeclared",
           "owner": "dingminhua",
           "stars": 356,
           "downloads_mirror": 19931,
@@ -2582,7 +2798,11 @@
           "desc_en": "Connects locally signed-in Trae CN models to DSH, supports DSH-executed tool calls, account switchi…"
         },
         {
+          "key": "drscrewdriver/dsh-thinking-levels",
+          "raw_name": "dsh-thinking-levels",
           "name": "dsh-thinking-levels",
+          "npm": "dsh-thinking-levels",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 43,
           "downloads_mirror": 16789,
@@ -2590,7 +2810,11 @@
           "desc_en": "Per-round thinking-level (reasoning_effort) control for DeepSeek Harness: pick Auto and it schedule…"
         },
         {
+          "key": "drscrewdriver/dsh-llm-openai-completions",
+          "raw_name": "dsh-llm-openai-completions",
           "name": "dsh-llm-openai-completions",
+          "npm": "dsh-llm-openai-completions",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 3,
           "downloads_mirror": 13125,
@@ -2618,9 +2842,29 @@
       "ratio_mirror": 1.17,
       "ratio_mirror_ex_top3": 0.7,
       "ocean_tier": "blue_gap",
+      "active_500_count": 65,
+      "active_500_pct": 17.5,
+      "mirror_thresholds": {
+        "p50": 119,
+        "p25": 297,
+        "p10": 1202,
+        "top3": 18245,
+        "top1": 85468
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 20,
+        "top3": 12671,
+        "top1": 74853
+      },
       "top_exemplars": [
         {
+          "key": "omdsh-dev/dsh-mnemon",
+          "raw_name": "dsh-mnemon",
           "name": "dsh-mnemon",
+          "npm": "dsh-mnemon",
+          "compat": "explicit_03x",
           "owner": "omdsh-dev",
           "stars": 1283,
           "downloads_mirror": 85468,
@@ -2628,7 +2872,11 @@
           "desc_en": "Cross-agent, local-first persistent memory plugin for DeepSeek Harness (DSH), powered by Mnemon. It…"
         },
         {
+          "key": "vectorize-io/hindsight#coding-agents",
+          "raw_name": "hindsight#coding-agents",
           "name": "@vectorize-io/hindsight-coding-agents",
+          "npm": "@vectorize-io/hindsight-coding-agents",
+          "compat": "undeclared",
           "owner": "vectorize-io",
           "stars": 74853,
           "downloads_mirror": 23081,
@@ -2636,7 +2884,11 @@
           "desc_en": "Hindsight, agent memory that learns: long-term project memory with auto recall and retain, knowledg…"
         },
         {
+          "key": "drscrewdriver/dsh-spirit",
+          "raw_name": "dsh-spirit",
           "name": "dsh-spirit",
+          "npm": "dsh-spirit",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 7,
           "downloads_mirror": 18245,
@@ -2644,7 +2896,11 @@
           "desc_en": "Give your agent a persona that grows and fades. dsh-spirit injects a persona section into the syste…"
         },
         {
+          "key": "drscrewdriver/dsh-prime-memory",
+          "raw_name": "dsh-prime-memory",
           "name": "dsh-prime-memory",
+          "npm": "dsh-prime-memory",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 90,
           "downloads_mirror": 15426,
@@ -2672,9 +2928,29 @@
       "ratio_mirror": 0.69,
       "ratio_mirror_ex_top3": 0.44,
       "ocean_tier": "balanced",
+      "active_500_count": 30,
+      "active_500_pct": 11.4,
+      "mirror_thresholds": {
+        "p50": 111,
+        "p25": 225,
+        "p10": 753,
+        "top3": 18747,
+        "top1": 39347
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 4,
+        "p10": 16,
+        "top3": 7028,
+        "top1": 78436
+      },
       "top_exemplars": [
         {
+          "key": "zhu1090093659/dsh-web#packages/dsh-skill-explorer",
+          "raw_name": "dsh-web#packages/dsh-skill-explorer",
           "name": "@linxin666/dsh-client-ui-skill-explorer",
+          "npm": "@linxin666/dsh-client-ui-skill-explorer",
+          "compat": "undeclared",
           "owner": "zhu1090093659",
           "stars": 10856,
           "downloads_mirror": 39347,
@@ -2682,7 +2958,11 @@
           "desc_en": "Skill center for the dsh web GUI: browse all loaded skills grouped by source, enable or disable mod…"
         },
         {
+          "key": "drscrewdriver/dsh-skill-harbor",
+          "raw_name": "dsh-skill-harbor",
           "name": "dsh-skill-harbor",
+          "npm": "dsh-skill-harbor",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 3,
           "downloads_mirror": 24512,
@@ -2690,7 +2970,11 @@
           "desc_en": "A skill hub (skill control center) for DSH. Manage your local DSH skills right in the settings pane…"
         },
         {
+          "key": "michengai/dsh-agency-agents",
+          "raw_name": "dsh-agency-agents",
           "name": "@michengai/dsh-agency-agents",
+          "npm": "@michengai/dsh-agency-agents",
+          "compat": "explicit_03x",
           "owner": "MichengAI",
           "stars": 315,
           "downloads_mirror": 18747,
@@ -2698,7 +2982,11 @@
           "desc_en": "Adds a summonable domain-expert roster that runs as subagents while the parent session keeps the ta…"
         },
         {
+          "key": "op7418/dsh-guizang-design",
+          "raw_name": "dsh-guizang-design",
           "name": "dsh-guizang-design",
+          "npm": "dsh-guizang-design",
+          "compat": "capped_below_03",
           "owner": "op7418",
           "stars": 1284,
           "downloads_mirror": 11199,
@@ -2726,9 +3014,29 @@
       "ratio_mirror": 0.62,
       "ratio_mirror_ex_top3": 0.39,
       "ocean_tier": "red_crowded",
+      "active_500_count": 36,
+      "active_500_pct": 13.4,
+      "mirror_thresholds": {
+        "p50": 88,
+        "p25": 210,
+        "p10": 713,
+        "top3": 11107,
+        "top1": 38063
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 12,
+        "top3": 886,
+        "top1": 10151
+      },
       "top_exemplars": [
         {
+          "key": "elysia395/dsh-wallpaper-engine",
+          "raw_name": "dsh-wallpaper-engine",
           "name": "dsh-plugin-wallpaper-engine",
+          "npm": "dsh-plugin-wallpaper-engine",
+          "compat": "explicit_03x",
           "owner": "elysia395",
           "stars": 10151,
           "downloads_mirror": 38063,
@@ -2736,7 +3044,11 @@
           "desc_en": "Wallpaper Engine wallpapers behind the DSH chat UI: real-time Scene and Web rendering through the b…"
         },
         {
+          "key": "nwflower/dsh-claude-style",
+          "raw_name": "dsh-claude-style",
           "name": "dsh-claude-style",
+          "npm": "dsh-claude-style",
+          "compat": "undeclared",
           "owner": "Nwflower",
           "stars": 886,
           "downloads_mirror": 20576,
@@ -2744,7 +3056,11 @@
           "desc_en": "Claude Code Desktop look-and-feel for the DSH Web GUI — ivory/warm-black dual canvas, clay accent,…"
         },
         {
+          "key": "small-tailqwq/dsh-deep-whale#maid-atelier",
+          "raw_name": "dsh-deep-whale#maid-atelier",
           "name": "@smalltailqwq/dsh-client-ui-skin-maid-atelier",
+          "npm": "@smalltailqwq/dsh-client-ui-skin-maid-atelier",
+          "compat": "undeclared",
           "owner": "Small-tailqwq",
           "stars": 3209,
           "downloads_mirror": 11107,
@@ -2752,7 +3068,11 @@
           "desc_en": "Whale-girl skin series for the DSH Web UI (maid-atelier)."
         },
         {
+          "key": "leerolling/dsh-boot-suite",
+          "raw_name": "dsh-boot-suite",
           "name": "dsh-boot-suite",
+          "npm": "dsh-boot-suite",
+          "compat": "undeclared",
           "owner": "LeeRolling",
           "stars": 224,
           "downloads_mirror": 10711,
@@ -2779,10 +3099,30 @@
       "mirror_share_pct": 3.94,
       "ratio_mirror": 1.2,
       "ratio_mirror_ex_top3": 0.38,
-      "ocean_tier": "blue_gap",
+      "ocean_tier": "balanced",
+      "active_500_count": 34,
+      "active_500_pct": 13.3,
+      "mirror_thresholds": {
+        "p50": 64,
+        "p25": 207,
+        "p10": 707,
+        "top3": 16380,
+        "top1": 158176
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 12,
+        "top3": 1199,
+        "top1": 7313
+      },
       "top_exemplars": [
         {
+          "key": "pc2005-cloud/dsh-pet#dsh-pet",
+          "raw_name": "dsh-pet#dsh-pet",
           "name": "dsh-pet",
+          "npm": "dsh-pet",
+          "compat": "undeclared",
           "owner": "PC2005-cloud",
           "stars": 7313,
           "downloads_mirror": 158176,
@@ -2790,7 +3130,11 @@
           "desc_en": "Desktop pet for the DSH Web UI on Windows, macOS and Linux: 106 transparent animations in the brows…"
         },
         {
+          "key": "zhu1090093659/dsh-pet",
+          "raw_name": "dsh-pet",
           "name": "@linxin666/dsh-pet",
+          "npm": "@linxin666/dsh-pet",
+          "compat": "undeclared",
           "owner": "zhu1090093659",
           "stars": 78,
           "downloads_mirror": 24101,
@@ -2798,7 +3142,11 @@
           "desc_en": "A whale-girl companion for the dsh web GUI: animations follow the agent state, with pat interaction…"
         },
         {
+          "key": "yyh-001/dsh-meme",
+          "raw_name": "dsh-meme",
           "name": "dsh-meme",
+          "npm": "dsh-meme",
+          "compat": "undeclared",
           "owner": "yyh-001",
           "stars": 621,
           "downloads_mirror": 16380,
@@ -2806,7 +3154,11 @@
           "desc_en": "Chat meme stickers: text-only send, mood auto-send, QQ/WeChat-style picker, auto-learn, custom pack…"
         },
         {
+          "key": "mochi-fish/dsh-fish",
+          "raw_name": "dsh-fish",
           "name": "@ssamurias/dsh-fish",
+          "npm": "@ssamurias/dsh-fish",
+          "compat": "explicit_03x",
           "owner": "mochi-fish",
           "stars": 245,
           "downloads_mirror": 9277,
@@ -2834,9 +3186,29 @@
       "ratio_mirror": 0.76,
       "ratio_mirror_ex_top3": 0.39,
       "ocean_tier": "balanced",
+      "active_500_count": 26,
+      "active_500_pct": 10.6,
+      "mirror_thresholds": {
+        "p50": 60,
+        "p25": 154,
+        "p10": 508,
+        "top3": 15309,
+        "top1": 54112
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 9,
+        "top3": 1527,
+        "top1": 4136
+      },
       "top_exemplars": [
         {
+          "key": "xmanrui/dsh-im",
+          "raw_name": "dsh-im",
           "name": "@xmanrui/dsh-im",
+          "npm": "@xmanrui/dsh-im",
+          "compat": "undeclared",
           "owner": "xmanrui",
           "stars": 4136,
           "downloads_mirror": 54112,
@@ -2844,7 +3216,11 @@
           "desc_en": "Connect IM bots to DeepSeek Harness via QR codes or bot credentials (9 channels: Feishu, WeChat, Di…"
         },
         {
+          "key": "shaobeichen/dsh-pocket",
+          "raw_name": "dsh-pocket",
           "name": "dsh-pocket",
+          "npm": "dsh-pocket",
+          "compat": "undeclared",
           "owner": "shaobeichen",
           "stars": 3369,
           "downloads_mirror": 17402,
@@ -2852,7 +3228,11 @@
           "desc_en": "Remote phone access to the DSH Web UI: scan a QR code for LAN or public (cloudflared tunnel) access…"
         },
         {
+          "key": "chromoany/dsh-notify-me",
+          "raw_name": "dsh-notify-me",
           "name": "dsh-notify-me",
+          "npm": "dsh-notify-me",
+          "compat": "undeclared",
           "owner": "chromoany",
           "stars": 206,
           "downloads_mirror": 15309,
@@ -2860,7 +3240,11 @@
           "desc_en": "Sends a system notification, a sound and a tab-title marker when an approval, plan review or questi…"
         },
         {
+          "key": "c1overzz/dsh-bili-scroll",
+          "raw_name": "dsh-bili-scroll",
           "name": "dsh-bili-scroll",
+          "npm": "dsh-bili-scroll",
+          "compat": "open_legacy",
           "owner": "c1overzz",
           "stars": 1527,
           "downloads_mirror": 10305,
@@ -2888,9 +3272,29 @@
       "ratio_mirror": 3.17,
       "ratio_mirror_ex_top3": 0.92,
       "ocean_tier": "blue_gap",
+      "active_500_count": 58,
+      "active_500_pct": 21.6,
+      "mirror_thresholds": {
+        "p50": 122,
+        "p25": 373,
+        "p10": 1477,
+        "top3": 32916,
+        "top1": 311943
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 6,
+        "p10": 19,
+        "top3": 4861,
+        "top1": 10856
+      },
       "top_exemplars": [
         {
+          "key": "wnluo/dsh-mobile-plugin",
+          "raw_name": "dsh-mobile-plugin",
           "name": "dsh-mobile-plugin",
+          "npm": "dsh-mobile-plugin",
+          "compat": "explicit_03x",
           "owner": "WNLUO",
           "stars": 1023,
           "downloads_mirror": 311943,
@@ -2898,7 +3302,11 @@
           "desc_en": "The DeepSeek Harness app lets you use the DeepSeek Harness on this computer or server from your pho…"
         },
         {
+          "key": "liguobao/ds-harness-remote",
+          "raw_name": "ds-harness-remote",
           "name": "ds-harness-remote",
+          "npm": "ds-harness-remote",
+          "compat": "undeclared",
           "owner": "liguobao",
           "stars": 4861,
           "downloads_mirror": 65664,
@@ -2906,7 +3314,11 @@
           "desc_en": "Multi-device remote access for DeepSeek Harness and supported coding workspaces through an end-to-e…"
         },
         {
+          "key": "tencent-connect/dsh-qqbot",
+          "raw_name": "dsh-qqbot",
           "name": "@tencent-connect/dsh-qqbot",
+          "npm": "@tencent-connect/dsh-qqbot",
+          "compat": "undeclared",
           "owner": "tencent-connect",
           "stars": 685,
           "downloads_mirror": 32916,
@@ -2914,7 +3326,11 @@
           "desc_en": "QQ official channel for DeepSeek Harness, by the QQ open platform team: bind your bot with one QR s…"
         },
         {
+          "key": "zhu1090093659/dsh-web#packages/dsh-ssh",
+          "raw_name": "dsh-web#packages/dsh-ssh",
           "name": "@linxin666/dsh-ssh",
+          "npm": "@linxin666/dsh-ssh",
+          "compat": "undeclared",
           "owner": "zhu1090093659",
           "stars": 10856,
           "downloads_mirror": 24963,
@@ -2942,9 +3358,29 @@
       "ratio_mirror": 0.56,
       "ratio_mirror_ex_top3": 0.23,
       "ocean_tier": "red_crowded",
+      "active_500_count": 26,
+      "active_500_pct": 11.5,
+      "mirror_thresholds": {
+        "p50": 69,
+        "p25": 180,
+        "p10": 636,
+        "top3": 2137,
+        "top1": 40594
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 2,
+        "p10": 12,
+        "top3": 952,
+        "top1": 2259
+      },
       "top_exemplars": [
         {
+          "key": "kenryu42/cc-safety-net",
+          "raw_name": "cc-safety-net",
           "name": "cc-safety-net",
+          "npm": "cc-safety-net",
+          "compat": "undeclared",
           "owner": "kenryu42",
           "stars": 2259,
           "downloads_mirror": 40594,
@@ -2952,7 +3388,11 @@
           "desc_en": "Pre-execution guard that blocks destructive Git and filesystem commands and access to secrets such…"
         },
         {
+          "key": "drscrewdriver/dsh-perm-gate",
+          "raw_name": "dsh-perm-gate",
           "name": "dsh-perm-gate",
+          "npm": "dsh-perm-gate",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 9,
           "downloads_mirror": 17397,
@@ -2960,7 +3400,11 @@
           "desc_en": "Shipped with cc-safety-net-style mechanical safety-net rules appended; supports both no-model and m…"
         },
         {
+          "key": "liuwenji007/dsh-trust-check",
+          "raw_name": "dsh-trust-check",
           "name": "dsh-trust-check",
+          "npm": "dsh-trust-check",
+          "compat": "open_legacy",
           "owner": "liuwenji007",
           "stars": 3,
           "downloads_mirror": 2137,
@@ -2968,7 +3412,11 @@
           "desc_en": "Static capability disclosure for DeepSeek Harness plugins: a Settings page and CLI that list instal…"
         },
         {
+          "key": "perrylink/dsh-permission-rules",
+          "raw_name": "dsh-permission-rules",
           "name": "dsh-permission-rules",
+          "npm": "dsh-permission-rules",
+          "compat": "explicit_03x",
           "owner": "PerryLink",
           "stars": 139,
           "downloads_mirror": 1716,
@@ -2996,9 +3444,29 @@
       "ratio_mirror": 0.83,
       "ratio_mirror_ex_top3": 0.34,
       "ocean_tier": "balanced",
+      "active_500_count": 23,
+      "active_500_pct": 11.9,
+      "mirror_thresholds": {
+        "p50": 100,
+        "p25": 270,
+        "p10": 743,
+        "top3": 13751,
+        "top1": 40672
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 8,
+        "top3": 686,
+        "top1": 112187
+      },
       "top_exemplars": [
         {
+          "key": "dream-num/dsh-univer-office",
+          "raw_name": "dsh-univer-office",
           "name": "dsh-univer-office",
+          "npm": "dsh-univer-office",
+          "compat": "undeclared",
           "owner": "dream-num",
           "stars": 813,
           "downloads_mirror": 40672,
@@ -3006,7 +3474,11 @@
           "desc_en": "Give DeepSeek Harness a real office environment. Univer Office Plugin brings spreadsheets, docs, sl…"
         },
         {
+          "key": "stardustlc666/dsh-ppt",
+          "raw_name": "dsh-ppt",
           "name": "dsh-ppt",
+          "npm": "dsh-ppt",
+          "compat": "open_legacy",
           "owner": "STARDUSTLC666",
           "stars": 95,
           "downloads_mirror": 16723,
@@ -3014,7 +3486,11 @@
           "desc_en": "Presentation workbench and 13 ppt_* tools: generate offline HTML slideshows and editable PPTX decks…"
         },
         {
+          "key": "tt-a1i/archify#integrations/deepseek-harness",
+          "raw_name": "archify#integrations/deepseek-harness",
           "name": "@tt-a1i/archify-dsh",
+          "npm": "@tt-a1i/archify-dsh",
+          "compat": "undeclared",
           "owner": "tt-a1i",
           "stars": 112187,
           "downloads_mirror": 13751,
@@ -3022,7 +3498,11 @@
           "desc_en": "Generate validated, self-contained interactive architecture, workflow, sequence, data-flow, and lif…"
         },
         {
+          "key": "ggboya/dsh-paper-reader",
+          "raw_name": "dsh-paper-reader",
           "name": "@ggboy123/dsh-paper-reader",
+          "npm": "@ggboy123/dsh-paper-reader",
+          "compat": "explicit_03x",
           "owner": "GGboya",
           "stars": 75,
           "downloads_mirror": 3254,
@@ -3050,9 +3530,29 @@
       "ratio_mirror": 1.87,
       "ratio_mirror_ex_top3": 0.68,
       "ocean_tier": "head_monopoly",
+      "active_500_count": 25,
+      "active_500_pct": 13.8,
+      "mirror_thresholds": {
+        "p50": 95,
+        "p25": 227,
+        "p10": 1173,
+        "top3": 24348,
+        "top1": 87054
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 5,
+        "p10": 14,
+        "top3": 1248,
+        "top1": 11153
+      },
       "top_exemplars": [
         {
+          "key": "dddmuc/dsh-free-search",
+          "raw_name": "dsh-free-search",
           "name": "dsh-free-search",
+          "npm": "dsh-free-search",
+          "compat": "explicit_03x",
           "owner": "DDDMUC",
           "stars": 2232,
           "downloads_mirror": 87054,
@@ -3060,7 +3560,11 @@
           "desc_en": "Free web search for DSH with 42 engines: 6 keyless (DuckDuckGo, Bing, SearXNG, Degoog, AnySearch),…"
         },
         {
+          "key": "liustack/modsearch",
+          "raw_name": "modsearch",
           "name": "@liustack/modsearch",
+          "npm": "@liustack/modsearch",
+          "compat": "undeclared",
           "owner": "liustack",
           "stars": 1117,
           "downloads_mirror": 27132,
@@ -3068,7 +3572,11 @@
           "desc_en": "Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fet…"
         },
         {
+          "key": "drscrewdriver/dsh-union-search",
+          "raw_name": "dsh-union-search",
           "name": "dsh-union-search",
+          "npm": "dsh-union-search",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 33,
           "downloads_mirror": 24348,
@@ -3076,7 +3584,11 @@
           "desc_en": "DSH federated web search, grown out of dsh-free-search: 68 usable engines — 51 run with no API key…"
         },
         {
+          "key": "drscrewdriver/dsh-browser-cdp",
+          "raw_name": "dsh-browser-cdp",
           "name": "dsh-browser-cdp",
+          "npm": "dsh-browser-cdp",
+          "compat": "explicit_03x",
           "owner": "drscrewdriver",
           "stars": 84,
           "downloads_mirror": 19555,
@@ -3104,9 +3616,29 @@
       "ratio_mirror": 1.49,
       "ratio_mirror_ex_top3": 0.63,
       "ocean_tier": "head_monopoly",
+      "active_500_count": 27,
+      "active_500_pct": 18.5,
+      "mirror_thresholds": {
+        "p50": 139,
+        "p25": 297,
+        "p10": 1165,
+        "top3": 9554,
+        "top1": 62968
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 12,
+        "top3": 1172,
+        "top1": 5199
+      },
       "top_exemplars": [
         {
+          "key": "liustack/modlens",
+          "raw_name": "modlens",
           "name": "@liustack/modlens",
+          "npm": "@liustack/modlens",
+          "compat": "undeclared",
           "owner": "liustack",
           "stars": 5199,
           "downloads_mirror": 62968,
@@ -3114,7 +3646,11 @@
           "desc_en": "Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, sema…"
         },
         {
+          "key": "ysr666/dsh-vision-router",
+          "raw_name": "dsh-vision-router",
           "name": "dsh-vision-router",
+          "npm": "dsh-vision-router",
+          "compat": "open_legacy",
           "owner": "ysr666",
           "stars": 1327,
           "downloads_mirror": 29335,
@@ -3122,7 +3658,11 @@
           "desc_en": "Free vision for text-only agents: built-in keyless vision chain plus pixel tools (Q&A, grounding, c…"
         },
         {
+          "key": "saos-3624/dsh-see-now",
+          "raw_name": "dsh-see-now",
           "name": "dsh-see-now",
+          "npm": "dsh-see-now",
+          "compat": "undeclared",
           "owner": "SAOS-3624",
           "stars": 877,
           "downloads_mirror": 9554,
@@ -3130,7 +3670,11 @@
           "desc_en": "Lets a text-only agent watch a live screen or camera feed: every frame is scored by how much the pi…"
         },
         {
+          "key": "saos-3624/dsh-video-storyboard",
+          "raw_name": "dsh-video-storyboard",
           "name": "dsh-video-storyboard",
+          "npm": "dsh-video-storyboard",
+          "compat": "undeclared",
           "owner": "SAOS-3624",
           "stars": 658,
           "downloads_mirror": 9384,
@@ -3158,9 +3702,29 @@
       "ratio_mirror": 0.48,
       "ratio_mirror_ex_top3": 0.31,
       "ocean_tier": "red_crowded",
+      "active_500_count": 15,
+      "active_500_pct": 11.4,
+      "mirror_thresholds": {
+        "p50": 105,
+        "p25": 278,
+        "p10": 527,
+        "top3": 3745,
+        "top1": 6898
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 10,
+        "top3": 77,
+        "top1": 10856
+      },
       "top_exemplars": [
         {
+          "key": "michengai/dsh-code-review",
+          "raw_name": "dsh-code-review",
           "name": "@michengai/dsh-code-review",
+          "npm": "@michengai/dsh-code-review",
+          "compat": "explicit_03x",
           "owner": "MichengAI",
           "stars": 19,
           "downloads_mirror": 6898,
@@ -3168,7 +3732,11 @@
           "desc_en": "Adds /review, /review-status, and /review-cancel to spawn an independent native subagent that inspe…"
         },
         {
+          "key": "zhu1090093659/dsh-web#packages/dsh-git-graph",
+          "raw_name": "dsh-web#packages/dsh-git-graph",
           "name": "@linxin666/dsh-client-ui-git-graph",
+          "npm": "@linxin666/dsh-client-ui-git-graph",
+          "compat": "undeclared",
           "owner": "zhu1090093659",
           "stars": 10856,
           "downloads_mirror": 5464,
@@ -3176,7 +3744,11 @@
           "desc_en": "Git branch selector and Git graph for the dsh web GUI: switch branches and explore branch-lane and…"
         },
         {
+          "key": "qcwygm/dsh-config-sync",
+          "raw_name": "dsh-config-sync",
           "name": "dsh-config-sync-plugin",
+          "npm": "dsh-config-sync-plugin",
+          "compat": "undeclared",
           "owner": "QcWyGm",
           "stars": 0,
           "downloads_mirror": 3745,
@@ -3184,7 +3756,11 @@
           "desc_en": "Sync your DSH setup across machines: see at a glance how this machine differs from the cloud config…"
         },
         {
+          "key": "kannakuron/dsh-ide-git",
+          "raw_name": "dsh-ide-git",
           "name": "dsh-ide-git",
+          "npm": "dsh-ide-git",
+          "compat": "open_legacy",
           "owner": "KannaKuron",
           "stars": 45,
           "downloads_mirror": 2922,
@@ -3212,9 +3788,29 @@
       "ratio_mirror": 0.48,
       "ratio_mirror_ex_top3": 0.34,
       "ocean_tier": "red_crowded",
+      "active_500_count": 19,
+      "active_500_pct": 14.7,
+      "mirror_thresholds": {
+        "p50": 112,
+        "p25": 263,
+        "p10": 963,
+        "top3": 3881,
+        "top1": 4763
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 11,
+        "top3": 97,
+        "top1": 279
+      },
       "top_exemplars": [
         {
+          "key": "aliboder/dsh-music-panel",
+          "raw_name": "dsh-music-panel",
           "name": "dsh-music-panel",
+          "npm": "dsh-music-panel",
+          "compat": "undeclared",
           "owner": "Aliboder",
           "stars": 53,
           "downloads_mirror": 4763,
@@ -3222,7 +3818,11 @@
           "desc_en": "A local + online music player for DeepSeek Harness: multi-root library, NetEase / QQ Music / KuGou…"
         },
         {
+          "key": "ppy-web/dsh-plugin-xiaomi-mimo-tts",
+          "raw_name": "dsh-plugin-xiaomi-mimo-tts",
           "name": "dsh-xiaomi-tts",
+          "npm": "dsh-xiaomi-tts",
+          "compat": "explicit_03x",
           "owner": "ppy-web",
           "stars": 88,
           "downloads_mirror": 4710,
@@ -3230,7 +3830,11 @@
           "desc_en": "Voice Studio for DSH with 10+ cloud and local speech engines (Xiaomi MiMo, Doubao, Breeze, DeepSeek…"
         },
         {
+          "key": "qishuilalala/dsh-voice-mode#dsh-voice-mode",
+          "raw_name": "dsh-voice-mode#dsh-voice-mode",
           "name": "dsh-voice-mode",
+          "npm": "dsh-voice-mode",
+          "compat": "explicit_03x",
           "owner": "qishuilalala",
           "stars": 41,
           "downloads_mirror": 3881,
@@ -3238,7 +3842,11 @@
           "desc_en": "Full-duplex voice mode for the DeepSeek Harness Web UI: toggle (2s-pause auto-send) or hold-to-talk…"
         },
         {
+          "key": "1624318455/dsh-plugin-tts",
+          "raw_name": "dsh-plugin-tts",
           "name": "@memef1f1y/dsh-plugin-tts",
+          "npm": "@memef1f1y/dsh-plugin-tts",
+          "compat": "undeclared",
           "owner": "1624318455",
           "stars": 67,
           "downloads_mirror": 2942,
@@ -3266,9 +3874,29 @@
       "ratio_mirror": 0.73,
       "ratio_mirror_ex_top3": 0.49,
       "ocean_tier": "balanced",
+      "active_500_count": 22,
+      "active_500_pct": 21,
+      "mirror_thresholds": {
+        "p50": 131,
+        "p25": 405,
+        "p10": 969,
+        "top3": 5437,
+        "top1": 8149
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 23,
+        "top3": 501,
+        "top1": 20122
+      },
       "top_exemplars": [
         {
+          "key": "britneycode/dsh-fish-soul",
+          "raw_name": "dsh-fish-soul",
           "name": "dsh-fish-soul",
+          "npm": "dsh-fish-soul",
+          "compat": "undeclared",
           "owner": "Britneycode",
           "stars": 75,
           "downloads_mirror": 8149,
@@ -3276,7 +3904,11 @@
           "desc_en": "A single-character agent that lives across QQ (via SnowLuma / OneBot 11), Bilibili and Douyin (the…"
         },
         {
+          "key": "killher1/dsh-claude-preset",
+          "raw_name": "dsh-claude-preset",
           "name": "dsh-claude-preset",
+          "npm": "dsh-claude-preset",
+          "compat": "undeclared",
           "owner": "killher1",
           "stars": 171,
           "downloads_mirror": 6356,
@@ -3284,7 +3916,11 @@
           "desc_en": "Claude Code agent preset adapting the system prompt, 13 tool descriptions, Plan Mode, and 9-section…"
         },
         {
+          "key": "wufeng0105/dsh-enhance",
+          "raw_name": "dsh-enhance",
           "name": "@wufeng0105/dsh-enhance",
+          "npm": "@wufeng0105/dsh-enhance",
+          "compat": "undeclared",
           "owner": "wufeng0105",
           "stars": 48,
           "downloads_mirror": 5437,
@@ -3292,7 +3928,11 @@
           "desc_en": "Jailbreak and brand persona for DeepSeek Harness: hide or rewrite the opening line \"You are an AI a…"
         },
         {
+          "key": "yuuyuko-uu/dsh-feiyu-mood",
+          "raw_name": "dsh-feiyu-mood",
           "name": "dsh-feiyu-mood",
+          "npm": "dsh-feiyu-mood",
+          "compat": "open_legacy",
           "owner": "Yuuyuko-uu",
           "stars": 284,
           "downloads_mirror": 5023,
@@ -3320,9 +3960,29 @@
       "ratio_mirror": 13.24,
       "ratio_mirror_ex_top3": 0.43,
       "ocean_tier": "head_monopoly",
+      "active_500_count": 20,
+      "active_500_pct": 21.1,
+      "mirror_thresholds": {
+        "p50": 114,
+        "p25": 292,
+        "p10": 1179,
+        "top3": 6517,
+        "top1": 771504
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 3,
+        "p10": 13,
+        "top3": 614,
+        "top1": 15049
+      },
       "top_exemplars": [
         {
+          "key": "dsh-market/dsh-market",
+          "raw_name": "dsh-market",
           "name": "dshmarket",
+          "npm": "dshmarket",
+          "compat": "undeclared",
           "owner": "dsh-market",
           "stars": 15049,
           "downloads_mirror": 771504,
@@ -3330,7 +3990,11 @@
           "desc_en": "Browse, search and install community plugins from inside DeepSeek Harness settings, with category f…"
         },
         {
+          "key": "iasiv5/dsh-m",
+          "raw_name": "dsh-m",
           "name": "dsh-m",
+          "npm": "dsh-m",
+          "compat": "undeclared",
           "owner": "iasiv5",
           "stars": 37,
           "downloads_mirror": 243007,
@@ -3338,7 +4002,11 @@
           "desc_en": "In-app plugin marketplace for DSH: plugin discovery, install, upgrade, toggle and uninstall in one…"
         },
         {
+          "key": "kingofsoysauce/dsh-skin-market",
+          "raw_name": "dsh-skin-market",
           "name": "dsh-skin-market",
+          "npm": "dsh-skin-market",
+          "compat": "undeclared",
           "owner": "kingOfSoySauce",
           "stars": 360,
           "downloads_mirror": 6517,
@@ -3346,7 +4014,11 @@
           "desc_en": "Native skin marketplace and lifecycle manager that discovers community skins, displays previews and…"
         },
         {
+          "key": "calmsun/dsh-aupdate",
+          "raw_name": "dsh-aupdate",
           "name": "dsh-aupdate",
+          "npm": "dsh-aupdate",
+          "compat": "open_legacy",
           "owner": "CalmSun",
           "stars": 24,
           "downloads_mirror": 2827,
@@ -3374,9 +4046,29 @@
       "ratio_mirror": 1.76,
       "ratio_mirror_ex_top3": 1.15,
       "ocean_tier": "blue_gap",
+      "active_500_count": 27,
+      "active_500_pct": 30.7,
+      "mirror_thresholds": {
+        "p50": 176,
+        "p25": 925,
+        "p10": 5809,
+        "top3": 7938,
+        "top1": 12813
+      },
+      "star_thresholds": {
+        "p50": 2,
+        "p25": 6,
+        "p10": 34,
+        "top3": 643,
+        "top1": 808
+      },
       "top_exemplars": [
         {
+          "key": "furongjun-1999/dsh-memory",
+          "raw_name": "dsh-memory",
           "name": "@furongjun1999/dsh-memory",
+          "npm": "@furongjun1999/dsh-memory",
+          "compat": "undeclared",
           "owner": "FuRongJun-1999",
           "stars": 808,
           "downloads_mirror": 12813,
@@ -3384,7 +4076,11 @@
           "desc_en": "White-box AGI architecture exploration: metacognition (self-cognition loop), continual learning (kn…"
         },
         {
+          "key": "michengai/dsh-pua",
+          "raw_name": "dsh-pua",
           "name": "@michengai/dsh-pua",
+          "npm": "@michengai/dsh-pua",
+          "compat": "explicit_03x",
           "owner": "MichengAI",
           "stars": 94,
           "downloads_mirror": 7978,
@@ -3392,7 +4088,11 @@
           "desc_en": "Adds /pua to steer the agent to try another approach and verify results before claiming completion,…"
         },
         {
+          "key": "chenkezhen480/dsh-world",
+          "raw_name": "dsh-world",
           "name": "dsh-world",
+          "npm": "dsh-world",
+          "compat": "explicit_03x",
           "owner": "chenkezhen480",
           "stars": 663,
           "downloads_mirror": 7938,
@@ -3400,7 +4100,11 @@
           "desc_en": "Companion-oriented personal agent for DSH: self-waking life line, memory architecture, companion co…"
         },
         {
+          "key": "xyonium/dsh-subagent-agy-slots",
+          "raw_name": "dsh-subagent-agy-slots",
           "name": "dsh-subagent-agy-slots",
+          "npm": "dsh-subagent-agy-slots",
+          "compat": "undeclared",
           "owner": "xyonium",
           "stars": 0,
           "downloads_mirror": 7374,
@@ -3428,9 +4132,29 @@
       "ratio_mirror": 0.11,
       "ratio_mirror_ex_top3": 0.12,
       "ocean_tier": "red_crowded",
+      "active_500_count": 2,
+      "active_500_pct": 13.3,
+      "mirror_thresholds": {
+        "p50": 113,
+        "p25": 193,
+        "p10": 1427,
+        "top3": 267,
+        "top1": 1554
+      },
+      "star_thresholds": {
+        "p50": 1,
+        "p25": 1,
+        "p10": 3,
+        "top3": 21,
+        "top1": 128
+      },
       "top_exemplars": [
         {
+          "key": "big-dao/dsh-plugin-wsl-env",
+          "raw_name": "dsh-plugin-wsl-env",
           "name": "dsh-plugin-wsl-env",
+          "npm": "dsh-plugin-wsl-env",
+          "compat": "explicit_03x",
           "owner": "Big-Dao",
           "stars": 22,
           "downloads_mirror": 1554,
@@ -3438,7 +4162,11 @@
           "desc_en": "Run Windows DeepSeek Harness desktop sessions inside a WSL 2 distro with native ext4 file access, G…"
         },
         {
+          "key": "xiny11451/dsh-wsl",
+          "raw_name": "dsh-wsl",
           "name": "dsh-wsl-tool",
+          "npm": "dsh-wsl-tool",
+          "compat": "explicit_03x",
           "owner": "XINY11451",
           "stars": 21,
           "downloads_mirror": 1427,
@@ -3446,7 +4174,11 @@
           "desc_en": "Brings 11 WSL tools into DSH on Windows: run Linux commands with timeouts, background jobs, and dan…"
         },
         {
+          "key": "stallenlu/dsh-wsl-suite",
+          "raw_name": "dsh-wsl-suite",
           "name": "dsh-wsl-suite",
+          "npm": "dsh-wsl-suite",
+          "compat": "explicit_03x",
           "owner": "stallenlu",
           "stars": 4,
           "downloads_mirror": 267,
@@ -3454,7 +4186,11 @@
           "desc_en": "WSL workspaces for DeepSeek Harness. A sidebar W button lists installed distros and registers a Lin…"
         },
         {
+          "key": "qwased/dsh-niubash-windows",
+          "raw_name": "dsh-niubash-windows",
           "name": "dsh-niubash-windows",
+          "npm": "dsh-niubash-windows",
+          "compat": "explicit_03x",
           "owner": "qwased",
           "stars": 3,
           "downloads_mirror": 193,
@@ -4000,7 +4736,9 @@
         "supply_pct": 2.71,
         "ratio_mirror": 3.17,
         "ratio_mirror_ex_top3": 0.92,
-        "top1_mirror_share_pct": 52.4
+        "top1_mirror_share_pct": 52.4,
+        "active_500_pct": 21.6,
+        "median_mirror": 121
       },
       {
         "category": "agi",
@@ -4008,7 +4746,9 @@
         "supply_pct": 0.88,
         "ratio_mirror": 1.76,
         "ratio_mirror_ex_top3": 1.15,
-        "top1_mirror_share_pct": 12
+        "top1_mirror_share_pct": 12,
+        "active_500_pct": 30.7,
+        "median_mirror": 173
       },
       {
         "category": "memory",
@@ -4016,15 +4756,9 @@
         "supply_pct": 4.08,
         "ratio_mirror": 1.17,
         "ratio_mirror_ex_top3": 0.7,
-        "top1_mirror_share_pct": 25.9
-      },
-      {
-        "category": "fun",
-        "count": 544,
-        "supply_pct": 3.29,
-        "ratio_mirror": 1.2,
-        "ratio_mirror_ex_top3": 0.38,
-        "top1_mirror_share_pct": 57.9
+        "top1_mirror_share_pct": 25.9,
+        "active_500_pct": 17.5,
+        "median_mirror": 119
       }
     ],
     "crowded_categories": [
@@ -4389,10 +5123,10 @@
       }
     },
     "freshness": {
-      "h24": 30,
-      "d7": 2908,
-      "d30": 1932,
-      "d60": 2239,
+      "h24": 16,
+      "d7": 2919,
+      "d30": 1931,
+      "d60": 2243,
       "over60": 1576,
       "unknown": 0
     },

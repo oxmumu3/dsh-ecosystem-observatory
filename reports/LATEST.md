@@ -1,6 +1,6 @@
 # DSH 插件生态日常观测日报 · 2026-12-20
 
-> **口径声明**：独立第三方社区观测，非 DeepSeek 官方数据。数据源为公网聚合目录 `awesome-dsh-plugin.com`、npm Registry 与 GitHub API。下载量为 30 天滚动窗（`2026-11-19 ~ 2026-12-18`），已拆离 `npmmirror` 作为低底噪本土装机对照；Monorepo 已按独立 GitHub 仓去重。生成时间：2026-12-20T09:10:58+08:00（Asia/Shanghai）。
+> **口径声明**：独立第三方社区观测，非 DeepSeek 官方数据。数据源为公网聚合目录 `awesome-dsh-plugin.com`、npm Registry 与 GitHub API。下载量为 30 天滚动窗（`2026-11-19 ~ 2026-12-18`），已拆离 `npmmirror` 作为低底噪本土装机对照；Monorepo 已按独立 GitHub 仓去重。生成时间：2026-12-20T09:43:38+08:00（Asia/Shanghai）。
 
 ## 1. 三层规模与宿主水位
 

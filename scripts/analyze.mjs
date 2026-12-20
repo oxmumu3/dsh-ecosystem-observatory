@@ -59,6 +59,18 @@ async function readGzJson(filePath) {
   return JSON.parse(gunzipSync(buf).toString('utf8'));
 }
 
+function tierThresholds(sortedDesc) {
+  const n = sortedDesc.length;
+  if (!n) return { p50: 0, p25: 0, p10: 0, top3: 0, top1: 0 };
+  return {
+    p50: sortedDesc[Math.max(0, Math.ceil(n * 0.50) - 1)],
+    p25: sortedDesc[Math.max(0, Math.ceil(n * 0.25) - 1)],
+    p10: sortedDesc[Math.max(0, Math.ceil(n * 0.10) - 1)],
+    top3: sortedDesc[Math.min(2, n - 1)],
+    top1: sortedDesc[0],
+  };
+}
+
 function getMode(values) {
   const counts = new Map();
   for (const v of values) {
@@ -340,6 +352,77 @@ async function main() {
     }
   }
 
+  // index.json SemVer compatibility metadata (built ahead of primary pass for exemplar compat enrichment)
+  const nowMs = Date.now();
+  const releases = Array.isArray(githubRaw?.releases) ? githubRaw.releases : [];
+  const latestRelTag = releases[0]?.tag_name || 'dsh-v0.3.0-rc.4';
+  const rc1Rel = releases.find((r) => /0\.3\.0-rc\.1\b/i.test(r.tag_name));
+  const rcWaveStartIso = rc1Rel?.published_at || releases.at(-1)?.published_at || '2026-12-12T12:06:13Z';
+  const latestRcIso = releases[0]?.published_at || null;
+
+  const indexEnriched = [];
+  const indexMetaByNpm = new Map();
+  const shortNameMap = new Map();
+  const freshness = { h24: 0, d7: 0, d30: 0, d60: 0, over60: 0, unknown: 0 };
+  const topEngineRanges = new Map();
+
+  for (const item of indexPlugins) {
+    const pkgName = String(item?.name || '').trim();
+    const v0 = Array.isArray(item?.versions) && item.versions[0] ? item.versions[0] : {};
+    const engRaw = typeof v0?.engines?.dsh === 'string' && v0.engines.dsh.trim() ? v0.engines.dsh.trim() : '';
+    const compat = classifyDshEngine(engRaw, '0.3.0-rc.4', '0.3.0');
+    const pubTs = typeof v0?.publishTimestamp === 'number' && Number.isFinite(v0.publishTimestamp)
+      ? v0.publishTimestamp * 1000
+      : null;
+
+    if (engRaw) topEngineRanges.set(engRaw, (topEngineRanges.get(engRaw) || 0) + 1);
+
+    if (pubTs) {
+      const ageDays = (nowMs - pubTs) / 86400000;
+      if (ageDays <= 1) freshness.h24 += 1;
+      else if (ageDays <= 7) freshness.d7 += 1;
+      else if (ageDays <= 30) freshness.d30 += 1;
+      else if (ageDays <= 60) freshness.d60 += 1;
+      else freshness.over60 += 1;
+    } else {
+      freshness.unknown += 1;
+    }
+
+    const matched = npmToPlugin.get(pkgName);
+    const dl = typeof matched?.downloads === 'number' ? matched.downloads : 0;
+    const dlM = typeof matched?.downloadsNpmmirror === 'number' ? matched.downloadsNpmmirror : 0;
+    const stars = typeof matched?.stars === 'number' ? matched.stars : 0;
+
+    const entry = {
+      name: pkgName,
+      version: v0?.version || null,
+      engine: engRaw || null,
+      compat,
+      publishMs: pubTs,
+      category: item?.metadata?.category || matched?.category || 'other',
+      downloads: dl,
+      downloads_mirror: dlM,
+      stars,
+      url: safeUrl(item?.repository?.url) || safeUrl(matched?.url) || safeUrl(item?.homepage),
+    };
+    indexEnriched.push(entry);
+    if (pkgName) indexMetaByNpm.set(pkgName, entry);
+
+    const sn = extractShortName(pkgName);
+    if (sn && sn.length >= 3) {
+      if (!shortNameMap.has(sn)) shortNameMap.set(sn, []);
+      shortNameMap.get(sn).push({
+        pkg: pkgName,
+        owner: matched?.owner || item?.title?.split('/')[0] || '',
+        downloads: dl,
+        downloads_mirror: dlM,
+        stars,
+        version: v0?.version || null,
+        url: safeUrl(item?.repository?.url) || safeUrl(matched?.url),
+      });
+    }
+  }
+
   // Primary pass over plugins.json
   const rawStars = [];
   const standaloneStars = [];
@@ -429,7 +512,7 @@ async function main() {
 
     const cat = String(p.category || 'other').trim() || 'other';
     if (!catMap.has(cat)) {
-      catMap.set(cat, { category: cat, count: 0, npm_count: 0, dl_sum: 0, mirror_sum: 0, dl_vals: [], mirror_vals: [], best: null, samples: [] });
+      catMap.set(cat, { category: cat, count: 0, npm_count: 0, dl_sum: 0, mirror_sum: 0, dl_vals: [], mirror_vals: [], star_vals: [], best: null, samples: [] });
     }
     const cObj = catMap.get(cat);
     cObj.count += 1;
@@ -438,10 +521,16 @@ async function main() {
     if (dlM !== null) { cObj.mirror_sum += dlM; cObj.mirror_vals.push(dlM); }
     const catScoreM = dlM ?? -1;
     const catScoreS = typeof p.stars === 'number' && Number.isFinite(p.stars) ? p.stars : 0;
+    cObj.star_vals.push(catScoreS);
     if (hasNpm || catScoreS >= 10) {
       const d = pickDesc(p.description);
+      const npmName = hasNpm ? p.npm.trim() : null;
       cObj.samples.push({
-        name: hasNpm ? p.npm.trim() : name,
+        key: `${owner}/${name.toLowerCase()}`,
+        raw_name: name,
+        name: npmName || name,
+        npm: npmName,
+        compat: !npmName ? 'gh_only' : (indexMetaByNpm.get(npmName)?.compat || 'undeclared'),
         owner: String(p.owner || ''),
         stars: catScoreS,
         downloads_mirror: catScoreM,
@@ -587,6 +676,9 @@ async function main() {
       const dlSharePct = (c.dl_sum / totalDlSum) * 100;
       const mirrorSharePct = (c.mirror_sum / totalMirrorSum) * 100;
       const sortedM = [...c.mirror_vals].sort((a, b) => b - a);
+      const sortedS = [...c.star_vals].sort((a, b) => b - a);
+      const active500Count = c.mirror_vals.filter((v) => v >= 500).length;
+      const active500Pct = c.mirror_vals.length ? Math.round((active500Count / c.mirror_vals.length) * 1000) / 10 : 0;
       const top1M = sortedM[0] || 0;
       const top3M = (sortedM[0] || 0) + (sortedM[1] || 0) + (sortedM[2] || 0);
       const top1SharePct = c.mirror_sum > 0 ? Math.round((top1M / c.mirror_sum) * 1000) / 10 : 0;
@@ -619,6 +711,10 @@ async function main() {
         ratio_mirror: ratioMirror,
         ratio_mirror_ex_top3: exTop3Ratio,
         ocean_tier: oceanTier,
+        active_500_count: active500Count,
+        active_500_pct: active500Pct,
+        mirror_thresholds: tierThresholds(sortedM),
+        star_thresholds: tierThresholds(sortedS),
         top_exemplars: topExemplars,
         top1_mirror_share_pct: top1SharePct,
         top3_mirror_share_pct: top3SharePct,
@@ -797,77 +893,7 @@ async function main() {
     plugin_survival_pct: Math.round((oct22PluginsSurvived / (oct22PluginsTotal || 1)) * 10000) / 100,
   };
 
-  // index.json SemVer compatibility, freshness, RC follow-up liveness & short-name collisions
-  const nowMs = Date.now();
-  const releases = Array.isArray(githubRaw?.releases) ? githubRaw.releases : [];
-  const latestRelTag = releases[0]?.tag_name || 'dsh-v0.3.0-rc.4';
-  const rc1Rel = releases.find((r) => /0\.3\.0-rc\.1\b/i.test(r.tag_name));
-  const rcWaveStartIso = rc1Rel?.published_at || releases.at(-1)?.published_at || '2026-12-12T12:06:13Z';
-  const latestRcIso = releases[0]?.published_at || null;
-
-  const indexEnriched = [];
-  const indexMetaByNpm = new Map();
-  const shortNameMap = new Map();
-  const freshness = { h24: 0, d7: 0, d30: 0, d60: 0, over60: 0, unknown: 0 };
-  const topEngineRanges = new Map();
-
-  for (const item of indexPlugins) {
-    const pkgName = String(item?.name || '').trim();
-    const v0 = Array.isArray(item?.versions) && item.versions[0] ? item.versions[0] : {};
-    const engRaw = typeof v0?.engines?.dsh === 'string' && v0.engines.dsh.trim() ? v0.engines.dsh.trim() : '';
-    const compat = classifyDshEngine(engRaw, '0.3.0-rc.4', '0.3.0');
-    const pubTs = typeof v0?.publishTimestamp === 'number' && Number.isFinite(v0.publishTimestamp)
-      ? v0.publishTimestamp * 1000
-      : null;
-
-    if (engRaw) topEngineRanges.set(engRaw, (topEngineRanges.get(engRaw) || 0) + 1);
-
-    if (pubTs) {
-      const ageDays = (nowMs - pubTs) / 86400000;
-      if (ageDays <= 1) freshness.h24 += 1;
-      else if (ageDays <= 7) freshness.d7 += 1;
-      else if (ageDays <= 30) freshness.d30 += 1;
-      else if (ageDays <= 60) freshness.d60 += 1;
-      else freshness.over60 += 1;
-    } else {
-      freshness.unknown += 1;
-    }
-
-    const matched = npmToPlugin.get(pkgName);
-    const dl = typeof matched?.downloads === 'number' ? matched.downloads : 0;
-    const dlM = typeof matched?.downloadsNpmmirror === 'number' ? matched.downloadsNpmmirror : 0;
-    const stars = typeof matched?.stars === 'number' ? matched.stars : 0;
-
-    const entry = {
-      name: pkgName,
-      version: v0?.version || null,
-      engine: engRaw || null,
-      compat,
-      publishMs: pubTs,
-      category: item?.metadata?.category || matched?.category || 'other',
-      downloads: dl,
-      downloads_mirror: dlM,
-      stars,
-      url: safeUrl(item?.repository?.url) || safeUrl(matched?.url) || safeUrl(item?.homepage),
-    };
-    indexEnriched.push(entry);
-    if (pkgName) indexMetaByNpm.set(pkgName, entry);
-
-    const sn = extractShortName(pkgName);
-    if (sn && sn.length >= 3) {
-      if (!shortNameMap.has(sn)) shortNameMap.set(sn, []);
-      shortNameMap.get(sn).push({
-        pkg: pkgName,
-        owner: matched?.owner || item?.title?.split('/')[0] || '',
-        downloads: dl,
-        downloads_mirror: dlM,
-        stars,
-        version: v0?.version || null,
-        url: safeUrl(item?.repository?.url) || safeUrl(matched?.url),
-      });
-    }
-  }
-
+  // index.json freshness, RC follow-up liveness & short-name collisions (indexMetaByNpm built above)
   const top200Mirror = [...indexEnriched].sort((a, b) => b.downloads_mirror - a.downloads_mirror).slice(0, 200);
   const top200Raw = [...indexEnriched].sort((a, b) => b.downloads - a.downloads).slice(0, 200);
   const addedByNpm = new Map();
@@ -1231,13 +1257,15 @@ async function main() {
           ((a.ratio_mirror_ex_top3 ?? 0) * 0.65 + Math.min(3, a.ratio_mirror) * 0.35),
         )
         .slice(0, 5)
-        .map(({ category, count, supply_pct, ratio_mirror, ratio_mirror_ex_top3, top1_mirror_share_pct }) => ({
+        .map(({ category, count, supply_pct, ratio_mirror, ratio_mirror_ex_top3, top1_mirror_share_pct, active_500_pct, median_mirror }) => ({
           category,
           count,
           supply_pct,
           ratio_mirror,
           ratio_mirror_ex_top3,
           top1_mirror_share_pct,
+          active_500_pct,
+          median_mirror,
         })),
       crowded_categories: categories
         .filter((c) => c.ocean_tier === 'red_crowded')
