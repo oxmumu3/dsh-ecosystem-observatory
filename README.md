@@ -7,12 +7,12 @@
 
 This independent community observatory benchmarks DeepSeek Harness plugins using public catalog, npm, mirror, and repository documentation. It has no affiliation with DeepSeek. Search your own plugin by name, `@scope/package`, task, or `@owner`, or explore cross-track live samples starting with [DSH Dot](https://oxmumu3.github.io/dsh-ecosystem-observatory/?plugin=oxmumu3%2Fdsh-project-companion).
 
-## V14
+## V15
 
-- **4-Chapter Editorial Storyline & Plain-Language Methodology Guides**: Opens on an unboxed editorial thesis introducing the 3-step denoising methodology (`四层漏斗筛活跃 → 双源同窗对齐下载 → AI 读文档按真实任务找同行`) and guides newcomers through four generously spaced numbered chapters (`STEP 01 单插件深度体检` → `STEP 02 大盘除噪漏斗` → `STEP 03 赛道红蓝海` → `STEP 04 兼容与权限底线`), with concise `怎么看` reading guides inside every module and secondary audit histograms tucked into 1-line drawers.
-- **Unified Single-Card Workbench Switcher & Inline Search**: Merges cross-track sample/watched folder tabs (`DSH Dot`, `mobile-plugin`, `usage-billing`, `发现好插件` + `换一个` shuffle) and the global inline search box (`/` shortcut, `@scope/package`, `@owner` 1-click claim) onto the **exact same top header bar** of `#plugin-workbench` — eliminating jumping back up to a separate search banner.
-- **Sub-Second Instant Load & Two-Stage Binary Streaming**: `docs/index.html` renders the complete interactive workbench, 4-tier funnel, timeline, and health panels at `0ms` from an embedded first-screen seed (`~255 KB` gzipped HTML), then streams content-hashed `docs/assets/core-*.json.gz` (`~580 KB`) and `docs/assets/evidence-*.json.gz` in the background with browser caching. `dashboard-standalone.html` keeps 100% identical UI chrome with inline payloads for zero-network offline viewing.
-- **True Four-Tier Population Funnel & Plain-Language Health Audit**: Leads Chapter 02 with the monotonic repository/package funnel (`40,946` GitHub topic repos → `16,552` community listings → `8,685` standard npm packages → `1,017` active packages with `≥ 500` 30d mirror pulls) above a 3-KPI summary strip, and pairs a 4-state `0.3.x` compatibility & maintenance freshness comparison with bilingual host permission coverage and denoised static privilege signals.
+- **Above-the-Fold Compact Opening & Verdict Strip**: Condenses the editorial methodology intro and 4-step storyline strip so the unified Plugin Workbench sits right on screen 1 across desktop and mobile, and adds a deterministic 3-cell **Verdict Strip** (`赛道水位` ocean tier, `晋级阶梯` exact next-rank gap, and `交付与兼容` actionable check) directly inside the workbench card.
+- **Red/Blue Ocean Quadrant Chart & AI Task Track Toggle**: Upgrades Chapter 03 (`#supply`) with an interactive log-scale **Supply-Demand Quadrant SVG** (X: package count, Y: ex-top-3 mean, bubble size: downloads), ocean-tier badges beside every row, and a one-click **`目录类目 | AI 真实任务赛道`** switcher so creators can inspect true task competition alongside directory categories.
+- **Zero-Jump Comparison Modal, Direct DSH Handoff & Offline PNG Card**: Moves side-by-side comparison into a wide `<dialog>` (zero layout jump while browsing peers), promotes **`一键复制分析 Prompt`** to an always-visible handoff bar with collapsible preview, and adds a pure client-side **`导出名片` (`1200×630` PNG)** generator with zero external assets.
+- **One-Click GitHub Star CTA & Sub-Second Streaming Boot**: Keeps sticky topbar (`#topbar-gh-star`, disambiguated `宿主` pill) and footer MIT open-source Star bar, `~265 KB` gzipped instant-boot HTML with background content-hashed `.gz` streaming, and 100% identical chrome in offline `dashboard-standalone.html`.
 
 ## Measurement
 
@@ -20,7 +20,7 @@ This independent community observatory benchmarks DeepSeek Harness plugins using
 2. Ranking requires the same start and end dates, a valid value for both feeds, and an exact combined total. Equal counts share rank. A package counts once by full npm name. Conflicting duplicates leave the sample. Ambiguous categories have no category rank. The top percentage divides rank by sample size.
 3. A registry can backfill after collection. The detail view identifies package rechecks and shows any difference from the snapshot. All rankings and head-to-head comparisons use the same catalog snapshot. A failed recheck may retain prior results only for the same dates. A missing value stays unknown.
 4. Product tracks describe the main user task. Phone handoff, messaging, and workspace access describe channels. Track ranks default to the primary task. Include secondary tracks to compare integrated add-ons. Click **See evidence** to inspect excerpts, how many higher-ranked packages were reviewed, and the effect of feature checks. Public descriptions can omit capabilities and reviews can still misclassify products.
-5. Star summaries default to unique repositories. Historical gaps stay visible. Host compatibility describes published version ranges. Runtime support needs a separate test. Older aggregate JSON fields remain for historical comparison and do not define the V14 ranks.
+5. Star summaries default to unique repositories. Historical gaps stay visible. Host compatibility describes published version ranges. Runtime support needs a separate test. Older aggregate JSON fields remain for historical comparison and do not define the V15 ranks.
 
 ## Local Usage
 

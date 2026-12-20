@@ -152,11 +152,42 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
   const compatKeys = ['explicit_03x', 'open_legacy', 'capped_below_03', 'undeclared', 'other_or_unparsed'];
   const sortedGlobal = {};
   const sortedOver500 = {};
+  const catOceanByMetric = {};
+  const classifyOceanNode = (n, value, tail, totVal, totCnt) => {
+    if (!n || !totVal || !totCnt) return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
+    const globalMean = totVal / totCnt;
+    const ratio = (value / totVal) / (n / totCnt);
+    const exRatio = tail != null && globalMean > 0 ? tail / globalMean : null;
+    if (ratio >= 1.35 && (exRatio === null || exRatio < 0.70))
+      return { id: 'head_monopoly', zh: '巨头主导', en: 'Head-led', cls: 'is-head' };
+    if ((exRatio !== null && exRatio >= 0.70) || (ratio >= 1.15 && n < 700 && (exRatio === null || exRatio >= 0.55)))
+      return { id: 'blue_gap', zh: '蓝海机会', en: 'Blue ocean', cls: 'is-blue' };
+    if (n < 30)
+      return { id: 'early_niche', zh: '早期细分', en: 'Early niche', cls: 'is-bal' };
+    if ((n >= 650 && (ratio < 0.85 || (exRatio ?? 0) < 0.50)) || (ratio < 0.65 && (exRatio ?? 0) < 0.45))
+      return { id: 'red_crowded', zh: '红海拥挤', en: 'Crowded', cls: 'is-red' };
+    return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
+  };
   for (const mk of metricKeys) {
     over500[mk] = universe.filter((p) => p[mk] >= 500).length;
     sum30d[mk] = universe.reduce((s, p) => s + p[mk], 0);
     sortedGlobal[mk] = universe.map((p) => p[mk]).sort((a, b) => b - a);
     sortedOver500[mk] = universe.filter((p) => p[mk] >= 500).map((p) => p[mk]).sort((a, b) => b - a);
+    const catMap = new Map();
+    for (const p of universe) {
+      if (p.ambiguous) continue;
+      if (!catMap.has(p.cat)) catMap.set(p.cat, []);
+      catMap.get(p.cat).push(p[mk]);
+    }
+    const oMap = {};
+    for (const [ck, vals] of catMap.entries()) {
+      vals.sort((a, b) => b - a);
+      const valSum = vals.reduce((s, v) => s + v, 0);
+      const topSum = vals.slice(0, 3).reduce((s, v) => s + v, 0);
+      const tail = vals.length > 3 ? (valSum - topSum) / (vals.length - 3) : null;
+      oMap[ck] = classifyOceanNode(vals.length, valSum, tail, sum30d[mk], universe.length);
+    }
+    catOceanByMetric[mk] = oMap;
     const feat = [...universe].sort((a, b) => b[mk] - a[mk]).slice(0, 200);
     const sub = { total: feat.length, pcts: {} };
     for (const ck of compatKeys) {
@@ -194,6 +225,7 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
         over500: p[mk] >= 500 ? rankStatsNode(p[mk], sortedOver500[mk]) : null,
         cat: !p.ambiguous ? rankStatsNode(p[mk], catSorted) : null,
         catTotal: catPeers.length,
+        catOcean: !p.ambiguous ? catOceanByMetric[mk][p.cat] || null : null,
         buckets,
         ladder: points,
       };
@@ -493,16 +525,28 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
           <div class="search-drop" id="global-search-drop" role="listbox" hidden></div>
         </div>`;
 
-  const ssrHeroIntro = `<span class="hero-kicker14">DSH 插件生态全景观测 · 三道除噪方法论</span>
+  const ssrHeroIntro = `<div class="hero-top15"><span class="hero-kicker14">DSH 插件生态观测台 · 三道除噪方法论</span><span class="hero-meta15">快照 ${h(data.meta.snapshot_date)} · 独立第三方观测</span></div>
     <h1 class="hero-title14">把水分挤干，看清 DSH 插件生态的真实供需与你的位置</h1>
-    <p class="hero-lead14">直接看原始目录很容易误判：<b>近半数条目没发标准 npm 包</b>、<b>镜像站自动同步自带约 80 次底噪</b>、<b>粗放类目还会把不同用途的工具混在一桌</b>。我们用「四层漏斗筛活跃 → 双源同窗对齐下载 → AI 读文档按真实任务找同行」三道除噪，带你按下面 4 步从单款插件一路读懂全生态：</p>
-    <div class="story-rail14">
-      <a class="story-step14" href="#chapter-workbench"><small>STEP 01 · 单插件体检</small><strong>查你关心的插件</strong><span>先看示例或搜你的包，查双源下载与真实同行</span></a>
-      <a class="story-step14" href="#chapter-scale"><small>STEP 02 · 大盘除噪漏斗</small><strong>看大盘真实规模</strong><span>从 ${h(f.github_topic_raw.toLocaleString('en-US'))} 外围仓筛出 ${h(vis.effective_plugins_count.toLocaleString('en-US'))} 款真活跃包</span></a>
-      <a class="story-step14" href="#chapter-supply"><small>STEP 03 · 赛道红蓝海</small><strong>找高缺口真赛道</strong><span>避开巨头通吃的假热门，看去前三均值验成色</span></a>
-      <a class="story-step14" href="#chapter-health"><small>STEP 04 · 兼容与权限</small><strong>查升级与权限底线</strong><span>核对宿主 0.3.x 兼容声明与本地权限静态体检</span></a>
+    <p class="hero-lead15">四层漏斗筛掉空壳与镜像底噪，双源对齐下载，AI 读文档找真实同行——直接体验示例或搜你的插件：</p>
+    <div class="story-strip15" role="navigation" aria-label="阅读导览">
+      <a class="story-chip15 is-active" href="#chapter-workbench"><b>01</b> 单插件体检</a>
+      <a class="story-chip15" href="#chapter-scale"><b>02</b> 真实规模 <em>${h(f.github_topic_raw.toLocaleString('en-US'))} → ${h(vis.effective_plugins_count.toLocaleString('en-US'))}</em></a>
+      <a class="story-chip15" href="#chapter-supply"><b>03</b> 赛道红蓝海</a>
+      <a class="story-chip15" href="#chapter-health"><b>04</b> 0.3.x 兼容与权限</a>
     </div>`;
 
+  const dotCatRk = boot.views['oxmumu3/dsh-project-companion']?.ranks?.dlNpm;
+  const dotOcean = dotCatRk?.catOcean || { zh: '供需均衡', cls: 'is-bal' };
+  const dotNextStep = (() => {
+    const ld = dotCatRk?.ladder || [];
+    const val = dotSeed?.dlNpm ?? 0;
+    const next = ld.find(([, thresh]) => val < thresh);
+    if (dotCatRk?.cat) {
+      if (!next) return `本类 #1 已登顶`;
+      return `本类前 ${dotCatRk.cat.topPct}% · 距 Top ${next[0]} 差 ${(next[1] - val).toLocaleString('en-US')} 次`;
+    }
+    return '查看全网与类目排位';
+  })();
   const ssrWorkbench = `<div class="wb-switcher13">
       <div class="wb-unified-bar14">
         <span class="wb-mode-tag13"><span class="dot-mark"></span>示例体验</span>
@@ -516,10 +560,15 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
         <div class="row sub9"><code>@oxmumu3/dsh-project-companion</code><span>v${h(dotSeed?.version || '')}</span><span>目录类目 · workflow</span><span class="pill-compat is-ok">声明 0.3.x</span></div>
       </div>
     </div>
+    <div class="verdict15">
+      <div class="verdict-cell15"><span>赛道水位</span><div class="verdict-val15"><b>目录 workflow</b><span class="ocean-pill ${h(dotOcean.cls)}">${h(dotOcean.zh)}</span><small class="verdict-sub15">主任务 · 私人工作助理</small></div></div>
+      <div class="verdict-cell15"><span>晋级阶梯</span><div class="verdict-val15"><b>${h(dotNextStep)}</b></div></div>
+      <div class="verdict-cell15"><span>交付与兼容</span><div class="verdict-val15"><span class="pill-compat is-ok">已发 npm · 声明支持 0.3.x</span></div></div>
+    </div>
     <div class="split9">
       <section class="downloads9">
         <div class="between"><h3>近 30 天下载</h3></div>
-        <p class="col-guide14"><b>怎么看：</b>官方源与国内镜像站各自独立记请求，不能直接相加当用户人数；下方蓝柱代表当天发过新版本。</p>
+        <p class="guide15"><span class="guide-tag15">怎么看</span>官方源与国内镜像站各自独立记请求，不能直接相加当用户人数；深蓝柱代表当天发过新版本。</p>
         <div class="formula">
           <div class="measure9 primary9"><div>npm 官方源</div><strong>${h(dotNpm)}</strong><small>npmjs.org</small></div>
           <span class="math9" aria-hidden="true">+</span>
@@ -536,7 +585,7 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
       </section>
       <section class="near9">
         <div class="between track-heading10"><h3>产品赛道 <span class="origin10">Pro 已复核</span></h3></div>
-        <p class="col-guide14"><b>怎么看：</b>目录原分类较粗，这里按 AI 通读文档识别的「真实用户任务」找同行；点任意对手右侧「对比」可并排核验。</p>
+        <p class="guide15"><span class="guide-tag15">怎么看</span>目录原分类较粗，这里按 AI 通读文档识别的「真实用户任务」找同行；点右侧「对比」弹窗并排核验。</p>
         <div class="summary10"><div>${h(dotSeed?.ai?.evidence?.[0] || dotSeed?.desc || '')}</div></div>
       </section>
     </div>`;
@@ -567,13 +616,13 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DSH 生态观测台 · V14</title>
-<!-- artifact-meta: local-v14 -->
+<title>DSH 生态观测台 · V15</title>
+<!-- artifact-meta: local-v15 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
-<meta property="og:title" content="DSH 生态观测台 · V14" />
+<meta property="og:title" content="DSH 生态观测台 · V15" />
 <meta property="og:description" content="${desc}" />
 <meta property="og:image" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/og-card.png" />
 <meta property="og:image:width" content="1200" />
@@ -995,26 +1044,18 @@ ${css}
   <div class="brand-group">
     <div class="brand-mark">
       <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-      <span>DSH 生态观测台 <small class="edition11">V14</small></span>
+      <span>DSH 生态观测台 <small class="edition11">V15</small></span>
     </div>
     <div class="host-pill"><span class="host-tag14">宿主</span><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer" title="${h('DeepSeek Harness 官方宿主仓库 · ' + f.host.repo)}">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span></div>
   </div>
   <nav class="jump-nav" aria-label="跳转到章节">${navStatic}</nav>
   <div class="topbar-right">
-    <span class="prov-note">快照 ${h(snapShort)} · 独立观测</span>
     <a class="gh-star-btn14" id="topbar-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer" title="觉得观测台有用？去 GitHub 点颗 Star 支持开源维护">${ssrOctocat}<span class="gh-star-glyph14" aria-hidden="true">★</span><span class="gh-star-txt14">点 Star</span></a>
   </div>
 </div></header>
 <main class="shell">
-  <section class="hero-intro14" id="hero-intro">${ssrHeroIntro}</section>
+  <section class="hero-intro14 is-compact15" id="hero-intro">${ssrHeroIntro}</section>
   <section class="ch14 is-first" id="chapter-workbench">
-    <div class="ch-head14" id="ch1-head">
-      <div class="ch-head-copy14">
-        <span class="ch-step14">STEP 01 · 单插件深度体检</span>
-        <h2 class="ch-title14">先看一款你关心的插件：真实下载有多少，真正抢同一批用户的对手是谁？</h2>
-        <p class="ch-desc14">默认先展示「DSH Dot」等 4 款代表性插件供体验；直接在卡片右上角输入你的插件名或 @GitHub 作者名即可切换认领，点「关注」可固定在标签栏长期追踪。</p>
-      </div>
-    </div>
     <section class="plugin-workbench card" id="plugin-workbench">${ssrWorkbench}</section>
   </section>
   <section class="ch14" id="chapter-scale">
@@ -1083,6 +1124,8 @@ function dashboard() {
     returnScrollY: null,
     copiedKey: null,
     sharedKey: null,
+    cardExportedKey: null,
+    promptOpen: false,
     wbviz: 'dist',
     isSample: true,
     peerSort: 'volume',
@@ -1229,6 +1272,7 @@ function dashboard() {
       share: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
       check: 'M4 12.5 9.5 18 20 6.5',
       terminal: 'M4 6l6 6-6 6M12 18h8',
+      image: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm4.5 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM21 15l-5-5-9 9',
     };
     const fillAttr = name === 'bookmarkFill' ? 'currentColor' : 'none';
     const d = name === 'bookmarkFill' ? paths.bookmark : paths[name];
@@ -1350,7 +1394,7 @@ function dashboard() {
     $('topbar-inner').innerHTML = `<div class="brand-group">
       <div class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V14</small></span>
+        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V15</small></span>
       </div>
       <div class="host-pill"><span class="host-tag14">${tr('宿主', 'Host')}</span><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('DeepSeek Harness 官方宿主仓库 · ', 'DeepSeek Harness host repo · ') + f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span></div>
     </div>
@@ -1358,7 +1402,6 @@ function dashboard() {
       .map(([id, zh, en]) => `<a href="#${id}">${tr(zh, en)}</a>`)
       .join('')}</nav>
     <div class="topbar-right">
-      <span class="prov-note" title="${esc(provTitle)}">${tr(`快照 ${meta.snapshot_date.slice(5)} · 独立观测`, `Snap ${meta.snapshot_date.slice(5)} · Independent`)}</span>
       <a class="gh-star-btn14" id="topbar-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer" title="${esc(tr('觉得观测台有用？去 GitHub 点颗 Star 支持开源维护', 'Find this useful? Star the repository on GitHub'))}">${ghOctocat()}<span class="gh-star-glyph14" aria-hidden="true">★</span><span class="gh-star-txt14">${tr('点 Star', 'Star')}</span>${repoStarBadge14()}</a>
       ${seg('lang', { zh: '中', en: 'EN' }, 'lang-mode-seg', 'lang-seg')}
       <button type="button" id="btn-theme" class="theme-btn" aria-label="${esc(light ? tr('切换深色主题', 'Switch to dark theme') : tr('切换浅色主题', 'Switch to light theme'))}" title="${esc(light ? tr('深色', 'Dark') : tr('浅色', 'Light'))}">${icon(light ? 'moon' : 'sun')}</button>
@@ -1422,41 +1465,30 @@ function dashboard() {
     const vis = DATA.visibility;
     const hero = $('hero-intro');
     if (hero) {
-      hero.innerHTML = `<span class="hero-kicker14">${tr('DSH 插件生态全景观测 · 三道除噪方法论', 'DSH Ecosystem Observatory · 3-Step Denoising Methodology')}</span>
-        <h1 class="hero-title14">${tr('把水分挤干，看清 DSH 插件生态的真实供需与你的位置', 'Strip out the noise to see true supply, demand, and where your plugin stands')}</h1>
-        <p class="hero-lead14">${tr(
-          '直接看原始目录很容易误判：<b>近半数条目没发标准 npm 包</b>、<b>镜像站自动同步自带约 80 次底噪</b>、<b>粗放类目还会把不同用途的工具混在一桌</b>。我们用「四层漏斗筛活跃 → 双源同窗对齐下载 → AI 读文档按真实任务找同行」三道除噪，带你按下面 4 步从单款插件一路读懂全生态：',
-          'Raw catalog totals mislead: <b>nearly half lack installable npm packages</b>, <b>mirror sync adds ~80 baseline pulls</b>, and <b>coarse categories mix unrelated tools</b>. Our 3-step denoising pipeline guides you from any single plugin to the full ecosystem in 4 steps:',
-        )}</p>
-        <div class="story-rail14">
-          <a class="story-step14" href="#chapter-workbench"><small>${tr('STEP 01 · 单插件体检', 'STEP 01 · WORKBENCH')}</small><strong>${tr('查你关心的插件', 'Inspect your plugin')}</strong><span>${tr('先看示例或搜你的包，查双源下载与真实同行', 'Check verified dual-registry pulls & true task peers')}</span></a>
-          <a class="story-step14" href="#chapter-scale"><small>${tr('STEP 02 · 大盘除噪漏斗', 'STEP 02 · TRUE SCALE')}</small><strong>${tr('看大盘真实规模', 'Filter true scale')}</strong><span>${tr(`从 ${fmt(f.github_topic_raw)} 外围仓筛出 ${fmt(vis.effective_plugins_count)} 款真活跃包`, `From ${fmt(f.github_topic_raw)} repos down to ${fmt(vis.effective_plugins_count)} active packages`)}</span></a>
-          <a class="story-step14" href="#chapter-supply"><small>${tr('STEP 03 · 赛道红蓝海', 'STEP 03 · SUPPLY & DEMAND')}</small><strong>${tr('找高缺口真赛道', 'Spot real blue oceans')}</strong><span>${tr('避开巨头通吃的假热门，看去前三均值验成色', 'Separate winner-take-all mirages from healthy categories')}</span></a>
-          <a class="story-step14" href="#chapter-health"><small>${tr('STEP 04 · 兼容与权限', 'STEP 04 · COMPAT & PERMS')}</small><strong>${tr('查升级与权限底线', 'Audit 0.3.x & permissions')}</strong><span>${tr('核对宿主 0.3.x 兼容声明与本地权限静态体检', 'Verify host 0.3.x readiness & declared local capabilities')}</span></a>
+      hero.innerHTML = `<div class="hero-top15"><span class="hero-kicker14">${tr('DSH 插件生态观测台 · 三道除噪方法论', 'DSH Ecosystem Observatory · 3-Step Denoising')}</span><span class="hero-meta15">${tr(`快照 ${meta.snapshot_date} · 独立第三方观测`, `Snapshot ${meta.snapshot_date} · Independent`)}</span></div>
+        <h1 class="hero-title14">${tr('把水分挤干，看清 DSH 插件生态的真实供需与你的位置', 'Strip out the noise to see true supply, demand, and your plugin rank')}</h1>
+        <p class="hero-lead15">${tr('四层漏斗筛掉空壳与镜像底噪，双源对齐下载，AI 读文档找真实同行——直接体验示例或搜你的插件：', 'Four-tier funnel, dual-registry matching, and README-verified peers — try an example or search yours:')}</p>
+        <div class="story-strip15" role="navigation" aria-label="${esc(tr('阅读导览', 'Reading guide'))}">
+          <a class="story-chip15 is-active" href="#chapter-workbench"><b>01</b> ${tr('单插件体检', 'Workbench')}</a>
+          <a class="story-chip15" href="#chapter-scale"><b>02</b> ${tr('真实规模', 'True Scale')} <em>${fmt(f.github_topic_raw)} → ${fmt(vis.effective_plugins_count)}</em></a>
+          <a class="story-chip15" href="#chapter-supply"><b>03</b> ${tr('赛道红蓝海', 'Red/Blue Ocean')}</a>
+          <a class="story-chip15" href="#chapter-health"><b>04</b> ${tr('0.3.x 兼容与权限', 'Compat & Perms')}</a>
         </div>`;
-    }
-    const ch1 = $('ch1-head');
-    if (ch1) {
-      ch1.innerHTML = `<div class="ch-head-copy14">
-        <span class="ch-step14">${tr('STEP 01 · 单插件深度体检', 'STEP 01 · SINGLE-PLUGIN BENCHMARK')}</span>
-        <h2 class="ch-title14">${tr('先看一款你关心的插件：真实下载有多少，真正抢同一批用户的对手是谁？', 'Start with a plugin you care about: what are its real downloads and true task peers?')}</h2>
-        <p class="ch-desc14">${tr('默认先展示「DSH Dot」等 4 款代表性插件供体验；直接在卡片右上角输入你的插件名或 @GitHub 作者名即可切换认领，点「关注」可固定在标签栏长期追踪。', 'Pre-loaded with 4 representative plugins so you can explore right away; use the inline search at the top-right of the card to switch to your own plugin or @owner, and click Watch to pin.')}</p>
-      </div>`;
     }
     const ch3 = $('ch3-head');
     if (ch3) {
       ch3.innerHTML = `<div class="ch-head-copy14">
         <span class="ch-step14">${tr('STEP 03 · 赛道供需错配与马太效应', 'STEP 03 · CATEGORY GAPS & CONCENTRATION')}</span>
-        <h2 class="ch-title14">${tr('做新插件该选哪个方向？避开「巨头通吃」的假热门，找去头部后依然健康的赛道', 'Choosing a direction? Avoid winner-take-all mirages and find categories healthy beyond the top 3')}</h2>
-        <p class="ch-desc14">${tr('有的类目看似总下载极高，其实九成流量被前两款头部插件吃掉，新作者进去很难被看见。下面先对比 23 个类目的「下载占比 vs 包数占比」与「去前三均值」，再看流量集中度，最后到淘金榜按赛道筛具体包。', 'Some categories look huge in aggregate only because 1–2 giants take 90%+ of traffic. Compare download share vs. package share alongside the ex-top-3 average, inspect concentration, then filter individual plugins.')}</p>
+        <h2 class="ch-title14">${tr('做新插件该选哪个方向？避开「巨头通吃」的假热门，找去头部后依然健康的赛道', 'Choosing a direction? Avoid winner-take-all mirages and find healthy tracks beyond the top 3')}</h2>
+        <p class="ch-desc14">${tr('支持在「目录类目」与「AI 真实任务赛道」之间一键切换；结合四象限气泡图和去前三均值，快速分辨蓝海机会与红海拥挤。', 'Toggle between directory categories and AI-verified task tracks; combine the quadrant chart and ex-top-3 mean to separate real blue oceans from crowded lanes.')}</p>
       </div>`;
     }
     const ch4 = $('ch4-head');
     if (ch4) {
       ch4.innerHTML = `<div class="ch-head-copy14">
         <span class="ch-step14">${tr('STEP 04 · 宿主升级兼容与本地权限底线', 'STEP 04 · UPGRADE READINESS & PERMISSIONS')}</span>
-        <h2 class="ch-title14">${tr('装插件与发插件前的最后两道体检：宿主升上 0.3.x 会不会断联？申请了哪些本地权限？', 'Two final checks before shipping or installing: 0.3.x host compatibility and declared local permissions')}</h2>
-        <p class="ch-desc14">${tr('左边核对 package.json 版本声明能否跟上宿主 0.3.x 升级（锁死 <0.3.0 的旧包升级后会被拦截）以及近期发版活跃度；右边把插件声明的本地读写、联网、凭据等能力翻译成大白话，方便装前排查。', 'Left: check package.json engines.dsh ranges for 0.3.x readiness and release freshness. Right: plain-language breakdown of declared host permissions and denoised static review signals.')}</p>
+        <h2 class="ch-title14">${tr('装插件与发插件前的最后两道体检：升上 0.3.x 会不会断联？申请了哪些本地权限？', 'Two final checks before shipping or installing: 0.3.x readiness and declared local permissions')}</h2>
+        <p class="ch-desc14">${tr('左栏核对 package.json 版本声明与近期发版活跃度；右栏将声明的本地读写、联网、凭据等权限翻译成大白话，方便装前排查。', 'Left: check engines.dsh ranges for 0.3.x compatibility and release freshness. Right: plain-language host permissions and denoised static signals.')}</p>
       </div>`;
     }
   }
@@ -1868,7 +1900,7 @@ function dashboard() {
     const repo = encodeURIComponent(p.npm);
     return `<div class="between"><h3>${tr('近 30 天下载', 'Last 30 days')} <small>${range} UTC</small></h3><div class="row">
       <span class="source9">${v?.cached ? tr('保留上次核对值', 'Cached') : ok(v?.npm) && ok(v?.mirror) ? tr('两站已核对', 'Both verified') : v?.status === 'partial' ? tr('部分已核对', 'Partial') : comparable(p) ? tr('目录快照', 'Snapshot') : tr('暂无同期数据', 'Unavailable')}</span>${button}</div></div>
-      <p class="col-guide14">${tr('<b>怎么看：</b>官方源与国内镜像站各自独立记请求，不能直接相加当用户人数；下方蓝柱代表当天发过新版本。', '<b>How to read:</b> npmjs and npmmirror log requests independently (do not sum as unique users); dark blue bars mark release days.')}</p>
+      <p class="guide15"><span class="guide-tag15">${tr('怎么看', 'How to read')}</span>${tr('官方源与国内镜像站各自独立记请求，不能直接相加当用户人数；深蓝柱代表当天发过新版本。', 'npmjs and npmmirror log requests independently (do not sum as unique users); dark blue bars mark release days.')}</p>
       <div class="formula">
       ${qty(tr('npm 官方源', 'npm registry'), npm, 'npmjs.org', 'primary9')}
       ${sep}+</span>${qty(tr('第三方镜像站', 'Third-party mirror'), mirror, 'npmmirror.com')}
@@ -2136,7 +2168,7 @@ function dashboard() {
       : '';
     const card = (v) => comparisonCard11(v,sample);
     return `<div class="between track-heading10"><h3>${tr('产品赛道','Product tracks')} <span class="origin10 ${custom ? 'manual10' : waiting ? 'pending11' : ''}">${label}</span></h3><button class="link10" data-edit10>${icon('edit10')}${tr('修改赛道','Edit tracks')}</button></div>
-      <p class="col-guide14">${tr('<b>怎么看：</b>目录原分类较粗，这里按 AI 通读文档识别的「真实用户任务」找同行；点任意对手右侧「对比」可并排核验。', '<b>How to read:</b> Raw directory categories are coarse; peers here are matched by AI-verified user tasks from READMEs. Click Compare to inspect side by side.')}</p>
+      <p class="guide15"><span class="guide-tag15">${tr('怎么看', 'How to read')}</span>${tr('目录原分类较粗，这里按 AI 通读文档识别的「真实用户任务」找同行；点右侧「对比」弹窗并排核验。', 'Raw directory categories are coarse; peers here are matched by AI-verified user tasks from READMEs. Click Compare to open side by side.')}</p>
       ${trackNotice ? `<div class="notice10" role="status">${esc(trackNotice)}</div>` : ''}
       ${id ? `<div class="tasks9" role="group" aria-label="${tr('按任务或方式找同类','Find peers by task or channel')}">${switches}</div>` : ''}
       <div class="summary10">
@@ -2151,15 +2183,273 @@ function dashboard() {
       ${boundaryContenders12(p, sample)}
       ${overlap11(p,sample)}`;
   }
-  function openPanel10(title,body,footer=''){
-    const d=$('panel10');
-    d.innerHTML=`<div class="panel-inner10"><div class="between top10"><h2 id="panel-title10">${title}</h2><button class="exit10" aria-label="${tr('关闭','Close')}">${icon('close')}</button></div><div class="body10">${body}</div>${footer?`<div class="actions10">${footer}</div>`:''}</div>`;
-    d.querySelector('.exit10').onclick=()=>d.close();
-    d.onclick=e=>{e.stopPropagation();if(e.target===d)d.close();};
-    if(!d.open)d.showModal();
-    else d.querySelector('.exit10').focus({preventScroll:true});
-    d.querySelector('.body10').scrollTop=0;
+  function openPanel10(title, body, footer = '', { wide = false, onClose = null } = {}) {
+    const d = $('panel10');
+    d.classList.toggle('is-wide15', Boolean(wide));
+    d.onclose = () => {
+      d.classList.remove('is-wide15');
+      if (onClose) onClose();
+    };
+    d.innerHTML = `<div class="panel-inner10"><div class="between top10"><h2 id="panel-title10">${title}</h2><button class="exit10" aria-label="${tr('关闭', 'Close')}">${icon('close')}</button></div><div class="body10">${body}</div>${footer ? `<div class="actions10">${footer}</div>` : ''}</div>`;
+    d.querySelector('.exit10').onclick = () => d.close();
+    d.onclick = (e) => {
+      e.stopPropagation();
+      if (e.target === d) d.close();
+    };
+    if (!d.open) d.showModal();
+    else d.querySelector('.exit10').focus({ preventScroll: true });
+    d.querySelector('.body10').scrollTop = 0;
     return d;
+  }
+  function showComparisonModal15(p, q, sample) {
+    if (!p || !q) return;
+    const shareable = /^https?:$/.test(location.protocol) && window === window.top;
+    const body = comparison(p, q, sample, true);
+    const title = `${tr('并排对比', 'Side by side')} · <small style="font-weight:500;color:var(--muted)">${esc(named(p))} vs ${esc(named(q))}</small>`;
+    const foot = `<button type="button" class="btn-secondary" id="cmp-change15">${icon('search')} ${tr('更换对比对象', 'Change peer')}</button>${shareable ? `<button type="button" class="btn-secondary" id="cmp-share15">${icon('share')} ${tr('复制对比链接', 'Copy link')}</button>` : ''}<button type="button" class="btn-primary" id="cmp-close15">${tr('关闭', 'Close')}</button>`;
+    const d = openPanel10(title, body, foot, {
+      wide: true,
+      onClose: () => {
+        if (state.compare) {
+          state.compare = null;
+          document.querySelectorAll('.compare9[aria-pressed="true"],.boundary-cmp12[aria-pressed="true"]').forEach((b) => {
+            b.setAttribute('aria-pressed', 'false');
+          });
+          remember();
+        }
+      },
+    });
+    const chg = d.querySelector('#cmp-change15');
+    if (chg) {
+      chg.onclick = () => {
+        d.onclose = null;
+        d.classList.remove('is-wide15');
+        d.close();
+        state.custom = true;
+        state.dropOpen = true;
+        state.dropIdx = 0;
+        state.globalQuery = '';
+        bindSearchBox14({ restoreFocus: true });
+        $('plugin-workbench')?.scrollIntoView({ block: 'start' });
+      };
+    }
+    const shareBtn = d.querySelector('#cmp-share15');
+    if (shareBtn) {
+      shareBtn.onclick = () => {
+        remember();
+        copyTextSafe(location.origin + location.pathname + permalink()).then((okCopy) => {
+          shareBtn.innerHTML = okCopy
+            ? `${icon('check')} ${tr('已复制链接', 'Copied')}`
+            : tr('复制失败', 'Copy failed');
+        });
+      };
+    }
+    const cls = d.querySelector('#cmp-close15');
+    if (cls) cls.onclick = () => d.close();
+  }
+  function classifyOceanClient15(n, value, tail, totVal, totCnt) {
+    if (!n || !totVal || !totCnt) return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
+    const globalMean = totVal / totCnt;
+    const ratio = (value / totVal) / (n / totCnt);
+    const exRatio = tail != null && globalMean > 0 ? tail / globalMean : null;
+    if (ratio >= 1.35 && (exRatio === null || exRatio < 0.70))
+      return { id: 'head_monopoly', zh: '巨头主导', en: 'Head-led', cls: 'is-head' };
+    if ((exRatio !== null && exRatio >= 0.70) || (ratio >= 1.15 && n < 700 && (exRatio === null || exRatio >= 0.55)))
+      return { id: 'blue_gap', zh: '蓝海机会', en: 'Blue ocean', cls: 'is-blue' };
+    if (n < 30)
+      return { id: 'early_niche', zh: '早期细分', en: 'Early niche', cls: 'is-bal' };
+    if ((n >= 650 && (ratio < 0.85 || (exRatio ?? 0) < 0.50)) || (ratio < 0.65 && (exRatio ?? 0) < 0.45))
+      return { id: 'red_crowded', zh: '红海拥挤', en: 'Crowded', cls: 'is-red' };
+    return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
+  }
+  function computeVerdictInfo15(p, sample) {
+    const k = state.metric;
+    const pre = coord.status !== 'ready' ? BOOT.views[p.key]?.ranks?.[k] : null;
+    const a = coord.universe || [];
+    let ocean = pre?.catOcean || null;
+    let catRank = pre?.cat || null;
+    let ladderText = '';
+    if (!pre && a.length && comparable(p) && !p.ambiguous) {
+      const catRows = a.filter((x) => !x.ambiguous && x.cat === p.cat);
+      const vals = catRows.map((x) => x[k]).sort((x, y) => y - x);
+      const catVal = vals.reduce((s, v) => s + v, 0);
+      const totVal = a.reduce((s, x) => s + x[k], 0);
+      const topSum = vals.slice(0, 3).reduce((s, v) => s + v, 0);
+      const tail = vals.length > 3 ? (catVal - topSum) / (vals.length - 3) : null;
+      ocean = classifyOceanClient15(vals.length, catVal, tail, totVal, a.length);
+      catRank = rankStats(p[k], vals);
+      const targets = [
+        ['25%', Math.ceil(0.25 * vals.length)],
+        ['10%', Math.ceil(0.1 * vals.length)],
+        ['3', 3],
+        ['1', 1],
+      ]
+        .filter(([, idx]) => idx <= vals.length)
+        .map(([l, idx]) => [l, vals[idx - 1]]);
+      const next = targets.find(([, thresh]) => p[k] < thresh);
+      if (catRank) {
+        ladderText = next
+          ? tr(`本类前 ${catRank.topPct}% · 距 Top ${next[0]} 差 ${fmt(next[1] - p[k])} 次`, `Cat Top ${catRank.topPct}% · +${fmt(next[1] - p[k])} to Top ${next[0]}`)
+          : tr(`本类 #1 已登顶`, `Category #1 leader`);
+      }
+    } else if (pre?.cat && comparable(p)) {
+      const next = (pre.ladder || []).find(([, thresh]) => p[k] < thresh);
+      ladderText = next
+        ? tr(`本类前 ${pre.cat.topPct}% · 距 Top ${next[0]} 差 ${fmt(next[1] - p[k])} 次`, `Cat Top ${pre.cat.topPct}% · +${fmt(next[1] - p[k])} to Top ${next[0]}`)
+        : tr(`本类 #1 已登顶`, `Category #1 leader`);
+    } else if (!p.npm) {
+      ladderText = tr('未发 npm 包，暂不参排', 'GitHub-only · not ranked');
+    } else if (comparable(p) && p[k] < 500) {
+      ladderText = tr(`距 500 活跃线差 ${fmt(500 - p[k])} 次`, `+${fmt(500 - p[k])} pulls to 500 floor`);
+    } else {
+      ladderText = tr('缺同期双源数据，暂不参排', 'Missing matched window');
+    }
+    const [cLabel] = compatMeta(p.compat);
+    const delivery = !p.npm
+      ? { cls: 'is-cap', text: tr('仅 GitHub · 建议发 npm 入官方索引', 'GitHub-only · publish npm to index') }
+      : p.compat === 'capped_below_03'
+        ? { cls: 'is-cap', text: tr('封顶 <0.3.0 · 建议升至 >=0.3.0-rc.1 <0.4.0-0', 'Cap <0.3.0 · bump to >=0.3.0-rc.1 <0.4.0-0') }
+        : p.compat === 'explicit_03x'
+          ? { cls: 'is-ok', text: tr('已发 npm · 声明支持 0.3.x', 'npm live · declares 0.3.x') }
+          : { cls: 'is-open', text: tr(`已发 npm · ${cLabel}（建议声明 0.3.x）`, `npm live · ${cLabel}`) };
+    const trackText = sample?.id
+      ? `${taskName(sample.id)}${sample.group?.total ? ` · ${fmt(sample.group.total)}${tr(' 款', '')}` : ''}`
+      : '';
+    return { ocean, catLabel: p.cat, ladderText, delivery, trackText };
+  }
+  function verdictStrip15(p, sample) {
+    const v = computeVerdictInfo15(p, sample);
+    const oBadge = v.ocean
+      ? `<span class="ocean-pill ${v.ocean.cls}">${tr(v.ocean.zh, v.ocean.en)}</span>`
+      : '';
+    return `<div class="verdict15">
+      <div class="verdict-cell15"><span>${tr('赛道水位', 'Track position')}</span><div class="verdict-val15"><b>${tr(`目录 ${v.catLabel}`, `Cat ${v.catLabel}`)}</b>${oBadge}${v.trackText ? `<small class="verdict-sub15">${tr(`主任务 · ${v.trackText}`, `Task · ${v.trackText}`)}</small>` : ''}</div></div>
+      <div class="verdict-cell15"><span>${tr('晋级阶梯', 'Next milestone')}</span><div class="verdict-val15"><b>${esc(v.ladderText)}</b></div></div>
+      <div class="verdict-cell15"><span>${tr('交付与兼容', 'Delivery & compat')}</span><div class="verdict-val15"><span class="pill-compat ${v.delivery.cls}">${esc(v.delivery.text)}</span></div></div>
+    </div>`;
+  }
+  function renderPluginCardDataUrl15(p, sample) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext('2d');
+    const sans = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+    const mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    // Canvas background & outer editorial sheet
+    ctx.fillStyle = '#F7F8FA';
+    ctx.fillRect(0, 0, 1200, 630);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#E3E6ED';
+    ctx.lineWidth = 2;
+    const rr = (x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+    rr(48, 44, 1104, 542, 20);
+    ctx.fill();
+    ctx.stroke();
+    // Brand top accent line clipped cleanly inside rounded card
+    ctx.save();
+    rr(48, 44, 1104, 542, 20);
+    ctx.clip();
+    ctx.fillStyle = '#0062D1';
+    ctx.fillRect(48, 44, 1104, 7);
+    ctx.restore();
+    // Header label
+    ctx.fillStyle = '#0062D1';
+    ctx.font = `600 18px ${sans}`;
+    ctx.fillText(tr('DSH 生态观测台 · 插件生态坐标卡', 'DSH Ecosystem Observatory · Benchmark Card'), 92, 106);
+    ctx.fillStyle = '#646D80';
+    ctx.font = `500 16px ${mono}`;
+    const dateTxt = `SNAPSHOT ${meta.snapshot_date} · 30D UTC`;
+    ctx.fillText(dateTxt, 1108 - ctx.measureText(dateTxt).width, 106);
+    // Plugin Title & Meta
+    ctx.fillStyle = '#0B0F19';
+    ctx.font = `700 44px ${sans}`;
+    const titleStr = named(p).length > 26 ? named(p).slice(0, 25) + '…' : named(p);
+    ctx.fillText(titleStr, 92, 178);
+    ctx.fillStyle = '#3B4252';
+    ctx.font = `500 21px ${mono}`;
+    ctx.fillText(`${p.display || p.owner + '/' + p.name}   ·   ★ ${fmt(p.stars)}   ·   ${p.cat}`, 92, 222);
+    // Divider
+    ctx.fillStyle = '#EEF0F4';
+    ctx.fillRect(92, 256, 1016, 2);
+    // 3 Metric Boxes
+    const { npm, mirror, total } = figures(p);
+    const k = state.metric;
+    const pre = coord.status !== 'ready' ? BOOT.views[p.key]?.ranks?.[k] : null;
+    const gRank = pre ? pre.global : comparable(p) && coord.universe?.length ? rank9(p, coord.universe) : null;
+    const cells = [
+      ['npm 官方源 (30d)', readable(npm), '#0062D1', 'npmjs.org'],
+      ['第三方镜像站 (30d)', readable(mirror), '#0C7768', 'npmmirror.com'],
+      ['全网同窗排位', gRank ? `前 ${gRank.topPct}%` : '—', '#0B0F19', gRank ? `#${fmt(gRank.rank)} / ${fmt(gRank.total)}` : tr('两站合计 ', 'Total ') + readable(total)],
+    ];
+    cells.forEach(([lbl, val, col, sub], i) => {
+      const bx = 92 + i * 348;
+      rr(bx, 290, 320, 152, 14);
+      ctx.fillStyle = '#F7F8FA';
+      ctx.fill();
+      ctx.strokeStyle = '#E3E6ED';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#646D80';
+      ctx.font = `600 18px ${sans}`;
+      ctx.fillText(lbl, bx + 26, 332);
+      ctx.fillStyle = col;
+      ctx.font = `700 46px ${mono}`;
+      ctx.fillText(val, bx + 26, 392);
+      ctx.fillStyle = '#646D80';
+      ctx.font = `500 17px ${mono}`;
+      ctx.fillText(sub, bx + 26, 424);
+    });
+    // Verdict footer row
+    const vd = computeVerdictInfo15(p, sample);
+    ctx.fillStyle = '#0B0F19';
+    ctx.font = `600 20px ${sans}`;
+    const catPart = `${tr('目录', 'Cat')} ${vd.catLabel}${vd.ocean ? ' (' + tr(vd.ocean.zh, vd.ocean.en) + ')' : ''}`;
+    const trackLine = vd.trackText ? `${tr('主任务', 'Task')}: ${vd.trackText}   ·   ${catPart}` : catPart;
+    ctx.fillText(trackLine, 92, 496);
+    ctx.fillStyle = '#3B4252';
+    ctx.font = `500 19px ${sans}`;
+    ctx.fillText(`${vd.ladderText}   ·   ${vd.delivery.text}`, 92, 532);
+    // Footer URL
+    ctx.fillStyle = '#0062D1';
+    ctx.font = `600 17px ${mono}`;
+    const urlStr = 'oxmumu3.github.io/dsh-ecosystem-observatory';
+    ctx.fillText(urlStr, 1108 - ctx.measureText(urlStr).width, 558);
+    ctx.fillStyle = '#646D80';
+    ctx.font = `500 15px ${sans}`;
+    ctx.fillText('数据来自公开目录与官方源 · 独立观测 · 下载含更新与自动化请求', 92, 560);
+    return canvas.toDataURL('image/png');
+  }
+  function exportPluginCardPng15(btn, key) {
+    const p = coord.byKey.get(key);
+    if (!p) return;
+    try {
+      const url = renderPluginCardDataUrl15(p, forTask(p));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dsh-card-${p.name.replace(/[^\w.-]+/g, '-')}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      state.cardExportedKey = key;
+      btn.innerHTML = `${icon('check')} ${tr('已导出 PNG', 'Saved PNG')}`;
+      setTimeout(() => {
+        if (state.cardExportedKey === key) {
+          state.cardExportedKey = null;
+          const live = $('btn-wb-card');
+          if (live && live.dataset.exportCard === key) live.innerHTML = `${icon('image')} ${tr('导出名片', 'Card PNG')}`;
+        }
+      }, 2400);
+    } catch {
+      btn.textContent = tr('导出失败', 'Export failed');
+    }
   }
   function sampleAudit11(sample) {
     const { group, higher, pool, id, mode } = sample;
@@ -2307,16 +2597,16 @@ function dashboard() {
     steps.push(`<span class="trail-step12 is-final"><small>${tr('最终核定', 'Final')}</small> ${esc(tracksText(a.tasks || []))}</span>`);
     return `<div class="trail12">${steps.join('<span class="trail-arrow12" aria-hidden="true">→</span>')}</div>`;
   }
-  function comparison(p, q, sample) {
+  function comparison(p, q, sample, inModal = false) {
     const { id } = sample;
     const x = q.tasks.includes(id);
     const data = [p, q];
     const trRow = (title, fn) =>
       `<div class="cmp-row9"><span>${title}</span>${data.map((v) => `<div>${fn(v)}</div>`).join('')}</div>`;
     const showTrail = hasTrailDiff12(p) || hasTrailDiff12(q);
-    return `<section class="cmp9" id="comparison9" tabindex="-1">
-      <div class="between"><h3>${tr('并排对比', 'Side by side')} <small>${esc(x ? taskName(id) : tr('自选', 'Manual'))}</small></h3>
-        <div class="row"><button class="btn-secondary" data-custom9>${tr('更换对比', 'Change')}</button><button data-close9 class="btn-ghost">${icon('close')} ${tr('收起', 'Close')}</button></div></div>
+    return `<section class="cmp9${inModal ? ' is-modal15' : ''}" id="comparison9" tabindex="-1">
+      ${inModal ? '' : `<div class="between"><h3>${tr('并排对比', 'Side by side')} <small>${esc(x ? taskName(id) : tr('自选', 'Manual'))}</small></h3>
+        <div class="row"><button class="btn-secondary" data-custom9>${tr('更换对比', 'Change')}</button><button data-close9 class="btn-ghost">${icon('close')} ${tr('收起', 'Close')}</button></div></div>`}
       ${trRow(tr('插件', 'Plugin'), (v) => `<b>${link(v.url, named(v))}</b><small>@${esc(v.owner)} · ${esc(v.cat)}</small>`)}
       ${trRow(tr('主赛道', 'Primary'), v => esc(v.primary ? taskName(v.primary) : tr('未分类', 'Unclassified')))}
       ${trRow(tr('次赛道', 'Secondary'), v => esc(v.tasks.filter(t => !tracks.channel(t) && t!==v.primary).map(taskName).join(' / ') || '—'))}
@@ -2463,6 +2753,7 @@ function dashboard() {
       ${p.version ? `<span>v${esc(p.version)}</span>` : ''}<span>${tr('目录类目', 'Category')} · ${esc(p.cat)}</span><span class="pill-compat ${cCls}">${esc(cLabel)}</span></div></div>
       <div class="row commands9">${state.returnScrollY !== null ? `<button id="btn-return-scroll">${tr('返回榜单', 'Back')}</button>` : ''}
       ${shareable ? `<button class="btn-secondary" data-share-plugin="${esc(p.key)}" id="btn-wb-share">${icon('share')} ${tr('分享', 'Share')}</button>` : ''}
+      <button type="button" class="btn-secondary" data-export-card="${esc(p.key)}" id="btn-wb-card">${icon('image')} ${tr('导出名片', 'Card PNG')}</button>
       <button class="btn-secondary" data-custom9>${icon('search')} ${tr('选插件对比', 'Compare')}</button>
       <button class="btn-primary${watching ? ' is-watched' : ''}" data-watch-key="${esc(p.key)}">${icon(watching ? 'bookmarkFill' : 'bookmark')} ${watchText}</button></div>
       <details class="author9"><summary>${esc(intro.slice(0, 88))}${intro.length > 88 ? '…' : ''} <span>${tr('项目与作者', 'Package & author')}</span></summary>
@@ -2476,12 +2767,21 @@ function dashboard() {
         .map((s) => `<button class="sib-chip" data-select-plugin="${esc(s.key)}">${esc(named(s))}</button>`)
         .join('')}</div></details>
       </div>
-      ${q ? comparison(p, q, sample) : ''}
+      ${verdictStrip15(p, sample)}
       <div class="split9"><section class="downloads9">${downloadsBlock(p)}${rankBlock(p)}</section>
       <section class="near9">${neighbors(p, sample)}</section></div>
-      <details class="prompt9"><summary>${tr('带着这些依据去 Harness 继续分析', 'Continue in Harness')}</summary>
-      <p>${tr('复制后在项目会话中使用。网页不会发送项目资料或调用模型。', 'Copy into your project chat. This page does not send project data or call a model.')}</p>
-      <textarea readonly rows="7">${esc(buildDshPrompt(p, sample))}</textarea><button id="btn-wb-copy-dsh" class="btn-accent" data-copy-dsh="${esc(p.key)}">${icon('copy')} ${tr('复制分析问题', 'Copy analysis request')}</button></details>`;
+      <div class="handoff15">
+        <div class="handoff-row15">
+          <div class="handoff-copy15"><strong>${tr('带着本插件与竞品证据回 DSH 深挖细分切口', 'Continue in Harness with this evidence')}</strong><span>${tr('网页不发资料、免填 API Key，复制后粘贴到 DSH 会话调本地模型分析。', 'No data leaves your browser and no API key is needed — paste into your DSH chat.')}</span></div>
+          <div class="row handoff-actions15">
+            <button type="button" id="btn-toggle-prompt15" class="btn-secondary" aria-expanded="${Boolean(state.promptOpen)}" aria-controls="prompt-preview15">${state.promptOpen ? tr('收起预览', 'Hide preview') : tr('预览 Prompt', 'Preview')}</button>
+            <button type="button" id="btn-wb-copy-dsh" class="btn-accent" data-copy-dsh="${esc(p.key)}">${icon('copy')} ${tr('一键复制分析 Prompt', 'Copy Prompt')}</button>
+          </div>
+        </div>
+        <div class="handoff-preview15" id="prompt-preview15"${state.promptOpen ? '' : ' hidden'}>
+          <textarea readonly rows="7">${esc(buildDshPrompt(p, sample))}</textarea>
+        </div>
+      </div>`;
     bindSearchBox14({ restoreFocus: hadSearchFocus, cursorPos: prevCursor });
   }
   function paintOverview() {
@@ -2515,9 +2815,9 @@ function dashboard() {
     $('macro-scale').innerHTML = `<div class="ch-head-copy14">
         <span class="ch-step14">${tr('STEP 02 · 大盘除噪漏斗与增长轨迹', 'STEP 02 · TRUE ECOSYSTEM SCALE & GROWTH')}</span>
         <h2 class="ch-title14">${tr(`别拿「4 万个 GitHub 仓库」当生态规模：四层筛完，真跨过底噪的活跃包是 ${fmt(vis.effective_plugins_count)} 款`, `Don't mistake 40k GitHub repos for true scale: after 4 filters, ${fmt(vis.effective_plugins_count)} active packages clear the noise floor`)}</h2>
-        <p class="ch-desc14">${tr('外围话题仓含大量空壳模板，社区目录近半数未发标准 npm 包，而镜像同步又会给每个包垫出约 80 次基础下载。逐层筛掉水分，才能看清真实的生态底座。', 'Outer topic repos include empty templates, nearly half of community listings lack npm packages, and mirror sync adds ~80 baseline pulls per package.')} <small>(${period} UTC)</small></p>
+        <p class="ch-desc14">${tr('外围仓含大量空壳模板，目录近半数未发 npm 包，镜像同步自带约 80 次基础下载。逐层筛掉水分，才看清真实底座。', 'Topic repos include empty templates, nearly half of listings lack npm packages, and mirror sync adds ~80 baseline pulls.')} <small>(${period} UTC)</small></p>
       </div>
-      <div class="row">${opts9()}<button class="btn-secondary" id="btn-jump-top-wb">${icon('arrowUp')} ${tr('回到工作台', 'Workbench')}</button></div>`;
+      <div class="row"><span class="metric-pill15">${tr(`当前口径：${m}`, `Source: ${m}`)}</span><button class="btn-secondary" id="btn-jump-top-wb">${icon('arrowUp')} ${tr('回到工作台', 'Workbench')}</button></div>`;
 
     $('exec-strip').className = 'exec-strip exec-strip13';
     $('exec-strip').innerHTML = `<div class="exec-kpi13">
@@ -2643,7 +2943,9 @@ function dashboard() {
     renderPluginWorkbench(true);
     paintOverview();
     remember();
-    if (scroll) scrollToWorkbench();
+    if (state.compare && coord.byKey.get(state.compare)) {
+      showComparisonModal15(getItem(), coord.byKey.get(state.compare), forTask(getItem()));
+    } else if (scroll) scrollToWorkbench();
   }
   const scrollToWorkbench = () => $('plugin-workbench')?.scrollIntoView({ block: 'start' });
   async function recheck() {
@@ -2742,9 +3044,8 @@ function dashboard() {
       } else state.compare = state.compare === d.compare9 ? null : d.compare9 || null;
       renderPluginWorkbench();
       remember();
-      if (state.compare) {
-        $('comparison9').focus({ preventScroll: true });
-        $('comparison9').scrollIntoView({ block: 'nearest' });
+      if (state.compare && coord.byKey.get(state.compare)) {
+        showComparisonModal15(getItem(), coord.byKey.get(state.compare), forTask(getItem()));
       } else if (d.task9)
         document.querySelector('[data-task9][aria-pressed="true"]')?.focus({ preventScroll: true });
       return true;
@@ -3011,6 +3312,9 @@ function dashboard() {
               renderPluginWorkbench();
             }
             if (query.get('view') === 'evidence') showProof();
+            else if (state.compare && coord.byKey.get(state.compare) && !$('panel10')?.open) {
+              showComparisonModal15(getItem(), coord.byKey.get(state.compare), forTask(getItem()));
+            }
           } catch (e) {
             console.warn('Background evidence stream warning:', e);
           }
@@ -3109,6 +3413,9 @@ function dashboard() {
       paintOverview();
       compat();
       if (query.get('view') === 'evidence') showProof();
+      else if (state.compare && coord.byKey.get(state.compare) && !$('panel10')?.open) {
+        showComparisonModal15(getItem(), coord.byKey.get(state.compare), forTask(getItem()));
+      }
     } catch (error) {
       console.error(error);
       coord.status = 'error';
@@ -3173,10 +3480,10 @@ function dashboard() {
     };
     $('timeline').innerHTML =
       head(tr('生态是怎么长到 1.65 万款的？（4 个月演进轨迹）', 'How the ecosystem grew to 16.5k listings (4-month trajectory)'), '', seg('tl', modes)) +
-      `<div class="mx-guide14">${tr(
-        '<b>怎么看：</b>默认按现存条目的收录日还原连续增长轨迹；切到「npm 实测快照」可查看本机历史存档点（中间未采集日诚实标为斜纹空窗，绝不插值伪造），点底部标记可看当日宿主发版。',
-        '<b>How to read:</b> Default reconstructs continuous growth from catalog added dates; switch to npm Snapshots to inspect archived captures (unmeasured days are honestly hatched without interpolation).',
-      )}</div>` +
+      `<p class="guide15"><span class="guide-tag15">${tr('怎么看', 'How to read')}</span>${tr(
+        '默认按现存条目的收录日还原连续增长轨迹；切到「npm 实测快照」可查看本机历史存档点（中间未采集日诚实标为斜纹空窗，绝不插值伪造），点底部标记可看当日宿主发版。',
+        'Default reconstructs continuous growth from catalog added dates; switch to npm Snapshots to inspect archived captures (unmeasured days are honestly hatched without interpolation).',
+      )}</p>` +
       chartBox('timeline-chart') +
       '<div id="timeline-legend"></div><div id="event-drawer" class="drawer" hidden></div>';
     const W = width('timeline-chart', 1230),
@@ -3764,6 +4071,24 @@ function dashboard() {
       });
       return;
     }
+    const exportCardBtn = e.target.closest('[data-export-card]');
+    if (exportCardBtn) {
+      e.stopPropagation();
+      exportPluginCardPng15(exportCardBtn, exportCardBtn.dataset.exportCard);
+      return;
+    }
+    if (e.target.closest('#btn-toggle-prompt15')) {
+      e.stopPropagation();
+      state.promptOpen = !state.promptOpen;
+      const box = $('prompt-preview15');
+      const btn = $('btn-toggle-prompt15');
+      if (box) box.hidden = !state.promptOpen;
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(state.promptOpen));
+        btn.textContent = state.promptOpen ? tr('收起预览', 'Hide preview') : tr('预览 Prompt', 'Preview');
+      }
+      return;
+    }
     const copyBtn = e.target.closest('[data-copy-dsh]');
     if (copyBtn) {
       e.stopPropagation();
@@ -3782,7 +4107,7 @@ function dashboard() {
             state.copiedKey = null;
             const liveBtn = $('btn-wb-copy-dsh');
             if (liveBtn && liveBtn.dataset.copyDsh === key) {
-              liveBtn.innerHTML = `${icon('copy')} ${tr('复制分析 Prompt', 'Copy Prompt')}`;
+              liveBtn.innerHTML = `${icon('copy')} ${tr('一键复制分析 Prompt', 'Copy Prompt')}`;
             }
           }
         }, 2600);

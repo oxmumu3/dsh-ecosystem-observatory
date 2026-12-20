@@ -1,27 +1,26 @@
-# DSH Ecosystem Observatory · V14 Design System
+# DSH Ecosystem Observatory · V15 Design System
 
-## Reading Order & 4-Chapter Editorial Storyline
+## Reading Order & Product Architecture
 
-1. **Unboxed Editorial Methodology Opening (`#hero-intro.hero-intro14`).**
-   - Sits directly on the warm `--canvas` paper without card borders so the page opens with calm visual breathing room rather than stacked boxes.
-   - Explains in plain language why raw catalog totals mislead (nearly half lack installable npm packages, mirror sync adds ~80 baseline pulls, and coarse categories mix unrelated tools) and presents the **3-Step Denoising Methodology** via four clickable reading chapters (`.story-rail14`: `STEP 01` → `STEP 02` → `STEP 03` → `STEP 04`).
+1. **Compact Editorial Opening & Single-Row Storyline Strip (`#hero-intro.is-compact15`).**
+   - Unboxed headline + 1-sentence methodology summary + single-row `.story-strip15` navigation chips (`01 单插件体检 → 02 真实规模 → 03 赛道红蓝海 → 04 0.3.x 兼容与权限`), keeping the plugin workbench **immediately visible above the fold** on both `1440×900` desktop and `390×844` mobile.
+   - Streamlined 52px sticky topbar (`Brand V15 + 宿主 Pill | 5 Nav Links | ★ 点 Star + 中/EN + Theme`), with snapshot date relocated into the opening meta line.
 
-2. **STEP 01 — Unified Single-Card Plugin Workbench (`#chapter-workbench`, `#plugin-workbench`).**
-   - **Eliminated the detached two-card split:** Both the plugin folder-tab switcher and the inline global search input (`#global-search-box`, `/` shortcut, `@scope/package`, `@owner` 1-click claim) live together on **one unified top control header (`.wb-switcher13`)** directly attached to `#plugin-workbench`.
-   - **Unsubscribed Sample Mode (`watchlist.length === 0`):** Left side displays **`示例体验`** + 4 connected cross-track folder tabs (`DSH Dot · 私人助理`, `mobile-plugin · 远程交办`, `usage-billing · 用量计费`, `发现好插件 · 选型发现`) + compact `换一个` shuffle button; right side of the exact same bar provides the inline search input to switch immediately to any of the `16,552` plugins.
-   - **Watched Portfolio Mode (`watchlist.length >= 1`):** Converts the same header into **`我的关注`** with 30-day portfolio totals, repository-deduplicated stars, connected watched tabs, and the inline search box on the top right.
-   - **Plain-Human Column Guides & Decluttered Two-Column Balance (`.split9`: `.downloads9` × `.near9`):** Both columns open with a concise `怎么看` beginner callout (`.col-guide14`). Left combines the 30-day dual-registry equation, daily npm release-context bars, and 3-scope percentile rank cards (with snapshot backfill notes tucked into expandable drawers); Right pairs AI-verified task tracks, README evidence, **By volume vs. Closest match** peers, and a calm 1-line collapsible **Boundary review (`.boundary12`)** disclosure.
+2. **STEP 01 — Unified Single-Card Plugin Workbench with Verdict Strip, Modal Compare, PNG Card & Direct Handoff (`#plugin-workbench`).**
+   - **Unified Header Bar (`.wb-switcher13`):** Sample/watched folder tabs on the left and inline global search (`/` shortcut, `@scope/package`, `@owner` claim) on the right of the exact same header strip.
+   - **3-Cell Deterministic Verdict Strip (`.verdict15`):** Zero-AI actionable summary right beneath the plugin title: Track position & ocean tier (`蓝海机会` / `供需均衡` / `巨头主导` / `红海拥挤`), Next milestone gap (`本类前 X% · 距 Top N 差 M 次`), and Delivery/0.3.x compatibility status.
+   - **Balanced Two-Column Evidence & Unified `.guide15` Micro-Labels:** Left combines dual-registry equation, daily npm release bars, and 3-scope percentile ranks; Right pairs AI-verified task tracks, README evidence, volume vs. relevance peers, and a calm 1-line collapsible **Boundary review**.
+   - **Zero-Jump Comparison Modal (`#panel10.is-wide15`):** Clicking `对比 →` opens a wide centered `<dialog>` without shifting page scroll position; supports changing peer and copying comparison permalink.
+   - **Always-Visible DSH Prompt Handoff (`.handoff15`) & 1-Click Share Card PNG (`导出名片`):** Direct copy button (`一键复制分析 Prompt`) + collapsible preview, and pure offline Canvas2D `1200×630` benchmark PNG export (`exportPluginCardPng15`) with zero external assets.
 
 3. **STEP 02 — True Four-Tier Population Funnel & 4-Month Trajectory (`#chapter-scale`).**
-   - Leads visually with the strictly monotonic **4-Tier Population Funnel (`#funnel-row`)**: `① GitHub 外围原始仓` (`40,946`) → `② 社区目录全量收录` (`16,552`) → `③ 官方索引标准 npm 包` (`8,685`) → `④ 跨过底噪有效活跃包` (`1,017` with `≥ 500` 30d mirror pulls).
-   - Follows with the 3-KPI takeaway strip (`#exec-strip`) and tucks the 6-bar GitHub star histogram into a 1-line collapsible drawer (`#star-drawer`) so secondary charts do not crowd first-time scanning, paired `20px` below with the 4-month growth trajectory (`#timeline`) and its plain-human reading guide.
+   - Leads visually with the monotonic **4-Tier Population Funnel (`40,946 → 16,552 → 8,685 → 1,017`)**, followed by the 3-KPI takeaway strip and a 1-line collapsible GitHub star histogram (`#star-drawer`). Shows a subtle read-only current metric pill instead of repeating the global switcher bar.
 
-4. **STEP 03 — Category Supply-Demand Gaps, Concentration & Explorer (`#chapter-supply`, `#macro9`).**
-   - Guides creators to check **two rulers together** (`下载占比 vs 包数占比` + `去前三均值`) via `.mx-guide14` callouts across `#supply`, `#lorenz`, and `#radar`, separating winner-take-all mirages from genuinely healthy categories.
+4. **STEP 03 — Red/Blue Ocean Quadrant Chart, AI Task Track Toggle & Concentration (`#chapter-supply`, `#macro9`).**
+   - Interactive log-scale **Red/Blue Ocean Quadrant SVG (`#mx-quadrant`)** plotting package count (X) vs. ex-top-3 mean (Y) sized by downloads, with **`目录类目 | AI 真实任务赛道`** toggle (`#mx-dim-seg`) and ocean-tier pills beside every row. Clicking any bubble or row drills straight into the Explorer table (`#radar`).
 
 5. **STEP 04 — Plain-Language Host 0.3.x Readiness & Permission Audit (`#chapter-health`, `#compat`, `#security`).**
-   - **Left (`#compat`):** Compares all `8,685` standard packages against the top `200` core packages across four plain-language states (`明确支持 0.3.x`, `开放旧版区间`, `旧版封顶 <0.3.0`, `未声明兼容范围`), paired with a 4-bin **Maintenance Freshness** grid.
-   - **Right (`#security`):** Defaults to **`常用宿主权限`** with human-readable bilingual capability names (`读取本地文件 fs-read`, `访问外部网络 network`, `执行终端命令 shell`, etc.), alongside **`高权限体检`** explaining each denoised static signal in plain language.
+   - Left compares `0.3.x` compatibility declarations across all standard packages vs. top 200 core packages plus 4-bin freshness; Right explains declared host permissions and denoised static signals in plain language.
 
 ## Visual, Performance & Engineering Tokens
 
