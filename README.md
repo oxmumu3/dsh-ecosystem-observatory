@@ -7,13 +7,12 @@
 
 This independent community observatory benchmarks DeepSeek Harness plugins using public catalog, npm, mirror, and repository documentation. It has no affiliation with DeepSeek. Search your own plugin by name, `@scope/package`, task, or `@owner`, or explore cross-track live samples starting with [DSH Dot](https://oxmumu3.github.io/dsh-ecosystem-observatory/?plugin=oxmumu3%2Fdsh-project-companion).
 
-## V12
+## V13
 
-- **Creator Command & Sample Explorer Stage**: Press `/` to search across all `16,552` catalog entries and `8,512` aligned npm packages, or claim an entire `@owner` portfolio locally in one click. First-time unsubscribed visits surface an explicit **Sample mode** switcher across 5 diverse tracks (`DSH Dot`, `dsh-mobile-plugin`, `dsh-ui-usage-billing`, `dsh-memory`, `发现好插件`) and a `Sample preview` badge that clears immediately when you pick a plugin or open a `?plugin=` deep link. Saved portfolios display each plugin's primary task pill, 30-day pulls, global top percentage, and stars.
-- **Aligned Two-Source 30-Day Telemetry**: Read **npm registry** and **third-party mirror** counts side by side over the exact same 30 UTC days, inspect the daily npm bar series with release-day markers and lifetime totals, or run an optional live public registry recheck for the active package. Switching the download source updates plugin ranks, portfolio totals, categories, concentration, author rankings, and tables together.
-- **Volume Leaders vs. Closest Task Peers**: Toggle peers between **By volume** (`按下载规模`) and **Closest match** (`按任务相关度`) to separate high-traffic category leaders from functionally closest competitors, or open any package for inline side-by-side comparison. Hosted share links preserve selection, source, task, and comparison state without triggering inference.
-- **Multi-Pass Boundary Contenders & Review Trail**: When early `Flash` and initial `Pro` passes matched the active task before strict main-README review assigned an adjacent track (for example `lemoncat7/dsh-partner` alongside `DSH Dot`), the peer panel discloses those boundary contenders, shows exact rank sensitivity if included, and adds a **Review trail** (`Flash → Initial Pro → Final`) row in side-by-side comparisons. Open **See evidence** to inspect original model decisions, README excerpts, and audit coverage, or use **Edit tracks** / **Manage local changes** to customize and export/import browser-local overrides.
-- **Progressive First-Paint Streaming**: Orders the compressed `obs-research` payload after the main client script so the topbar, search dock, and initial workbench shell render immediately on slow networks while preserving byte-identical single-file offline builds.
+- **Sub-Second Instant Load & Two-Stage Binary Streaming**: `docs/index.html` renders the complete interactive workbench, 4-tier funnel, timeline, and health panels at `0ms` from an embedded first-screen seed (`< 200 KB` gzipped HTML — ~40× lighter than inlining multi-megabyte Base64 blobs), then streams content-hashed `docs/assets/core-*.json.gz` (`~580 KB`) and `docs/assets/evidence-*.json.gz` in the background with browser caching. `dashboard-standalone.html` keeps 100% identical UI chrome with inline payloads for zero-network offline viewing.
+- **Attached Workbench Folder-Tab Switcher & Pure Search Bar**: Separates the top Creator Search card (`/` shortcut, `@scope/package`, `@owner` 1-click claim) from the specimen card below. Unsubscribed visits attach an integrated **`示例预览 · 点击切换`** folder-tab rail directly onto the top of the plugin workbench (`DSH Dot`, `dsh-mobile-plugin`, `usage-billing`, `dsh-memory`, `发现好插件`); watching plugins converts that same rail into **`我的关注`** portfolio tabs.
+- **Balanced Two-Column Specimen Workbench**: Combines the 30-day dual-registry equation (`npm registry + third-party mirror = combined`), daily npm release-context bars, and 3-scope ecosystem download ranks inside the left column opposite task tracks, README evidence, **By volume vs. Closest match** peers, and compact **Boundary contenders** sensitivity (`Flash → Initial Pro → Final` review trail) on the right.
+- **True Four-Tier Population Funnel & Plain-Language Health Audit**: Restores a strictly monotonic repository/package funnel (`40,946` GitHub topic repos → `16,552` community listings → `8,685` standard npm packages → `1,017` active packages with `≥ 500` 30d mirror pulls) beneath a 3-KPI summary strip, and pairs a 4-state `0.3.x` compatibility & maintenance freshness comparison with bilingual host permission coverage and denoised static privilege signals.
 
 ## Measurement
 
@@ -21,7 +20,7 @@ This independent community observatory benchmarks DeepSeek Harness plugins using
 2. Ranking requires the same start and end dates, a valid value for both feeds, and an exact combined total. Equal counts share rank. A package counts once by full npm name. Conflicting duplicates leave the sample. Ambiguous categories have no category rank. The top percentage divides rank by sample size.
 3. A registry can backfill after collection. The detail view identifies package rechecks and shows any difference from the snapshot. All rankings and head-to-head comparisons use the same catalog snapshot. A failed recheck may retain prior results only for the same dates. A missing value stays unknown.
 4. Product tracks describe the main user task. Phone handoff, messaging, and workspace access describe channels. Track ranks default to the primary task. Include secondary tracks to compare integrated add-ons. Click **See evidence** to inspect excerpts, how many higher-ranked packages were reviewed, and the effect of feature checks. Public descriptions can omit capabilities and reviews can still misclassify products.
-5. Star summaries default to unique repositories. Historical gaps stay visible. Host compatibility describes published version ranges. Runtime support needs a separate test. Older aggregate JSON fields remain for historical comparison and do not define the V12 ranks.
+5. Star summaries default to unique repositories. Historical gaps stay visible. Host compatibility describes published version ranges. Runtime support needs a separate test. Older aggregate JSON fields remain for historical comparison and do not define the V13 ranks.
 
 ## Local Usage
 
@@ -48,7 +47,7 @@ The reading experience is offline. Updating model judgments sends public documen
 ## Outputs
 
 - `dashboard-standalone.html` — Single-file offline dashboard (zero external CDN requests; open directly in a browser).
-- `docs/index.html` — Identical static build ready for GitHub Pages.
+- `docs/index.html` & `docs/assets/*.json.gz` — Instant-boot static web build with content-hashed binary streaming assets for GitHub Pages.
 - `docs/og-card.png` — `1200×630` social share preview card.
 - `reports/LATEST.md` & `reports/YYYY-MM-DD.md` — Concise daily ecosystem brief.
 - `data/daily/YYYY-MM-DD.json` — Lightweight daily aggregate snapshots (raw gzip archives stay outside git in `$DSH_OBS_ARCHIVE_DIR`, defaulting to `~/dsh-observatory-archive`).

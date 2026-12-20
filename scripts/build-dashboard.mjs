@@ -2,10 +2,11 @@ import { createTracks } from './lib/tracks.mjs';
 import { renderMacro } from './lib/macro.mjs';
 import { findPlugins, makeUniverse } from './lib/universe.mjs';
 import { verifyPackage, preferVerified } from './lib/verified.mjs';
-import { gunzipSync } from 'node:zlib';
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { PROJECT_ROOT, atomicWriteText, readJson } from './lib/utils.mjs';
+import { PROJECT_ROOT, atomicWriteBuffer, atomicWriteText, readJson } from './lib/utils.mjs';
 
 function safeEmbedJson(obj) {
   return JSON.stringify(obj)
@@ -16,9 +17,425 @@ function safeEmbedJson(obj) {
     .replace(/\u2029/g, '\\u2029');
 }
 
-function buildHtml(data, coordBase64, research, verification, css) {
+const SAMPLE_KEYS_13 = [
+  'oxmumu3/dsh-project-companion',
+  'wnluo/dsh-mobile-plugin',
+  'kenz1117/dsh-ui-usage-billing',
+  'furongjun-1999/dsh-memory',
+  'oxmumu3/dsh-plugin-finder',
+];
+
+function fmtYYMMDDNode(s) {
+  return s && s.length === 6 ? `20${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4, 6)}` : '';
+}
+
+function rankStatsNode(val, arr) {
+  const total = arr.length;
+  if (!total || val < 0 || !Number.isFinite(val)) return null;
+  let lo = 0,
+    hi = total;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (arr[mid] > val) lo = mid + 1;
+    else hi = mid;
+  }
+  const rank = lo + 1;
+  const topPct = Math.min(100, Math.max(0.1, Math.round((rank / total) * 1000) / 10));
+  return { rank, total, topPct };
+}
+
+function compileClientBundles(data, rawCoord, rawResearch, verification) {
+  const methods = ['pending', 'flash', 'pro'];
+  const sources = ['catalog', 'branch', 'root', 'version', 'npm', 'npm-version'];
+  const confs = ['low', 'medium', 'high'];
+  const statuses = ['ok', 'none', 'stale', 'missing', 'invalid'];
+  const taskKeys = Object.keys(rawResearch.tasks);
+  const tIdx = Object.fromEntries(taskKeys.map((k, i) => [k, i]));
+
+  const coreExtra = new Array(rawCoord.rows.length);
+  const evidenceRows = new Array(rawCoord.rows.length);
+  const items = [];
+  const byKey = new Map();
+
+  for (const [i, r] of rawCoord.rows.entries()) {
+    const [name, owner] = r;
+    const [dlNpm, status, lastDate, prof, ai] = rawResearch.extra[i];
+    const flags =
+      Math.max(0, methods.indexOf(ai.method)) |
+      (Math.max(0, sources.indexOf(ai.source)) << 2) |
+      (Math.max(0, confs.indexOf(ai.confidence)) << 5);
+    const cRow = [
+      dlNpm ?? -1,
+      Math.max(0, statuses.indexOf(status)),
+      flags,
+      (ai.tasks || []).map((k) => tIdx[k]),
+    ];
+    if (lastDate || prof.title || ai.flash || ai.firstPro) {
+      const ext = {};
+      if (lastDate) ext.d = lastDate;
+      if (prof.title) ext.t = prof.title;
+      if (ai.flash) ext.f = ai.flash.map((k) => tIdx[k]);
+      if (ai.firstPro) ext.p = ai.firstPro.map((k) => tIdx[k]);
+      cRow.push(ext);
+    }
+    coreExtra[i] = cRow;
+
+    let u = ai.url || '';
+    if (u.startsWith('https://raw.githubusercontent.com/')) u = '~g/' + u.slice(34);
+    else if (u.startsWith('https://github.com/')) u = '~h/' + u.slice(19);
+    const eRow = [
+      prof.desc || '',
+      prof.descEn || '',
+      ai.reason === '未提供可展示的说明' ? '' : ai.reason || '',
+      ai.evidenceLines || [],
+      ai.evidence || [],
+      u,
+    ];
+    if (ai.proof?.length || ai.phoneProof?.length) {
+      const pExt = {};
+      if (ai.proof?.length) pExt.pr = ai.proof;
+      if (ai.phoneProof?.length) pExt.ph = ai.phoneProof;
+      eRow.push(pExt);
+    }
+    evidenceRows[i] = eRow;
+
+    const npm = r[2] === '=' ? name : r[2] || '';
+    const key = (owner + '/' + name).toLowerCase();
+    const p = {
+      ...prof,
+      ai,
+      key,
+      name,
+      owner,
+      cat: rawCoord.cats[r[3]],
+      npm,
+      dlNpm,
+      status,
+      lastDate,
+      display: npm || name,
+      stars: r[4],
+      dlMirror: r[5],
+      dlRaw: r[6],
+      compat: rawCoord.compats[r[7]],
+      version: r[8],
+      added: fmtYYMMDDNode(r[9]),
+      engine: r[10],
+      pubDate: fmtYYMMDDNode(r[11]),
+      isMono: !!r[12],
+      url: r[13] || `https://github.com/${owner}/${name}`,
+      hist: r[14],
+    };
+    p.titleLower = (p.title || '').toLowerCase();
+    p.npmLower = npm.toLowerCase();
+    p.ownerLower = owner.toLowerCase();
+    p.nameLower = name.toLowerCase();
+    p.identity = [p.titleLower, p.npmLower, p.nameLower, p.ownerLower].join(' ');
+    items.push(p);
+    byKey.set(key, p);
+  }
+
+  const universe = makeUniverse(items);
+  const tracks = createTracks({ items, tasks: rawResearch.tasks, storage: null });
+  const { start, end } = data.meta.downloads_window;
+  const verifiedNode = (p) => {
+    const v = verification[p.npm];
+    return v && v.start === start && v.end === end ? v : null;
+  };
+  const checked = universe.filter((p) => verifiedNode(p)?.npm != null);
+  const gap = checked.filter((p) => p.dlNpm !== verifiedNode(p).npm);
+  const lastDayGap = gap.filter((p) => verifiedNode(p).npm - p.dlNpm === verifiedNode(p).day).length;
+
+  const metricKeys = ['dlNpm', 'dlMirror', 'dlRaw'];
+  const over500 = {};
+  const sum30d = {};
+  const top200Compat = {};
+  const compatKeys = ['explicit_03x', 'open_legacy', 'capped_below_03', 'undeclared', 'other_or_unparsed'];
+  const sortedGlobal = {};
+  const sortedOver500 = {};
+  for (const mk of metricKeys) {
+    over500[mk] = universe.filter((p) => p[mk] >= 500).length;
+    sum30d[mk] = universe.reduce((s, p) => s + p[mk], 0);
+    sortedGlobal[mk] = universe.map((p) => p[mk]).sort((a, b) => b - a);
+    sortedOver500[mk] = universe.filter((p) => p[mk] >= 500).map((p) => p[mk]).sort((a, b) => b - a);
+    const feat = [...universe].sort((a, b) => b[mk] - a[mk]).slice(0, 200);
+    const sub = { total: feat.length, pcts: {} };
+    for (const ck of compatKeys) {
+      sub[ck] = feat.filter((x) => x.compat === ck).length;
+      sub.pcts[ck] = feat.length ? (100 * sub[ck]) / feat.length : 0;
+    }
+    top200Compat[mk] = sub;
+  }
+
+  const seedKeys = new Set();
+  const views = {};
+  for (const sk of SAMPLE_KEYS_13) {
+    const p = byKey.get(sk);
+    if (!p) continue;
+    seedKeys.add(p.key);
+    const pView = { ranks: {}, samples: {} };
+    const catPeers = universe.filter((a) => !a.ambiguous && a.cat === p.cat);
+    const cuts = [0, 100, 500, 2000, 10000, Infinity];
+
+    for (const mk of metricKeys) {
+      const catSorted = catPeers.map((x) => x[mk]).sort((a, b) => b - a);
+      const buckets = [0, 1, 2, 3, 4].map((bi) =>
+        catPeers.filter((a) => a[mk] >= cuts[bi] && a[mk] < cuts[bi + 1]).length,
+      );
+      const points = [
+        ['25%', Math.ceil(0.25 * catSorted.length)],
+        ['10%', Math.ceil(0.1 * catSorted.length)],
+        ['3', 3],
+        ['1', 1],
+      ]
+        .filter(([, idx]) => idx <= catSorted.length)
+        .map(([l, idx]) => [l, catSorted[idx - 1]]);
+      pView.ranks[mk] = {
+        global: rankStatsNode(p[mk], sortedGlobal[mk]),
+        over500: p[mk] >= 500 ? rankStatsNode(p[mk], sortedOver500[mk]) : null,
+        cat: !p.ambiguous ? rankStatsNode(p[mk], catSorted) : null,
+        catTotal: catPeers.length,
+        buckets,
+        ladder: points,
+      };
+    }
+
+    const defaultTid = p.primary || p.tasks[0] || null;
+    const listedTasks = [defaultTid];
+    for (const tid of listedTasks) {
+      const tKey = tid || '_none';
+      pView.samples[tKey] = {};
+      const modes = tid ? (tracks.channel(tid) ? ['channel'] : [p.primary === tid ? 'primary' : 'all']) : ['all'];
+      for (const pref of modes) {
+        pView.samples[tKey][pref] = {};
+        for (const mk of metricKeys) {
+          const smp = tracks.sample({
+            source: p,
+            universe,
+            id: tid,
+            preference: pref === 'channel' ? null : pref,
+            metric: mk,
+          });
+          const volList = smp.list.map((x) => {
+            seedKeys.add(x.key);
+            return [x.key, x.rank];
+          });
+
+          // Relevance peers
+          const relList = [];
+          if (tid) {
+            const groupRows = universe
+              .filter((x) => (smp.mode === 'primary' ? x.primary === tid : x.tasks.includes(tid)))
+              .sort((a, b) => b[mk] - a[mk] || a.npm.localeCompare(b.npm));
+            const rankMap = new Map();
+            let rk = 0;
+            for (const [idx, row] of groupRows.entries()) {
+              if (!idx || groupRows[idx - 1][mk] !== row[mk]) rk = idx + 1;
+              rankMap.set(row.key, rk);
+            }
+            const seenKey = new Set([p.key]);
+            const seenNpm = new Set(p.npmLower ? [p.npmLower] : []);
+            for (const r of tracks.peers(p.key, tid)) {
+              const item = byKey.get(r.key);
+              if (!item || seenKey.has(item.key) || (item.npmLower && seenNpm.has(item.npmLower))) continue;
+              if (smp.mode === 'primary' && item.primary !== tid) continue;
+              seenKey.add(item.key);
+              if (item.npmLower) seenNpm.add(item.npmLower);
+              seedKeys.add(item.key);
+              relList.push([r.key, rankMap.get(item.key) || null]);
+            }
+            if (smp.mode === 'primary' && relList.length < 5) {
+              for (const item of groupRows) {
+                if (seenKey.has(item.key) || (item.npmLower && seenNpm.has(item.npmLower))) continue;
+                seenKey.add(item.key);
+                if (item.npmLower) seenNpm.add(item.npmLower);
+                seedKeys.add(item.key);
+                relList.push([item.key, rankMap.get(item.key) || null]);
+                if (relList.length === 5) break;
+              }
+            }
+          }
+
+          // Boundary contenders
+          let boundary = null;
+          if (tid) {
+            const inGroup = (q) => (smp.mode === 'primary' ? q.primary === tid : q.tasks.includes(tid));
+            const seenNpmB = new Set();
+            const consensus = [];
+            const proOnly = [];
+            for (const q of universe) {
+              if (q === p || inGroup(q)) continue;
+              if (q.npmLower && seenNpmB.has(q.npmLower)) continue;
+              const inFlash = Boolean(q.ai?.flash?.includes(tid));
+              const inFirstPro = Boolean(q.ai?.firstPro?.includes(tid));
+              if (inFlash && inFirstPro) {
+                consensus.push(q);
+                if (q.npmLower) seenNpmB.add(q.npmLower);
+              } else if (inFirstPro) {
+                proOnly.push(q);
+                if (q.npmLower) seenNpmB.add(q.npmLower);
+              }
+            }
+            const disputed = (consensus.length ? consensus : proOnly).sort((a, b) => b[mk] - a[mk]);
+            if (disputed.length) {
+              const higherDisputed = disputed.filter((q) => q[mk] > p[mk]);
+              const topKeys = disputed.slice(0, 6).map((q) => q.key);
+              const higherKeys = higherDisputed.slice(0, 4).map((q) => q.key);
+              const partnerHit = higherDisputed.find((q) => q.key === 'lemoncat7/dsh-partner');
+              if (partnerHit && !higherKeys.includes(partnerHit.key)) higherKeys.push(partnerHit.key);
+              for (const bk of [...topKeys, ...higherKeys]) seedKeys.add(bk);
+              boundary = {
+                total: disputed.length,
+                isConsensus: consensus.length > 0,
+                higherCount: higherDisputed.length,
+                rankWithHigher: smp.rank ? smp.rank.rank + higherDisputed.length : null,
+                topKeys,
+                higherKeys,
+              };
+            }
+          }
+
+          // Channel overlap
+          let overlapKeys = [];
+          let overlapTotal = 0;
+          const channel = p.tasks.find(tracks.channel);
+          if (smp.mode !== 'channel' && channel && tid && p.primary) {
+            const related = universe
+              .filter(
+                (q) =>
+                  q !== p &&
+                  q.tasks.includes(channel) &&
+                  (smp.mode === 'primary' ? q.primary === tid : q.tasks.includes(tid)),
+              )
+              .sort((a, b) => b[mk] - a[mk]);
+            overlapTotal = related.length;
+            overlapKeys = related.slice(0, 10).map((q) => {
+              seedKeys.add(q.key);
+              return q.key;
+            });
+          }
+
+          pView.samples[tKey][pref][mk] = {
+            id: smp.id,
+            mode: smp.mode,
+            rank: smp.rank,
+            primaryCount: smp.primaryCount,
+            allCount: smp.allCount,
+            group: smp.group,
+            pool: smp.pool,
+            higher: smp.higher,
+            volList,
+            relList,
+            boundary,
+            overlapTotal,
+            overlapKeys,
+          };
+        }
+      }
+    }
+    views[p.key] = pView;
+  }
+
+  const seedItems = {};
+  for (const sk of seedKeys) {
+    const p = byKey.get(sk);
+    if (!p) continue;
+    seedItems[sk] = {
+      key: p.key,
+      name: p.name,
+      owner: p.owner,
+      cat: p.cat,
+      npm: p.npm,
+      dlNpm: p.dlNpm,
+      status: p.status,
+      lastDate: p.lastDate,
+      display: p.display,
+      stars: p.stars,
+      dlMirror: p.dlMirror,
+      dlRaw: p.dlRaw,
+      compat: p.compat,
+      version: p.version,
+      added: p.added,
+      engine: p.engine,
+      pubDate: p.pubDate,
+      isMono: p.isMono,
+      url: p.url,
+      hist: p.hist,
+      ambiguous: Boolean(p.ambiguous),
+      title: p.title || '',
+      desc: p.desc || '',
+      descEn: p.descEn || '',
+      tasks: p.tasks,
+      primary: p.primary,
+      ai: {
+        tasks: p.ai.tasks,
+        method: p.ai.method,
+        source: p.ai.source,
+        confidence: p.ai.confidence,
+        reason: p.ai.reason,
+        evidenceLines: p.ai.evidenceLines,
+        evidence: p.ai.evidence,
+        url: p.ai.url,
+        ...(p.ai.flash ? { flash: p.ai.flash } : {}),
+        ...(p.ai.firstPro ? { firstPro: p.ai.firstPro } : {}),
+        ...(p.ai.proof ? { proof: p.ai.proof } : {}),
+        ...(p.ai.phoneProof ? { phoneProof: p.ai.phoneProof } : {}),
+      },
+    };
+  }
+
+  const boot = {
+    date: rawResearch.date,
+    dates: rawCoord.dates,
+    tasks: rawResearch.tasks,
+    counts: rawResearch.counts,
+    macro: {
+      universeTotal: universe.length,
+      npmRows: items.filter((p) => p.npm).length,
+      staleRows: items.filter((p) => p.npm && p.status === 'stale').length,
+      missingRows: items.filter((p) => p.status === 'missing').length,
+      checkedCount: checked.length,
+      gapCount: gap.length,
+      lastDayGap,
+      over500,
+      sum30d,
+      top200Compat,
+    },
+    items: seedItems,
+    views,
+  };
+
+  const coreJson = JSON.stringify({
+    coord: rawCoord,
+    date: rawResearch.date,
+    window: rawResearch.window,
+    taskKeys,
+    tasks: rawResearch.tasks,
+    counts: rawResearch.counts,
+    coreExtra,
+  });
+  const evidenceJson = JSON.stringify({
+    date: rawResearch.date,
+    rows: evidenceRows,
+  });
+  const coreGz = gzipSync(Buffer.from(coreJson, 'utf8'), { level: 9 });
+  const evidenceGz = gzipSync(Buffer.from(evidenceJson, 'utf8'), { level: 9 });
+  const coreHash = createHash('sha256').update(coreGz).digest('hex').slice(0, 10);
+  const evHash = createHash('sha256').update(evidenceGz).digest('hex').slice(0, 10);
+
+  return {
+    boot,
+    coreGz,
+    evidenceGz,
+    coreFile: `core-${coreHash}.json.gz`,
+    evidenceFile: `evidence-${evHash}.json.gz`,
+  };
+}
+
+function buildHtml(data, coordBase64, research, verification, css, { boot, assets = null } = {}) {
   const embedded = safeEmbedJson(data);
+  const bootEmbedded = safeEmbedJson(boot);
   const f = data.funnel;
+  const vis = data.visibility;
   const h = (s) =>
     String(s)
       .replace(/&/g, '&amp;')
@@ -29,6 +446,7 @@ function buildHtml(data, coordBase64, research, verification, css) {
     `DSH Ecosystem Observatory — ${f.community_total.toLocaleString('en-US')} community plugins, ${f.market_index_count.toLocaleString('en-US')} installable npm packages, ${f.host.stars.toLocaleString('en-US')} host stars. Snapshot ${data.meta.snapshot_date}.`,
   );
   const communityFmt = f.community_total.toLocaleString('en-US');
+  const univFmt = boot.macro.universeTotal.toLocaleString('en-US');
   const hostStarsK =
     f.host.stars >= 1000
       ? `${(f.host.stars / 1000).toFixed(1).replace(/\.0$/, '')}k`
@@ -42,23 +460,103 @@ function buildHtml(data, coordBase64, research, verification, css) {
     ['supply', '类目分布'],
     ['lorenz', '创作者与集中度'],
     ['radar', '插件排行'],
-    ['compat', '0.3.x 兼容'],
+    ['compat', '兼容与权限'],
   ]
     .map(([id, label]) => `<a href="#${id}">${label}</a>`)
     .join('');
+
+  const dotSeed = boot.items['oxmumu3/dsh-project-companion'];
+  const dotVer = verification[dotSeed?.npm];
+  const dotNpm = (dotVer?.npm ?? dotSeed?.dlNpm ?? 0).toLocaleString('en-US');
+  const dotMir = (dotVer?.mirror ?? dotSeed?.dlMirror ?? 0).toLocaleString('en-US');
+  const dotTot = ((dotVer?.npm ?? dotSeed?.dlNpm ?? 0) + (dotVer?.mirror ?? dotSeed?.dlMirror ?? 0)).toLocaleString('en-US');
+  const dotRk = boot.views['oxmumu3/dsh-project-companion']?.ranks?.dlNpm?.global;
+  const c31 = vis.cohorts.find((c) => c.id === '31-60d') || vis.cohorts[2];
+  const c60 = vis.cohorts.find((c) => c.id === '60d+') || vis.cohorts[3];
+  const ssrTabs = [
+    ['oxmumu3/dsh-project-companion', 'DSH Dot', '私人助理'],
+    ['wnluo/dsh-mobile-plugin', 'mobile-plugin', '远程交办'],
+    ['kenz1117/dsh-ui-usage-billing', 'usage-billing', '用量计费'],
+    ['furongjun-1999/dsh-memory', 'dsh-memory', '跨会话记忆'],
+    ['oxmumu3/dsh-plugin-finder', '发现好插件', '选型发现'],
+  ]
+    .map(
+      ([k, name, role], idx) =>
+        `<button type="button" class="wb-tab13${idx === 0 ? ' is-active' : ''}" data-sample-pick="${h(k)}" aria-pressed="${idx === 0}">${h(name)} <small>${h(role)}</small></button>`,
+    )
+    .join('');
+
+  const ssrWorkbench = `<div class="wb-switcher13">
+      <div class="wb-sample-grid13">
+        <span class="wb-mode-tag13"><span class="dot-mark"></span>示例预览</span>
+        <div class="wb-tabs13" role="group" aria-label="示例插件切换">${ssrTabs}</div>
+        <div class="wb-switcher-actions13">
+          <button type="button" id="btn-shuffle-sample" class="btn-ghost"><span class="act-txt13">随机换一款</span></button>
+          <button type="button" id="btn-focus-my-plugin" class="btn-soft-blue12" data-focus-search="1">搜我的插件 ↑</button>
+        </div>
+      </div>
+    </div>
+    <div class="title9">
+      <div class="product9">
+        <div class="row"><h2><a href="${h(dotSeed?.url || '#')}" target="_blank" rel="noopener noreferrer">DSH Dot · 随身参谋</a></h2><span class="muted9">★ ${h(dotSeed?.stars ?? 8)}</span><span class="sample-badge12">示例插件</span></div>
+        <div class="row sub9"><code>@oxmumu3/dsh-project-companion</code><span>v${h(dotSeed?.version || '')}</span><span>目录 · workflow</span><span class="pill-compat is-ok">声明 0.3.x</span></div>
+      </div>
+    </div>
+    <div class="split9">
+      <section class="downloads9">
+        <div class="between"><h3>近 30 天下载</h3></div>
+        <div class="formula">
+          <div class="measure9 primary9"><div>npm 官方源</div><strong>${h(dotNpm)}</strong><small>npmjs.org</small></div>
+          <span class="math9" aria-hidden="true">+</span>
+          <div class="measure9"><div>第三方镜像站</div><strong>${h(dotMir)}</strong><small>npmmirror.com</small></div>
+          <span class="math9" aria-hidden="true">=</span>
+          <div class="measure9"><div>两站合计</div><strong>${h(dotTot)}</strong><small>下载次数，未去重</small></div>
+        </div>
+        <section class="rank9">
+          <div class="between"><h3>生态下载排位</h3></div>
+          <div class="ranks9">
+            <div class="rankbox"><span>全部可比包</span><div class="rline"><b>前 ${h(dotRk?.topPct ?? 3.4)}%</b><span>#${h(dotRk?.rank ?? 286)} / ${h(univFmt)}</span></div></div>
+          </div>
+        </section>
+      </section>
+      <section class="near9">
+        <div class="between track-heading10"><h3>产品赛道 <span class="origin10">Pro 已复核</span></h3></div>
+        <div class="summary10"><div>${h(dotSeed?.ai?.evidence?.[0] || dotSeed?.desc || '')}</div></div>
+      </section>
+    </div>`;
+
+  const ssrFunnel = [
+    ['① GitHub 外围原始仓', f.github_topic_raw.toLocaleString('en-US'), '外围基数 100%', 'topic:dsh-plugin 话题检索总量，含未入库实验仓与模板空壳', 'tier tier-muted', 'var(--muted)'],
+    ['② 社区目录全量收录', communityFmt, `占外围 ${((100 * f.community_total) / f.github_topic_raw).toFixed(1)}%`, `plugins.json 全量条目：${f.has_npm_count.toLocaleString('en-US')} 款含 npm + ${f.github_only_count.toLocaleString('en-US')} 款仅 GitHub 仓`, 'tier', 'var(--signal-blue)'],
+    ['③ 官方索引标准 npm 包', f.market_index_count.toLocaleString('en-US'), `占社区 ${((100 * f.market_index_count) / f.community_total).toFixed(1)}%`, `index.json 标准可装包，其中 ${univFmt} 个具备双源同期可比记录`, 'tier', 'var(--signal-teal)'],
+    ['④ 跨过底噪有效活跃包', vis.effective_plugins_count.toLocaleString('en-US'), `占可测包 ${vis.effective_plugins_pct.toFixed(1)}%`, `30 天镜像下载 ≥ ${vis.threshold} 次（高于约 80 次镜像同步底噪）`, 'tier', 'var(--signal-green)'],
+  ]
+    .map(
+      ([label, val, badge, note, cls, col]) =>
+        `<div class="${cls}" style="--tier-color:${col}"><div class="tier-step13"><strong>${h(label)}</strong><span class="tier-badge13">${h(badge)}</span></div><div class="tier-num">${h(val)}</div><p class="note">${h(note)}</p></div>`,
+    )
+    .join('');
+
+  const ssrExec = `<div class="exec-kpi13"><span class="exec-kpi-label13">30 天总下载量 · npm 官方源</span><div class="exec-kpi-val13"><strong>${h(boot.macro.sum30d.dlNpm.toLocaleString('en-US'))}</strong><span>次请求</span></div><small>${h(univFmt)} 个双源同窗可比包累计下载（含版本更新与自动化拉取）</small></div>
+    <div class="exec-kpi13"><span class="exec-kpi-label13">新插件被看见率（上架 31–60 天）</span><div class="exec-kpi-val13"><strong>${h(c31.over_threshold_pct.toFixed(1))}%</strong><span>${h(c31.over_threshold.toLocaleString('en-US'))} / ${h(c31.total.toLocaleString('en-US'))} 款</span></div><small>30 天镜像下载跨过 500 次门槛的比例（上架满 60 天为 ${h(c60.over_threshold_pct.toFixed(1))}%）</small></div>
+    <div class="exec-kpi13"><span class="exec-kpi-label13">仓库去重与样本核验</span><div class="exec-kpi-val13"><strong>${h(f.unique_github_repos.toLocaleString('en-US'))}</strong><span>个独立仓库</span></div><small>已剥离 ${h(f.monorepo_entries.toLocaleString('en-US'))} 条单仓多包共享星标</small></div>`;
+
+  const payloadIslands = assets
+    ? `<script id="obs-data" type="application/json">${embedded}</script><script id="obs-boot" type="application/json">${bootEmbedded}</script><script id="obs-assets" type="application/json">${safeEmbedJson(assets)}</script><script id="obs-verified" type="application/json">${safeEmbedJson(verification)}</script>`
+    : `<script id="obs-data" type="application/json">${embedded}</script>\n<script id="obs-boot" type="application/json">${bootEmbedded}</script>\n<script id="obs-coord-gz" type="text/plain">${coordBase64}</script>\n<script id="obs-research" type="text/plain">${research}</script>\n<script id="obs-verified" type="application/json">${safeEmbedJson(verification)}</script>`;
 
   return `<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DSH 生态观测台 · V12</title>
-<!-- artifact-meta: local-v12 -->
+<title>DSH 生态观测台 · V13</title>
+<!-- artifact-meta: local-v13 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
-<meta property="og:title" content="DSH 生态观测台 · V12" />
+<meta property="og:title" content="DSH 生态观测台 · V13" />
 <meta property="og:description" content="${desc}" />
 <meta property="og:image" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/og-card.png" />
 <meta property="og:image:width" content="1200" />
@@ -480,7 +978,7 @@ ${css}
   <div class="brand-group">
     <div class="brand-mark">
       <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-      <span>DSH 生态观测台 <small class="edition11">V12</small></span>
+      <span>DSH 生态观测台 <small class="edition11">V13</small></span>
     </div>
     <div class="host-pill"><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer" title="${h(f.host.repo)}">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span></div>
   </div>
@@ -495,7 +993,7 @@ ${css}
       <div class="dock-copy">
         <span class="eyebrow12">插件创作者与生态对标台</span>
         <h1 class="dock-headline">搜你的插件，查双源下载与真实同任务对手</h1>
-        <p class="dock-sub">覆盖 ${h(communityFmt)} 款目录收录 · 支持产品名、@scope/包名 或 @GitHub 作者名一键认领</p>
+        <p class="dock-sub">覆盖 ${h(communityFmt)} 款目录收录与 ${h(univFmt)} 个同窗 npm 包 · 支持产品名、@scope/包名 或 @GitHub 作者名一键认领</p>
       </div>
       <div class="global-search" id="global-search-box">
         <div class="search-wrap">
@@ -506,15 +1004,12 @@ ${css}
         <div class="search-drop" id="global-search-drop" role="listbox" hidden></div>
       </div>
     </div>
-    <div class="watchlist-area" id="watchlist-area"></div>
   </section>
-  <section class="plugin-workbench card" id="plugin-workbench">
-    <div class="skeleton12" aria-busy="true"><div class="sk-line12 w40"></div><div class="sk-line12 w70"></div><div class="sk-grid12"><div class="sk-block12"></div><div class="sk-block12"></div></div><small>正在载入双源下载与同任务索引…</small></div>
-  </section>
+  <section class="plugin-workbench card" id="plugin-workbench">${ssrWorkbench}</section>
   <div class="macro-opener" id="macro-scale"></div>
   <section class="card macro-overview-card">
-    <section class="exec-strip" id="exec-strip"></section>
-    <section class="funnel" id="funnel-row"></section>
+    <section class="exec-strip exec-strip13" id="exec-strip">${ssrExec}</section>
+    <section class="funnel" id="funnel-row">${ssrFunnel}</section>
     <section class="star-strip between" id="star-strip"></section>
   </section>
   <section class="card panel" id="timeline"></section>
@@ -529,10 +1024,7 @@ ${css}
 </main>
 <dialog id="panel10" aria-labelledby="panel-title10"></dialog>
 <div id="tooltip" role="tooltip" hidden></div>
-<script id="obs-data" type="application/json">${embedded}</script>
-<script id="obs-coord-gz" type="text/plain">${coordBase64}</script>
-<script id="obs-research" type="text/plain">${research}</script>
-<script id="obs-verified" type="application/json">${safeEmbedJson(verification)}</script>
+${payloadIslands}
 <script>
 ${[createTracks, findPlugins, makeUniverse, verifyPackage, preferVerified, renderMacro].map((fn) => fn.toString()).join('\n')}
 (${dashboard.toString()})();
@@ -546,6 +1038,7 @@ ${[createTracks, findPlugins, makeUniverse, verifyPackage, preferVerified, rende
 function dashboard() {
   const $ = (id) => document.getElementById(id);
   const DATA = JSON.parse($('obs-data').textContent);
+  const BOOT = JSON.parse($('obs-boot').textContent);
   const { meta, funnel: f, timeline, creators, compatibility } = DATA;
   const state = {
     lang: 'zh',
@@ -559,15 +1052,15 @@ function dashboard() {
     day9: null,
     custom: false,
     metric: 'dlNpm',
-    security: 'flags',
+    security: 'caps',
     globalQuery: '',
     activeKey: null,
-    pendingKey: null,
+    pendingUrlKey: null,
     returnScrollY: null,
     copiedKey: null,
     sharedKey: null,
     wbviz: 'dist',
-    isSample: false,
+    isSample: true,
     peerSort: 'volume',
     dropOpen: false,
     dropIdx: 0,
@@ -800,7 +1293,7 @@ function dashboard() {
     ['supply', '类目分布', 'Categories'],
     ['lorenz', '创作者与集中度', 'Creators'],
     ['radar', '插件排行', 'Ranking'],
-    ['compat', '0.3.x 兼容', '0.3.x Compat'],
+    ['compat', '兼容与权限', 'Compat & Perms'],
   ];
   function updateNav() {
     if (innerWidth < 1080) return;
@@ -829,7 +1322,7 @@ function dashboard() {
     $('topbar-inner').innerHTML = `<div class="brand-group">
       <div class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V12</small></span>
+        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V13</small></span>
       </div>
       <div class="host-pill"><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span></div>
     </div>
@@ -900,15 +1393,15 @@ function dashboard() {
     const dock = $('creator-dock');
     if (!dock) return;
     const placeholder = tr('输入你的插件名、@scope/包名 或 @作者…', 'Your plugin, @scope/pkg, or @owner…');
-    const c = coord.counts;
-    const univLen = coord.universe?.length;
+    const c = coord.counts || BOOT.counts;
+    const univLen = coord.universe?.length || BOOT.macro.universeTotal;
     dock.innerHTML = `<div class="dock-row">
       <div class="dock-copy">
         <span class="eyebrow12">${tr('插件创作者与生态对标台', 'Creator & Peer Benchmark')}</span>
         <h1 class="dock-headline">${tr('搜你的插件，查双源下载与真实同任务对手', 'Search your plugin for verified pulls & true task peers')}</h1>
         <p class="dock-sub">${tr(
-          `覆盖 ${fmt(f.community_total)} 款目录收录${univLen ? `与 ${fmt(univLen)} 个同窗 npm 包` : ''} · 支持产品名、@scope/包名 或 @GitHub 作者名一键认领`,
-          `Covering ${fmt(f.community_total)} listings${univLen ? ` & ${fmt(univLen)} matched npm packages` : ''} · Claim by name, @scope/pkg, or @owner`,
+          `覆盖 ${fmt(f.community_total)} 款目录收录与 ${fmt(univLen)} 个同窗 npm 包 · 支持产品名、@scope/包名 或 @GitHub 作者名一键认领`,
+          `Covering ${fmt(f.community_total)} listings & ${fmt(univLen)} matched npm packages · Claim by name, @scope/pkg, or @owner`,
         )}${c?.pending ? `<span class="pending11"> · ${tr(`${fmt(c.pending)} 条待分析`, `${fmt(c.pending)} pending`)}</span>` : ''}</p>
       </div>
       <div class="global-search" id="global-search-box">
@@ -921,15 +1414,14 @@ function dashboard() {
         </div>
         <div class="search-drop" id="global-search-drop" role="listbox" ${state.dropOpen ? '' : 'hidden'}></div>
       </div>
-    </div>
-    <div class="watchlist-area" id="watchlist-area"></div>`;
+    </div>`;
     const input = $('global-search-input');
     if (state.custom) {
       input.setAttribute('aria-label', input.placeholder);
       const ey = dock.querySelector('.eyebrow12');
       if (ey) ey.hidden = true;
       dock.querySelector('h1').textContent = tr('为以下插件选择对比对象', 'Compare a plugin with');
-      dock.querySelector('p').textContent = named(getItem());
+      dock.querySelector('p').textContent = getItem() ? named(getItem()) : '';
     }
     input.value = state.globalQuery;
     input.oninput = (e) => {
@@ -948,7 +1440,6 @@ function dashboard() {
       $('global-kbd-hint').hidden = Boolean(state.globalQuery);
     };
     renderSearchDrop();
-    renderWatchlist();
   }
   function renderSearchDrop() {
     const drop = $('global-search-drop');
@@ -961,11 +1452,11 @@ function dashboard() {
     }
     drop.hidden = false;
     input?.setAttribute('aria-expanded', 'true');
-    if (coord.status !== 'ready') {
-      drop.innerHTML = `<div class="drop-empty">${tr('正在解压全量索引…', 'Decoding index…')}</div>`;
+    const qEmpty = !state.globalQuery.trim();
+    if (coord.status !== 'ready' && !qEmpty) {
+      drop.innerHTML = `<div class="drop-empty">${tr('正在载入 16,552 款全量检索索引…', 'Loading 16,552-plugin index…')}</div>`;
       return;
     }
-    const qEmpty = !state.globalQuery.trim();
     let results, author;
     if (qEmpty) {
       results = getSamplePool()
@@ -1079,20 +1570,23 @@ function dashboard() {
   }
 
   const stripBullet = (s) => String(s ?? '').replace(/^(?:[-*+•]|\d+\.)\s+/, '').trim();
-  const sampleDefs12 = () => [
-    ['oxmumu3/dsh-project-companion', tr('私人助理 · DSH Dot', 'Assistant · DSH Dot')],
-    ['wnluo/dsh-mobile-plugin', tr('远程头名 · dsh-mobile-plugin', 'Remote · dsh-mobile-plugin')],
-    ['kenz1117/dsh-ui-usage-billing', tr('用量计费 · usage-billing', 'Billing · usage-billing')],
-    ['furongjun-1999/dsh-memory', tr('记忆管理 · dsh-memory', 'Memory · dsh-memory')],
-    ['oxmumu3/dsh-plugin-finder', tr('插件发现 · 发现好插件', 'Discovery · Plugin Finder')],
+  const sampleDefs13 = () => [
+    ['oxmumu3/dsh-project-companion', tr('DSH Dot', 'DSH Dot'), tr('私人助理', 'Assistant')],
+    ['wnluo/dsh-mobile-plugin', 'mobile-plugin', tr('远程交办', 'Remote')],
+    ['kenz1117/dsh-ui-usage-billing', 'usage-billing', tr('用量计费', 'Billing')],
+    ['furongjun-1999/dsh-memory', 'dsh-memory', tr('跨会话记忆', 'Memory')],
+    ['oxmumu3/dsh-plugin-finder', tr('发现好插件', 'Plugin Finder'), tr('选型发现', 'Discovery')],
   ];
   function getSamplePool() {
-    return sampleDefs12()
+    return sampleDefs13()
       .map(([k]) => k)
       .filter((k) => coord.byKey.has(k));
   }
   function shuffleSampleKey(currentKey) {
-    const pool = coord.items.filter((p) => p.key !== currentKey && p.tasks.length && p.status === 'ok');
+    const pool =
+      coord.status === 'ready'
+        ? coord.items.filter((p) => p.key !== currentKey && p.tasks.length && p.status === 'ok')
+        : getSamplePool().filter((k) => k !== currentKey).map((k) => coord.byKey.get(k));
     return pool[Math.floor(Math.random() * pool.length)]?.key;
   }
   function searchCoord(query, limit) {
@@ -1102,67 +1596,131 @@ function dashboard() {
     return { results, author: owner?.length ? { owner: coord.items[owner[0]].owner, count: owner.length } : null };
   }
   function renderWatchlist() {
-    const area = $('watchlist-area');
-    if (!area) return;
-    if (coord.status !== 'ready') {
-      area.innerHTML = `<div class="sample-bar12"><div class="sample-lead12"><span class="sample-pill-status12"><span class="dot-mark"></span>${tr('正在载入样本索引…', 'Loading catalog index…')}</span></div></div>`;
-      return;
-    }
+    // Watchlist & sample switcher are now physically attached as the top rail of #plugin-workbench.
+  }
+  function workbenchSwitcher13(p) {
     const valid = coord.watchlist.map((k) => coord.byKey.get(k)).filter(Boolean);
+    const sampleList = sampleDefs13().filter(([k]) => coord.byKey.has(k));
+    const inSamples = sampleList.some(([k]) => k === p.key);
     if (!valid.length) {
-      const chips = sampleDefs12()
-        .filter(([k]) => coord.byKey.has(k))
-        .map(([k, label]) => {
-          const active = state.activeKey === k;
-          return `<button type="button" class="sample-chip12${active ? ' is-active' : ''}" data-sample-pick="${esc(k)}" aria-pressed="${active}">${esc(label)}</button>`;
+      const customLead = !inSamples
+        ? `<button type="button" class="wb-tab13 is-active" data-select-plugin="${esc(p.key)}" aria-pressed="true">${esc(named(p))} <small>${esc(p.primary ? taskName(p.primary) : p.cat)}</small></button>`
+        : '';
+      const tabs = sampleList
+        .map(([k, shortTitle, roleLabel]) => {
+          const active = p.key === k;
+          return `<button type="button" class="wb-tab13${active ? ' is-active' : ''}" data-sample-pick="${esc(k)}" aria-pressed="${active}">${esc(shortTitle)} <small>${esc(roleLabel)}</small></button>`;
         })
         .join('');
-      area.innerHTML = `<div class="sample-bar12">
-        <div class="sample-left12">
-          <span class="sample-pill-status12"><span class="dot-mark"></span>${tr('示例体验', 'Sample')}</span>
-          <div class="sample-chips12" role="group" aria-label="${esc(tr('示例插件切换', 'Sample plugin switcher'))}">${chips}</div>
-        </div>
-        <div class="sample-actions12">
-          <button type="button" id="btn-shuffle-sample" class="btn-ghost">${icon('shuffle')} ${tr('随机换一款', 'Shuffle')}</button>
-          <button type="button" id="btn-focus-my-plugin" class="btn-ghost" data-focus-search="1">${icon('search')} ${tr('搜我自己的插件', 'Find my plugin')}</button>
+      return `<div class="wb-switcher13">
+        <div class="wb-sample-grid13">
+          <span class="wb-mode-tag13"><span class="dot-mark"></span>${inSamples ? tr('示例预览', 'Samples') : tr('当前查看', 'Viewing')}</span>
+          <div class="wb-tabs13" role="group" aria-label="${esc(tr('示例插件切换', 'Sample plugin switcher'))}">${customLead}${tabs}</div>
+          <div class="wb-switcher-actions13">
+            <button type="button" id="btn-shuffle-sample" class="btn-ghost" title="${esc(tr('随机换一款', 'Shuffle'))}">${icon('shuffle')} <span class="act-txt13">${tr('随机换一款', 'Shuffle')}</span></button>
+            <button type="button" id="btn-focus-my-plugin" class="btn-soft-blue12" data-focus-search="1">${icon('search')} ${tr('搜我的插件 ↑', 'My plugin ↑')}</button>
+          </div>
         </div>
       </div>`;
-      return;
     }
-    const rows = valid.filter((p) => comparable(p));
-    const names = new Map(rows.map((p) => [p.npmLower, p]));
-    const sum = [...names.values()].reduce((s, p) => s + p[state.metric], 0);
-    const repos = new Map(valid.map((p) => [p.url.split('#')[0].split('/tree/')[0], p.stars]));
-    const gSorted = coord.universe.map((x) => x[state.metric]).sort((a, b) => b - a);
-    const previewCap = 8;
-    area.innerHTML = `<div class="portfolio-rollup"><div class="rollup-stats"><b>${tr('已关注', 'Watching')} ${valid.length}</b>
-      <span>${metricName()} · ${tr('30 天快照', '30d snapshot')} <b>${names.size ? fmt(sum) : '—'}</b> (${names.size} ${tr('包', 'packages')})</span><span>★ ${fmt([...repos.values()].reduce((a, b) => a + b, 0))}</span></div>
-      <div class="row" style="gap:4px">
-        <button type="button" class="btn-soft-blue12" data-focus-search="1">+ ${tr('添加插件', 'Add plugin')}</button>
-        <button type="button" id="btn-shuffle-sample" class="btn-ghost">${icon('shuffle')} ${tr('随机逛全网', 'Explore random')}</button>
-        <button type="button" class="btn-ghost" id="btn-clear-watch">${tr('清空关注', 'Clear list')}</button>
-      </div></div>
-      <div class="watch-grid">${valid
-        .slice(0, state.watchExpanded ? 24 : previewCap)
-        .map((p) => {
-          const isComp = comparable(p);
-          const gRank = isComp ? rankStats(p[state.metric], gSorted) : null;
-          const trackLabel = p.primary ? taskName(p.primary) : p.cat;
-          return `<article class="watch-tile${p.key === state.activeKey ? ' is-selected' : ''}" tabindex="0" data-select-plugin="${esc(p.key)}">
-            <div class="watch-tile-top"><b class="watch-tile-name">${esc(named(p))}</b><button type="button" class="watch-unpin" data-watch-key="${esc(p.key)}" aria-label="${tr('取消关注', 'Unwatch')}">${icon('close')}</button></div>
-            <div class="watch-task-pill12">${esc(trackLabel)}</div>
-            <div class="watch-tile-nums"><span>${isComp ? `${fmt(p[state.metric])} ${tr('次', '')}` : ghOnly()}${gRank ? ` · <em>Top ${gRank.topPct}%</em>` : ''}</span><span>★ ${fmt(p.stars)}</span></div>
-          </article>`;
-        })
-        .join('')}</div>
-      ${valid.length > previewCap ? `<div class="watch-expand-bar"><button id="btn-toggle-watch-expand" class="watch-expand-btn">${state.watchExpanded ? `${icon('arrowUp')} ${tr(`收起至前 ${previewCap} 款`, `Show top ${previewCap}`)}` : `${icon('arrowDown')} ${tr(`展开全部 ${valid.length} 款`, `Show all ${valid.length}`)}`}</button></div>` : ''}`;
+    const rows = valid.filter((w) => comparable(w));
+    const names = new Map(rows.map((w) => [w.npmLower, w]));
+    const sum = [...names.values()].reduce((s, w) => s + w[state.metric], 0);
+    const repos = new Map(valid.map((w) => [w.url.split('#')[0].split('/tree/')[0], w.stars]));
+    const starSum = [...repos.values()].reduce((a, b) => a + b, 0);
+    const gSorted = coord.universe?.length ? coord.universe.map((x) => x[state.metric]).sort((a, b) => b - a) : null;
+    const activeWatched = valid.some((w) => w.key === p.key);
+    const tempLead = !activeWatched
+      ? `<button type="button" class="wb-tab13 is-active" data-select-plugin="${esc(p.key)}" aria-pressed="true">${esc(named(p))} <small>${tr('当前查看', 'Viewing')}</small></button>`
+      : '';
+    const watchTabs = valid
+      .slice(0, state.watchExpanded ? MAX_WATCH : 10)
+      .map((w) => {
+        const active = w.key === p.key;
+        const gRank =
+          comparable(w) && gSorted
+            ? rankStats(w[state.metric], gSorted)
+            : BOOT.views[w.key]?.ranks?.[state.metric]?.global || null;
+        return `<button type="button" class="wb-tab13${active ? ' is-active' : ''}" data-select-plugin="${esc(w.key)}" aria-pressed="${active}">
+          <span>${esc(named(w))}</span>
+          ${gRank ? `<em>Top ${gRank.topPct}%</em>` : `<small>${esc(w.primary ? taskName(w.primary) : w.cat)}</small>`}
+          <span class="wb-tab-close13" data-watch-key="${esc(w.key)}" title="${esc(tr('取消关注', 'Unwatch'))}">×</span>
+        </button>`;
+      })
+      .join('');
+    return `<div class="wb-switcher13">
+      <div class="wb-switcher-top13">
+        <div class="wb-rollup-meta13">
+          <span class="wb-mode-tag13 is-watch" style="margin:0"><span class="dot-mark"></span>${tr(`我的关注 · ${valid.length}`, `Watching · ${valid.length}`)}</span>
+          <span>${metricName()} ${tr('30 天合计', '30d total')} <b>${names.size ? fmt(sum) : '—'}</b></span>
+          <span>★ <b>${fmt(starSum)}</b></span>
+        </div>
+        <div class="row" style="gap:4px">
+          <button type="button" class="btn-soft-blue12" data-focus-search="1">+ ${tr('添加插件', 'Add plugin')}</button>
+          <button type="button" id="btn-shuffle-sample" class="btn-ghost">${icon('shuffle')} ${tr('随机逛', 'Explore')}</button>
+          <button type="button" class="btn-ghost" id="btn-clear-watch">${tr('清空', 'Clear')}</button>
+        </div>
+      </div>
+      <div class="row" style="gap:6px">
+        <div class="wb-tabs13" style="flex:1 1 auto" role="group" aria-label="${esc(tr('已关注插件切换', 'Watched plugins'))}">${tempLead}${watchTabs}</div>
+        ${valid.length > 10 ? `<button type="button" id="btn-toggle-watch-expand" class="btn-ghost" style="margin-bottom:5px">${state.watchExpanded ? tr('收起', 'Less') : `+${valid.length - 10}`}</button>` : ''}
+      </div>
+    </div>`;
   }
   function updateWorkbenchWatchButtons() {
     renderPluginWorkbench();
   }
   function forTask(p) {
     const id = p.tasks.includes(state.task) ? state.task : p.primary || p.tasks[0];
-    return tracks.sample({ source: p, universe: coord.universe, id, preference: state.trackScope, metric: state.metric });
+    if (coord.status !== 'ready' && BOOT.views[p.key]) {
+      const tKey = id || '_none';
+      const isChan = id && tracks.channel(id);
+      const mode = isChan
+        ? 'channel'
+        : state.trackScope === 'primary' || state.trackScope === 'all'
+          ? state.trackScope
+          : p.primary === id
+            ? 'primary'
+            : 'all';
+      const pre = BOOT.views[p.key].samples?.[tKey]?.[mode]?.[state.metric];
+      if (pre) {
+        const quoteOf = (item) => {
+          const idx = id ? (item.ai?.tasks?.indexOf(id) ?? -1) : -1;
+          const q = idx >= 0 && item.ai?.evidence?.[idx];
+          return typeof q === 'string' && q ? q : item.desc || item.descEn || '';
+        };
+        return {
+          ...pre,
+          list: pre.volList
+            .map(([rKey, rk]) => {
+              const item = coord.byKey.get(rKey);
+              if (!item) return null;
+              const q = quoteOf(item);
+              return { key: rKey, rank: rk, item, reason: q, en: q };
+            })
+            .filter(Boolean),
+          bootRelList: pre.relList
+            .map(([rKey, rk]) => {
+              const item = coord.byKey.get(rKey);
+              if (!item) return null;
+              const q = quoteOf(item);
+              return {
+                key: rKey,
+                rank: rk,
+                item,
+                reason: q,
+                en: q,
+                matchTag: rk ? `#${fmt(rk)}` : tr('相近', 'Sim'),
+              };
+            })
+            .filter(Boolean),
+          bootBoundary: pre.boundary,
+          bootOverlapKeys: pre.overlapKeys,
+          bootOverlapTotal: pre.overlapTotal,
+        };
+      }
+    }
+    return tracks.sample({ source: p, universe: coord.universe || [], id, preference: state.trackScope, metric: state.metric });
   }
   function buildDshPrompt(p, sample = forTask(p)) {
     const { id, list, mode, rank } = sample;
@@ -1248,11 +1806,16 @@ function dashboard() {
           : ''
       }
       ${problem.has(p.key) ? `<div class="warning9" role="status">${tr('部分来源未返回完整数据。可用的旧记录已保留。', 'Some checks failed. Previous valid data retained.')}</div>` : ''}
-      ${dayChart(v) || `<p class="noSeries">${fallback}</p>`}
-      <div class="history9">${snapshotDetails(p)}<details class="method9"><summary>${tr('两站会重复计数吗？', 'Can downloads overlap?')}</summary>
-      <p>${tr('有可能。两站各自记录请求。第三方镜像站只是另一个下载入口，不比 npm 官方源更权威。同一个人从官方源安装，再从镜像站更新，两边就各记一次。自动构建和镜像回源也可能计入。两站没有提供跨站去重数据，不能从合计推算人数。', 'Each registry counts requests separately. Updates, builds and cache fills may count. Users can appear in both sources.')}</p>
-      <p>${tr('趋势和累计只看 npm 官方源。发版日的差异不等于自动流量。', 'Trend and lifetime use npm only. Differences on release days do not quantify automated activity.')}${v?.first ? ` ${v.first} – ${end}` : ''}</p>
-      ${canCheck ? `<div class="row">${link(`https://api.npmjs.org/downloads/range/${start}:${end}/${repo}`, 'npmjs.org')}${link(`https://registry.npmmirror.com/downloads/point/${start}:${end}/${repo}`, 'npmmirror.com')}<small>${v?.checkedAt ? `${tr('核对于', 'Checked')} ${esc(v.checkedAt.slice(0, 16).replace('T', ' '))} UTC` : tr('手动核对将向两站查询此公开包名。', 'Verification sends this public package name to the registries.')}</small></div>` : ''}</details></div>`;
+      ${dayChart(v) || `<p class="noSeries">${fallback}</p>`}`;
+  }
+  function downloadFootnotes13(p) {
+    const { v } = figures(p);
+    const canCheck = Boolean(p.npm);
+    const repo = encodeURIComponent(p.npm || '');
+    return `${snapshotDetails(p)}<details class="method9"><summary>${tr('双源口径与重复计数说明', 'Dual-source methodology')}</summary>
+      <p>${tr('两站各自记录请求。第三方镜像站只是另一个下载入口，不比 npm 官方源更权威。同一个人从官方源安装、再从镜像站更新，两边各记一次；自动构建和镜像回源也可能计入，不能从合计推算独立人数。', 'Each registry counts requests separately. Updates, builds and cache fills may count. Users can appear in both sources.')}</p>
+      <p>${tr('每日趋势和累计只看 npm 官方源。发版日的差异不等于自动流量。', 'Trend and lifetime use npm only. Differences on release days do not quantify automated activity.')}${v?.first ? ` ${v.first} – ${end}` : ''}</p>
+      ${canCheck ? `<div class="row">${link(`https://api.npmjs.org/downloads/range/${start}:${end}/${repo}`, 'npmjs.org')}${link(`https://registry.npmmirror.com/downloads/point/${start}:${end}/${repo}`, 'npmmirror.com')}<small>${v?.checkedAt ? `${tr('核对于', 'Checked')} ${esc(v.checkedAt.slice(0, 16).replace('T', ' '))} UTC` : tr('手动核对将向两站查询此公开包名。', 'Verification sends this public package name to the registries.')}</small></div>` : ''}</details>`;
   }
   function tracksText(ids) {
     return ids.map(taskName).join('  /  ') || tr('暂无分类', 'Unclassified');
@@ -1301,30 +1864,51 @@ function dashboard() {
   }
   function boundaryContenders12(p, sample) {
     const { id, mode } = sample;
-    if (!id || !coord.universe?.length) return '';
-    const inGroup = (q) => (mode === 'primary' ? q.primary === id : q.tasks.includes(id));
-    const seenNpm = new Set();
-    const consensus = [];
-    const proOnly = [];
-    for (const q of coord.universe) {
-      if (q === p || inGroup(q)) continue;
-      if (q.npmLower && seenNpm.has(q.npmLower)) continue;
-      const inFlash = Boolean(q.ai?.flash?.includes(id));
-      const inFirstPro = Boolean(q.ai?.firstPro?.includes(id));
-      if (inFlash && inFirstPro) {
-        consensus.push(q);
-        if (q.npmLower) seenNpm.add(q.npmLower);
-      } else if (inFirstPro) {
-        proOnly.push(q);
-        if (q.npmLower) seenNpm.add(q.npmLower);
+    if (!id) return '';
+    let disputed = [];
+    let isConsensus = false;
+    let higherDisputed = [];
+    let totalDisputed = 0;
+    let rankWithHigher = null;
+
+    if (coord.status !== 'ready' && sample.bootBoundary) {
+      const bb = sample.bootBoundary;
+      totalDisputed = bb.total;
+      isConsensus = bb.isConsensus;
+      disputed = bb.topKeys.map((k) => coord.byKey.get(k)).filter(Boolean);
+      higherDisputed = bb.higherKeys.map((k) => coord.byKey.get(k)).filter(Boolean);
+      rankWithHigher = bb.rankWithHigher;
+    } else {
+      if (!coord.universe?.length) return '';
+      const inGroup = (q) => (mode === 'primary' ? q.primary === id : q.tasks.includes(id));
+      const seenNpm = new Set();
+      const consensus = [];
+      const proOnly = [];
+      for (const q of coord.universe) {
+        if (q === p || inGroup(q)) continue;
+        if (q.npmLower && seenNpm.has(q.npmLower)) continue;
+        const inFlash = Boolean(q.ai?.flash?.includes(id));
+        const inFirstPro = Boolean(q.ai?.firstPro?.includes(id));
+        if (inFlash && inFirstPro) {
+          consensus.push(q);
+          if (q.npmLower) seenNpm.add(q.npmLower);
+        } else if (inFirstPro) {
+          proOnly.push(q);
+          if (q.npmLower) seenNpm.add(q.npmLower);
+        }
       }
+      const allDisputed = (consensus.length ? consensus : proOnly).sort((a, b) => b[state.metric] - a[state.metric]);
+      if (!allDisputed.length) return '';
+      totalDisputed = allDisputed.length;
+      isConsensus = consensus.length > 0;
+      const allHigher = comparable(p) ? allDisputed.filter((q) => q[state.metric] > p[state.metric]) : [];
+      higherDisputed = allHigher;
+      rankWithHigher = sample.rank ? sample.rank.rank + allHigher.length : null;
+      disputed = allDisputed.slice(0, 6);
     }
-    const disputed = (consensus.length ? consensus : proOnly).sort((a, b) => b[state.metric] - a[state.metric]);
-    if (!disputed.length) return '';
-    const isConsensus = consensus.length > 0;
-    const higherDisputed = comparable(p) ? disputed.filter((q) => q[state.metric] > p[state.metric]) : [];
-    const rankWithHigher = sample.rank ? sample.rank.rank + higherDisputed.length : null;
-    const openByCompare = disputed.some((q) => q.key === state.compare);
+
+    if (!totalDisputed) return '';
+    const openByCompare = disputed.some((q) => q.key === state.compare) || higherDisputed.some((q) => q.key === state.compare);
     const listHtml = disputed
       .slice(0, 6)
       .map((q) => {
@@ -1343,31 +1927,29 @@ function dashboard() {
       const leadBtns = featured
         .map((q) => {
           const active = state.compare === q.key;
-          return `<button type="button" class="boundary-cmp12" data-compare9="${esc(q.key)}" aria-pressed="${active}">${active ? tr('收起对比', 'Close') : tr(`并排对比 ${named(q)}`, `Compare ${named(q)}`)} ${icon(active ? 'arrowUp' : 'arrow')}</button>`;
+          return `<button type="button" class="boundary-cmp12" data-compare9="${esc(q.key)}" aria-pressed="${active}">${active ? tr('收起对比', 'Close') : `${esc(named(q))} (${fmt(q[state.metric])})`} ${icon(active ? 'arrowUp' : 'arrow')}</button>`;
         })
         .join('');
       const passDesc = isConsensus
-        ? tr(`在 Flash 与 Pro 初核均判入「${taskName(id)}」`, `matched "${taskName(id)}" in both Flash & Pro first pass`)
-        : tr(`在 Pro 初核判入「${taskName(id)}」`, `matched "${taskName(id)}" in Pro first pass`);
-      const leadLine = featured
-        .map((q) => `<b>${esc(named(q))}</b>（${fmt(q[state.metric])} ${tr('次', 'pulls')} → ${esc(tracksText(q.ai?.tasks || q.tasks))}）`)
-        .join('、');
+        ? tr(`初判曾归入「${taskName(id)}」，严格复核按主 README 改归其他主赛道。`, `Matched "${taskName(id)}" in initial passes, reclassified per primary README on strict review.`)
+        : tr(`Pro 初核曾判入「${taskName(id)}」，严格复核按主 README 改归其他主赛道。`, `Matched "${taskName(id)}" in first Pro pass, reclassified per primary README.`);
+      const higherCountNum = sample.bootBoundary ? sample.bootBoundary.higherCount : higherDisputed.length;
       return `<div class="boundary12 has-higher">
         <div class="boundary-head12">
-          <strong>${tr(`边界复核候选（${disputed.length} 款）`, `Boundary contenders (${disputed.length})`)}</strong>
-          ${rankWithHigher ? `<span class="boundary-sens12">${tr('含高量候选', 'If included')} <b>#${rankWithHigher} / ${fmt(sample.group.total + higherDisputed.length)}</b></span>` : ''}
+          <strong>${tr(`边界复核候选（${totalDisputed} 款）`, `Boundary contenders (${totalDisputed})`)}</strong>
+          ${rankWithHigher ? `<span class="boundary-sens12">${tr('若纳入高量候选', 'If included')} <b>#${rankWithHigher} / ${fmt(sample.group.total + higherCountNum)}</b></span>` : ''}
         </div>
-        <p>${leadLine} ${passDesc}，${tr('严格复核按主 README 改归上列赛道。', 'reclassified per primary README on strict review.')}</p>
-        <div class="boundary-actions12">${leadBtns}</div>
+        <div class="boundary-actions12"><small>${tr('一键对比：', 'Compare:')}</small>${leadBtns}</div>
         <details class="more9 boundary-list12"${openByCompare ? ' open' : ''}>
-          <summary>${tr(`展开 ${Math.min(disputed.length, 6)} 款边界候选与出处`, `Inspect ${Math.min(disputed.length, 6)} contenders & sources`)}</summary>
+          <summary>${tr(`展开 ${Math.min(totalDisputed, 6)} 款边界候选与改判说明`, `Inspect ${Math.min(totalDisputed, 6)} contenders & notes`)}</summary>
+          <p class="boundary-note13">${esc(passDesc)}</p>
           ${listHtml}
         </details>
       </div>`;
     }
     return `<div class="boundary12">
       <details class="more9 boundary-list12"${openByCompare ? ' open' : ''}>
-        <summary>${tr(`边界复核候选（${disputed.length} 款 · 当前名次不受影响）`, `Boundary contenders (${disputed.length} · rank unaffected)`)}</summary>
+        <summary>${tr(`边界复核候选（${totalDisputed} 款 · 当前名次不受影响）`, `Boundary contenders (${totalDisputed} · rank unaffected)`)}</summary>
         ${listHtml}
       </details>
     </div>`;
@@ -1393,10 +1975,19 @@ function dashboard() {
     const {id,mode}=sample;
     const channel=p.tasks.find(tracks.channel);
     if(mode==='channel'||!channel||!id||!p.primary)return '';
-    const related=coord.universe.filter(q=>q!==p&&q.tasks.includes(channel)&&(mode==='primary'?q.primary===id:q.tasks.includes(id))).sort((a,b)=>b[state.metric]-a[state.metric]);
-    if(!related.length)return '';
-    return `<details class="more9 touch11" ${related.some(q=>q.key===state.compare)?'open':''}><summary>${esc(taskName(id))} × ${esc(taskName(channel))} · ${tr('另有','Also')} ${related.length} ${tr('款','matches')}</summary>
-    ${related.slice(0,10).map(q=>`<div class="change11"><div><strong>${esc(named(q))}</strong><small>${esc(q.ai.reason||q.desc)}</small></div><b>${fmt(q[state.metric])}</b><button class="compare9" data-compare9="${esc(q.key)}">${tr(state.compare===q.key?'收起':'对比',state.compare===q.key?'Close':'Compare')}</button></div>`).join('')}</details>`;
+    let related = [];
+    let totalCount = 0;
+    if (coord.status !== 'ready' && sample.bootOverlapKeys) {
+      related = sample.bootOverlapKeys.map((k) => coord.byKey.get(k)).filter(Boolean);
+      totalCount = sample.bootOverlapTotal || related.length;
+    } else if (coord.universe?.length) {
+      const allRel = coord.universe.filter(q=>q!==p&&q.tasks.includes(channel)&&(mode==='primary'?q.primary===id:q.tasks.includes(id))).sort((a,b)=>b[state.metric]-a[state.metric]);
+      totalCount = allRel.length;
+      related = allRel.slice(0, 10);
+    }
+    if(!totalCount)return '';
+    return `<details class="more9 touch11" ${related.some(q=>q.key===state.compare)?'open':''}><summary>${esc(taskName(id))} × ${esc(taskName(channel))} · ${tr('另有','Also')} ${totalCount} ${tr('款','matches')}</summary>
+    ${related.map(q=>`<div class="change11"><div><strong>${esc(named(q))}</strong><small>${esc(q.ai.reason||q.desc)}</small></div><b>${fmt(q[state.metric])}</b><button class="compare9" data-compare9="${esc(q.key)}">${tr(state.compare===q.key?'收起':'对比',state.compare===q.key?'Close':'Compare')}</button></div>`).join('')}</details>`;
   }
   function neighbors(p, sample) {
     const { id, list, mode, group, rank, higher, primaryCount, allCount } = sample;
@@ -1425,40 +2016,44 @@ function dashboard() {
       ${gap ? `<button class="gap11 ${higher.pending ? 'pending11' : ''}" data-proof10="coverage">${gap} ${icon('arrow')}</button>` : ''}` : '';
     let activeList = list;
     if (state.peerSort === 'relevance' && id) {
-      const groupRows = coord.universe
-        .filter((x) => (mode === 'primary' ? x.primary === id : x.tasks.includes(id)))
-        .sort((a, b) => b[state.metric] - a[state.metric] || a.npm.localeCompare(b.npm));
-      const rankMap = new Map();
-      let rk = 0;
-      for (const [idx, row] of groupRows.entries()) {
-        if (!idx || groupRows[idx - 1][state.metric] !== row[state.metric]) rk = idx + 1;
-        rankMap.set(row.key, rk);
-      }
-      const seenKey = new Set([p.key]);
-      const seenNpm = new Set(p.npmLower ? [p.npmLower] : []);
-      const mapped = [];
-      for (const r of tracks.peers(p.key, id)) {
-        const item = coord.byKey.get(r.key);
-        if (!item || seenKey.has(item.key) || (item.npmLower && seenNpm.has(item.npmLower))) continue;
-        if (mode === 'primary' && item.primary !== id) continue;
-        seenKey.add(item.key);
-        if (item.npmLower) seenNpm.add(item.npmLower);
-        const itemRank = rankMap.get(item.key) || null;
-        mapped.push({ key: r.key, reason: r.reason, en: r.en, item, rank: itemRank, matchTag: itemRank ? `#${fmt(itemRank)}` : tr('相近', 'Sim') });
-      }
-      if (mode === 'primary' && mapped.length < 5) {
-        for (const item of groupRows) {
-          if (seenKey.has(item.key) || (item.npmLower && seenNpm.has(item.npmLower))) continue;
+      if (coord.status !== 'ready' && sample.bootRelList) {
+        activeList = sample.bootRelList;
+      } else if (coord.universe?.length) {
+        const groupRows = coord.universe
+          .filter((x) => (mode === 'primary' ? x.primary === id : x.tasks.includes(id)))
+          .sort((a, b) => b[state.metric] - a[state.metric] || a.npm.localeCompare(b.npm));
+        const rankMap = new Map();
+        let rk = 0;
+        for (const [idx, row] of groupRows.entries()) {
+          if (!idx || groupRows[idx - 1][state.metric] !== row[state.metric]) rk = idx + 1;
+          rankMap.set(row.key, rk);
+        }
+        const seenKey = new Set([p.key]);
+        const seenNpm = new Set(p.npmLower ? [p.npmLower] : []);
+        const mapped = [];
+        for (const r of tracks.peers(p.key, id)) {
+          const item = coord.byKey.get(r.key);
+          if (!item || seenKey.has(item.key) || (item.npmLower && seenNpm.has(item.npmLower))) continue;
+          if (mode === 'primary' && item.primary !== id) continue;
           seenKey.add(item.key);
           if (item.npmLower) seenNpm.add(item.npmLower);
           const itemRank = rankMap.get(item.key) || null;
-          const idxTask = item.ai?.tasks?.indexOf(id) ?? -1;
-          const quote = (idxTask >= 0 && item.ai?.evidence?.[idxTask]) || item.desc || item.descEn || '';
-          mapped.push({ key: item.key, reason: quote, en: quote, item, rank: itemRank, matchTag: itemRank ? `#${fmt(itemRank)}` : tr('相近', 'Sim') });
-          if (mapped.length === 5) break;
+          mapped.push({ key: r.key, reason: r.reason, en: r.en, item, rank: itemRank, matchTag: itemRank ? `#${fmt(itemRank)}` : tr('相近', 'Sim') });
         }
+        if (mode === 'primary' && mapped.length < 5) {
+          for (const item of groupRows) {
+            if (seenKey.has(item.key) || (item.npmLower && seenNpm.has(item.npmLower))) continue;
+            seenKey.add(item.key);
+            if (item.npmLower) seenNpm.add(item.npmLower);
+            const itemRank = rankMap.get(item.key) || null;
+            const idxTask = item.ai?.tasks?.indexOf(id) ?? -1;
+            const quote = (idxTask >= 0 && item.ai?.evidence?.[idxTask]) || item.desc || item.descEn || '';
+            mapped.push({ key: item.key, reason: quote, en: quote, item, rank: itemRank, matchTag: itemRank ? `#${fmt(itemRank)}` : tr('相近', 'Sim') });
+            if (mapped.length === 5) break;
+          }
+        }
+        activeList = mapped;
       }
-      activeList = mapped;
     }
     const peerSortSeg = id
       ? `<div class="seg scope11 peer-sort12" role="group" aria-label="${esc(tr('对手排序方式', 'Peer ordering'))}">
@@ -1660,23 +2255,29 @@ function dashboard() {
         return `${esc(text || '—')}<small>${engine10(v)}${a.url ? ' · ' + link(a.url, source11(a)) : a.method==='pending' ? '' : ' · ' + source11(a)}${tracks.override(v.key)!==null ? ' · ' + tr('有本机调整','Edited') : ''}</small>`;
       })}
       ${trRow(tr('公开说明', 'Public claim'), (v) => esc(desc9(v) || tr('暂无简介', 'Unknown')))}
-      ${trRow(metricName(), (v) => `<b>${comparable(v) ? fmt(v[state.metric]) : '—'}</b> ${tr('次', 'pulls')} <small>${tr('快照排名', 'Rank')} ${rankText(rank9(v, coord.universe))}</small>`)}
+      ${trRow(metricName(), (v) => {
+        const rk = coord.universe?.length ? rank9(v, coord.universe) : BOOT.views[v.key]?.ranks?.[state.metric]?.global || null;
+        return `<b>${comparable(v) ? fmt(v[state.metric]) : '—'}</b> ${tr('次', 'pulls')} <small>${tr('快照排名', 'Rank')} ${rankText(rk)}</small>`;
+      })}
       ${trRow(tr('仓库星标', 'Repo stars'), (v) => `${fmt(v.stars)}${v.isMono ? tr(' · 多包共享', ' · shared') : ''}`)}
       ${trRow(tr('版本声明', 'Version'), (v) => `${esc(v.version || '—')} · ${esc(compatMeta(v.compat)[0])}`)}
       <p class="deck">${tr('对比只用同一目录快照，缺项不补零。未提到的功能需要另行核实。', 'Same snapshot only. Missing values and unmentioned features remain unknown.')} ${period}</p></section>`;
   }
   const rankText = (r) => (r ? `#${fmt(r.rank)} / ${fmt(r.total)}` : '—');
   function rankBlock(p) {
-    const a = coord.universe;
     const k = state.metric;
-    const other = seriesFor(p);
-    const subset = a.filter((x) => x[k] >= 500);
     const catTitle = tr(`目录类目 · ${p.cat}`, `Category · ${p.cat}`);
-    const rankBox = (label, arr, isMember) => {
-      const r = isMember ? rank9(p, arr) : null;
-      return `<div class="rankbox"><span>${esc(label)}</span><div class="rline"><b>${r ? tr(`前 ${r.topPct}%`, `Top ${r.topPct}%`) : '—'}</b><span>${rankText(r)}</span></div>
-      ${r ? `<div class="rankrail" title="${esc(label)}"><i style="width:${Math.max(0, 100 - r.topPct)}%"></i></div>` : ''}</div>`;
-    };
+    const preRank = coord.status !== 'ready' ? BOOT.views[p.key]?.ranks?.[k] : null;
+    const a = coord.universe || [];
+    const other = preRank ? [] : seriesFor(p);
+    const subset = preRank ? [] : a.filter((x) => x[k] >= 500);
+    const renderBox = (label, r) =>
+      `<div class="rankbox"><span>${esc(label)}</span><div class="rline"><b>${r ? tr(`前 ${r.topPct}%`, `Top ${r.topPct}%`) : '—'}</b><span>${rankText(r)}</span></div>
+      ${r ? `<div class="rankrail" title="${esc(label)}"><i style="width:${Math.max(4, 100 - r.topPct)}%"></i></div>` : ''}</div>`;
+    const rGlobal = preRank ? preRank.global : rank9(p, a);
+    const rOver500 = preRank ? preRank.over500 : p[k] >= 500 ? rank9(p, subset) : null;
+    const rCat = preRank ? preRank.cat : !p.ambiguous ? rank9(p, other) : null;
+
     const nb = verified(p);
     const rawValue = nb?.[{ dlNpm: 'npm', dlMirror: 'mirror', dlRaw: 'total' }[k]];
     const gap = ok(rawValue) && comparable(p) ? rawValue - p[k] : 0;
@@ -1684,21 +2285,37 @@ function dashboard() {
       (k === 'dlNpm' || (k === 'dlRaw' && nb?.mirror === p.dlMirror)) && gap > 0 && gap === nb?.day;
     const gapText = possibleBackfill
       ? tr(
-          `复核多出 ${fmt(gap)} 次，恰好是 ${fmtDay(end)} 当天的下载量。排名暂按同批快照计算。`,
-          `The difference equals ${fmtDay(end)} downloads (${fmt(gap)}). Ranks use the common snapshot.`,
+          `复核多出 ${fmt(gap)} 次（恰为 ${fmtDay(end)} 当日增量），全网排名统一采用同批快照。`,
+          `Differs by ${fmtDay(end)} downloads (${fmt(gap)}); ranks use the common snapshot.`,
         )
       : gap
         ? tr(
-            `站点复核${gap > 0 ? '多' : '少'} ${fmt(Math.abs(gap))} 次。为公平比较，全榜采用同一批目录记录。`,
-            `Verified value differs by ${fmt(Math.abs(gap))}. Ranks use a common snapshot.`,
+            `站点复核${gap > 0 ? '多' : '少'} ${fmt(Math.abs(gap))} 次，排名统一采用同批目录记录。`,
+            `Verified value differs by ${fmt(Math.abs(gap))}; ranks use common snapshot.`,
           )
         : '';
     const note = comparable(p)
       ? tr(`${metricName()}快照 ${fmt(p[k])} 次。`, `Snapshot · ${metricName()} ${fmt(p[k])}. `) + gapText
-      : tr('该插件缺同期完整记录，不参与下载排名。', 'This package is outside the matched sample.');
-    const ladder = (arr) => {
-      if (!arr.length || !comparable(p) || p.ambiguous) return '';
-      const s = arr.map((x) => x[k]).sort((x, y) => y - x);
+      : tr('该插件缺同期完整记录，不参与下载排名。', 'Outside the matched sample.');
+
+    const cuts = [0, 100, 500, 2000, 10000, Infinity];
+    const distHtml = preRank
+      ? `<div class="dist9">${['<100', '100–499', '500–1,999', '2k–9,999', '10k+']
+          .map((l, i) => {
+            const inBucket = p[k] >= cuts[i] && p[k] < cuts[i + 1];
+            const n = preRank.buckets[i];
+            return `<div class="${inBucket ? 'here' : ''}"><small>${esc(l)}</small><div class="track">${fill(share(n, preRank.catTotal), inBucket ? blue : muted)}</div><b>${fmt(n)}</b> · ${pct(share(n, preRank.catTotal))}</div>`;
+          })
+          .join('')}</div>`
+      : distribution9(p, other);
+
+    const ladderHtml = (() => {
+      if (!comparable(p) || p.ambiguous) return '';
+      if (preRank) {
+        return `<div class="mile9">${preRank.ladder.map(([l, thresh]) => `<span class="${p[k] >= thresh ? 'done' : ''}">Top ${l} · ${fmt(thresh)}${p[k] >= thresh ? ' ✓' : ` (+${fmt(thresh - p[k])})`}</span>`).join('')}</div>`;
+      }
+      if (!other.length) return '';
+      const s = other.map((x) => x[k]).sort((x, y) => y - x);
       const points = [
         ['25%', Math.ceil(0.25 * s.length)],
         ['10%', Math.ceil(0.1 * s.length)],
@@ -1706,15 +2323,19 @@ function dashboard() {
         ['1', 1],
       ].filter(([, i]) => i <= s.length);
       return `<div class="mile9">${points.map(([l, i]) => `<span class="${p[k] >= s[i - 1] ? 'done' : ''}">Top ${l} · ${fmt(s[i - 1])}${p[k] >= s[i - 1] ? ' ✓' : ` (+${fmt(s[i - 1] - p[k])})`}</span>`).join('')}</div>`;
-    };
-    return `<section class="rank9"><div class="between"><h3>${tr('生态排名', 'Ecosystem rank')} <small>${tr('与下方下载榜同步', 'Linked to charts below')} · ${range}</small></h3>${opts9()}</div>
+    })();
+
+    return `<section class="rank9"><div class="between"><h3>${tr('生态下载排位', 'Ecosystem rank')}</h3>${opts9()}</div>
       <p class="deck explain9">${esc(note)}</p>
-      <div class="ranks9">${rankBox(tr('全部可比包', 'All eligible packages'), a, true)}
-        ${rankBox(tr('其中下载 ≥ 500 次', 'Among packages ≥ 500'), subset, p[k] >= 500)}
-        ${rankBox(catTitle, other, !p.ambiguous)}</div>
-      <details class="method9"><summary>${tr('查看类目分布和排名依据', 'Distribution & ranking details')}</summary>
-      ${p.ambiguous ? tr('同包存在多种分类，已排除类目排名。', 'Multiple categories. Excluded from category ranking.') : distribution9(p, other) + ladder(other)}
-      <p>${tr('相同起止日、两站都有数据、按 npm 包名去重。同分并列。500 次仅为观察门槛，不能说明有多少用户。目录类目只用于统计。', 'Same dates and both feeds, deduplicated by package, ties share rank. 500 is a comparison filter only. Categories are for statistics.')}</p></details></section>`;
+      <div class="ranks9">${renderBox(tr('全部可比包', 'All eligible'), rGlobal)}
+        ${renderBox(tr('下载 ≥ 500 次', 'Pulls ≥ 500'), rOver500)}
+        ${renderBox(catTitle, rCat)}</div>
+      <div class="wb-foot-links13">
+        <details class="method9"><summary>${tr('类目分布与晋级差距', 'Category distribution & milestones')}</summary>
+        ${p.ambiguous ? tr('同包存在多种分类，已排除类目排名。', 'Multiple categories. Excluded from category ranking.') : distHtml + ladderHtml}
+        <p>${tr('相同起止日、两站都有数据、按 npm 包名去重，同分并列。目录类目仅作统计分组。', 'Same dates and both feeds, deduplicated by package, ties share rank.')}</p></details>
+        ${downloadFootnotes13(p)}
+      </div></section>`;
   }
   function distribution9(p, arr) {
     if (!arr.length) return '';
@@ -1734,7 +2355,7 @@ function dashboard() {
     if (!p) {
       wb.innerHTML = coord.status === 'error'
         ? `<p class="loader9">${tr('未能打开索引，请使用新版浏览器重新打开。', 'Index unavailable. Use a current browser.')}</p>`
-        : `<div class="skeleton12" aria-busy="true"><div class="sk-line12 w40"></div><div class="sk-line12 w70"></div><div class="sk-grid12"><div class="sk-block12"></div><div class="sk-block12"></div></div><small>${tr('正在载入双源下载与同任务索引…', 'Loading verified downloads & task index…')}</small></div>`;
+        : `<div class="skeleton12" aria-busy="true"><div class="sk-line12 w40"></div><div class="sk-line12 w70"></div><div class="sk-grid12"><div class="sk-block12"></div><div class="sk-block12"></div></div><small>${tr('正在定位所选插件…', 'Locating requested plugin…')}</small></div>`;
       return;
     }
     if (animate) {
@@ -1746,101 +2367,165 @@ function dashboard() {
     const q = coord.byKey.get(state.compare);
     const sample = forTask(p);
     const watching = isWatched(p.key);
-    const watchText = watching ? tr('已关注', 'Watching') : tr('关注', 'Watch');
+    const watchText = watching ? tr('已关注', 'Watching') : tr('关注此插件', 'Watch');
     const shareable = /^https?:$/.test(location.protocol) && window === window.top;
     const intro = desc9(p).split(/[。；]/)[0];
     const title = named(p);
-    const statusBadge12 = watching
+    const inSamples = sampleDefs13().some(([k]) => k === p.key);
+    const [cLabel, cCls] = compatMeta(p.compat);
+    const statusBadge13 = watching
       ? `<span class="watch-badge12"><span class="dot-mark"></span>${tr('已关注', 'Watching')}</span>`
-      : state.isSample
-        ? `<span class="sample-badge12"><span class="dot-mark"></span>${tr('示例预览', 'Sample preview')}</span><button type="button" class="sample-swap12" data-focus-search="1">${tr('换看我的插件 →', 'Switch to mine →')}</button>`
+      : !coord.watchlist.length && inSamples
+        ? `<span class="sample-badge12">${tr('示例插件', 'Sample')}</span>`
         : '';
-    wb.innerHTML = `<div class="title9">
+    wb.innerHTML = `${workbenchSwitcher13(p)}<div class="title9">
       <div class="product9"><div class="row"><h2>${link(p.url, title)}</h2>
-      <span class="muted9">★ ${fmt(p.stars)}</span>${statusBadge12}</div>
+      <span class="muted9">★ ${fmt(p.stars)}</span>${statusBadge13}</div>
       <div class="row sub9">${p.title ? `<code>${esc(p.display)}</code>` : `<button class="btn-ghost" data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>`}
-      ${p.version ? `<span>v${esc(p.version)}</span>` : ''}<span>${tr('目录', 'Category')} · ${esc(p.cat)}</span><span>${esc(compatMeta(p.compat)[0])}</span></div></div>
+      ${p.version ? `<span>v${esc(p.version)}</span>` : ''}<span>${tr('目录类目', 'Category')} · ${esc(p.cat)}</span><span class="pill-compat ${cCls}">${esc(cLabel)}</span></div></div>
       <div class="row commands9">${state.returnScrollY !== null ? `<button id="btn-return-scroll">${tr('返回榜单', 'Back')}</button>` : ''}
       ${shareable ? `<button class="btn-secondary" data-share-plugin="${esc(p.key)}" id="btn-wb-share">${icon('share')} ${tr('分享', 'Share')}</button>` : ''}
       <button class="btn-secondary" data-custom9>${icon('search')} ${tr('选插件对比', 'Compare')}</button>
-      <button class="btn-primary" data-watch-key="${esc(p.key)}">${icon(watching ? 'bookmarkFill' : 'bookmark')} ${watchText}</button></div>
+      <button class="btn-primary${watching ? ' is-watched' : ''}" data-watch-key="${esc(p.key)}">${icon(watching ? 'bookmarkFill' : 'bookmark')} ${watchText}</button></div>
       <details class="author9"><summary>${esc(intro.slice(0, 88))}${intro.length > 88 ? '…' : ''} <span>${tr('项目与作者', 'Package & author')}</span></summary>
-      <p>${esc(desc9(p))}</p><p>${esc(p.engine || compatMeta(p.compat)[0])} · ${tr('仅核对版本声明', 'Declared version only')}</p>
+      <p>${esc(desc9(p))}</p><p>${esc(p.engine || cLabel)} · ${tr('仅核对版本声明', 'Declared version only')}</p>
       <div class="row"><button data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>
       ${owner.length > 1 ? `<button data-watch-owner="${esc(p.owner)}">${tr(`关注作者的 ${Math.min(owner.length, 24)} 款插件`, `Watch ${Math.min(owner.length, 24)} packages`)}</button>` : ''}
       ${owner
         .slice(0, 12)
         .map((i) => coord.items[i])
-        .filter((s) => s.key !== p.key)
+        .filter((s) => s && s.key !== p.key)
         .map((s) => `<button class="sib-chip" data-select-plugin="${esc(s.key)}">${esc(named(s))}</button>`)
         .join('')}</div></details>
       </div>
       ${q ? comparison(p, q, sample) : ''}
-      <div class="split9"><section class="downloads9">${downloadsBlock(p)}</section>
+      <div class="split9"><section class="downloads9">${downloadsBlock(p)}${rankBlock(p)}</section>
       <section class="near9">${neighbors(p, sample)}</section></div>
-      ${rankBlock(p)}
       <details class="prompt9"><summary>${tr('带着这些依据去 Harness 继续分析', 'Continue in Harness')}</summary>
       <p>${tr('复制后在项目会话中使用。网页不会发送项目资料或调用模型。', 'Copy into your project chat. This page does not send project data or call a model.')}</p>
       <textarea readonly rows="7">${esc(buildDshPrompt(p, sample))}</textarea><button id="btn-wb-copy-dsh" class="btn-accent" data-copy-dsh="${esc(p.key)}">${icon('copy')} ${tr('复制分析问题', 'Copy analysis request')}</button></details>`;
   }
   function paintOverview() {
     const a = coord.universe;
-    if (!a) return;
     const k = state.metric;
-    const over = a.filter((p) => p[k] >= 500).length;
     const m = metricName();
-    const n = coord.items.filter((p) => p.npm).length;
-    const incomplete = coord.items.filter((p) => p.npm && p.status === 'stale').length;
-    const checked = a.filter((p) => verified(p)?.npm != null);
-    const gap = checked.filter((p) => p.dlNpm !== verified(p).npm);
-    const lastDayGap = gap.filter((p) => verified(p).npm - p.dlNpm === verified(p).day).length;
-    const notice = k !== 'dlMirror' && lastDayGap
-      ? tr(`部分包可能缺 ${fmtDay(end)} 的下载，排名暂按目录快照计算。`, 'Some packages may lack final-day npm downloads. Rankings use the catalog snapshot.')
-      : '';
-    const missing = coord.items.filter((p) => p.status === 'missing').length;
+    const mc = BOOT.macro;
+    const univCount = a ? a.length : mc.universeTotal;
+    const sum30d = a ? a.reduce((s, p) => s + p[k], 0) : mc.sum30d[k];
+    const n = a ? coord.items.filter((p) => p.npm).length : mc.npmRows;
+    const incomplete = a ? coord.items.filter((p) => p.npm && p.status === 'stale').length : mc.staleRows;
+    const missing = a ? coord.items.filter((p) => p.status === 'missing').length : mc.missingRows;
+    let checkedCount = mc.checkedCount;
+    let gapCount = mc.gapCount;
+    let lastDayGap = mc.lastDayGap;
+    if (a) {
+      const checked = a.filter((p) => verified(p)?.npm != null);
+      const gap = checked.filter((p) => p.dlNpm !== verified(p).npm);
+      checkedCount = checked.length;
+      gapCount = gap.length;
+      lastDayGap = gap.filter((p) => verified(p).npm - p.dlNpm === verified(p).day).length;
+    }
+    const vis = DATA.visibility;
+    const c31 = vis.cohorts.find((c) => c.id === '31-60d') || vis.cohorts[2];
+    const c60 = vis.cohorts.find((c) => c.id === '60d+') || vis.cohorts[3];
+    const notice =
+      k !== 'dlMirror' && lastDayGap
+        ? tr(`（部分包缺 ${fmtDay(end)} 当日增量，全榜统一按目录快照排位）`, ` (some packages lack ${fmtDay(end)} npm pulls; ranks use common snapshot)`)
+        : '';
+
     $('macro-scale').innerHTML = `<div><h2>${tr('全生态分析', 'Ecosystem overview')}</h2>
-      <p>${tr('下方下载图表与上方生态排名同步切换，星标与收录量另计。', 'Download charts share a source. Stars and listings are separate.')} ${period} UTC</p></div>
+      <p>${tr('从 GitHub 外围仓库到跨过同步底噪的有效活跃包四层规模漏斗；下方下载图表与上方排位口径联动。', 'Four-tier population funnel from GitHub repositories to active packages above mirror sync noise.')} ${period} UTC</p></div>
       <div class="row">${opts9()}<button class="btn-secondary" id="btn-jump-top-wb">${icon('arrowUp')} ${tr('工作台', 'Workbench')}</button></div>`;
-    $('exec-strip').innerHTML = `<div class="context9"><b>${tr('下载口径', 'Download source')} · ${m}</b>
-      <span>${tr(`相同日期可比 ${fmt(a.length)} 个包，已剔除过期、缺项及重复记录。`, `Matched ${fmt(a.length)} unique packages with both feeds.`)} ${notice}</span>
-      <details class="method9"><summary>${tr('样本与回补', 'Coverage & backfill')}</summary>
-      <p>${tr(
-        `目录含 npm 包名的 ${fmt(n)} 条记录中，${fmt(incomplete)} 条日期不同，${fmt(missing)} 条缺少渠道数据。按完整包名去重，跨类重复项不用于类目排名。`,
-        `${fmt(n)} catalog rows have npm names. ${fmt(incomplete)} use other dates and ${fmt(missing)} lack a feed. Cross-listed packages do not enter category ranks.`,
-      )}</p>
-      <p>${tr(
-        `已复核的 ${checked.length} 个示例中，${gap.length} 个官方源数值与目录不一致，${lastDayGap} 个差额等于各自最后一天的下载量。示例未覆盖整榜，不能据此给其他包补数。`,
-        `${gap.length} of ${checked.length} checked packages differ from the npm snapshot. For ${lastDayGap}, the difference equals the last day. Rechecks never replace a subset of the ranking values.`,
-      )}</p></details></div>`;
-    $('funnel-row').innerHTML = [
-      [tr('社区目录', 'Listings'), f.community_total, tr('包括未发 npm 的条目', 'Including non-npm entries')],
+
+    $('exec-strip').className = 'exec-strip exec-strip13';
+    $('exec-strip').innerHTML = `<div class="exec-kpi13">
+        <span class="exec-kpi-label13">${tr(`30 天总下载量 · ${m}`, `30d total pulls · ${m}`)}</span>
+        <div class="exec-kpi-val13"><strong>${fmt(sum30d)}</strong><span>${tr('次请求', 'requests')}</span></div>
+        <small>${tr(`${fmt(univCount)} 个双源同窗可比包累计下载，含版本更新与自动化拉取`, `Across ${fmt(univCount)} matched packages, including updates & CI`)}${esc(notice)}</small>
+      </div>
+      <div class="exec-kpi13">
+        <span class="exec-kpi-label13">${tr('新插件被看见率（上架 31–60 天）', '31–60d new plugin visibility')}</span>
+        <div class="exec-kpi-val13"><strong>${pct(c31.over_threshold_pct)}</strong><span>${fmt(c31.over_threshold)} / ${fmt(c31.total)} ${tr('款', 'pkgs')}</span></div>
+        <small>${tr(`30 天镜像下载跨过 ${fmt(vis.threshold)} 次门槛的比例（上架满 60 天为 ${pct(c60.over_threshold_pct)}）`, `Share exceeding ${fmt(vis.threshold)} mirror pulls (60d+ cohort: ${pct(c60.over_threshold_pct)})`)}</small>
+      </div>
+      <div class="exec-kpi13">
+        <span class="exec-kpi-label13">${tr('单仓多包去重与样本核验', 'Repo dedup & sample audit')}</span>
+        <div class="exec-kpi-val13"><strong>${fmt(f.unique_github_repos)}</strong><span>${tr('个独立仓库', 'unique repos')}</span></div>
+        <small>${tr(`已剥离 ${fmt(f.monorepo_entries)} 条单仓多包共享星标`, `Deduplicated ${fmt(f.monorepo_entries)} monorepo sub-entries`)}</small>
+        <details class="method9"><summary>${tr('样本剔除与末日回补说明', 'Sample filtering & backfill')}</summary>
+        <p>${tr(
+          `目录含 npm 包名的 ${fmt(n)} 条记录中，${fmt(incomplete)} 条统计起止日不同，${fmt(missing)} 条缺单侧渠道数据；跨类重复包不进入类目排名。`,
+          `${fmt(n)} catalog rows have npm names; ${fmt(incomplete)} have mismatched windows and ${fmt(missing)} lack one feed.`,
+        )}</p>
+        <p>${tr(
+          `在线抽检的 ${checkedCount} 款样本中，${gapCount} 款官方源数值与目录快照有差额（${lastDayGap} 款恰等于末日单天下载），为保证公平不作局部补数。`,
+          `${gapCount} of ${checkedCount} verified packages differ from catalog snapshot (${lastDayGap} equal final-day pulls); rankings keep a uniform snapshot.`,
+        )}</p></details>
+      </div>`;
+
+    const tiers13 = [
       [
-        tr('可比 npm 包', 'Comparable packages'),
-        a.length,
-        tr('两个来源均有同期记录', 'Both sources, same window'),
+        tr('① GitHub 外围原始仓', '1 · GitHub topic repos'),
+        f.github_topic_raw,
+        tr('外围基数 100%', 'Outer base 100%'),
+        track(100, muted),
+        tr('topic:dsh-plugin 话题检索总量，含未入库实验仓与模板空壳', 'Raw topic:dsh-plugin repositories including experiments & templates'),
+        'tier tier-muted',
+        muted,
       ],
-      [tr('30 天下载', '30-day downloads'), a.reduce((s, p) => s + p[k], 0), m],
-      [tr('下载 ≥ 500 次', 'At least 500 pulls'), over, m + ' · ' + pct(share(over, a.length))],
-    ]
+      [
+        tr('② 社区目录全量收录', '2 · Community listings'),
+        f.community_total,
+        tr(`占外围 ${pct(share(f.community_total, f.github_topic_raw))}`, `${pct(share(f.community_total, f.github_topic_raw))} of topic`),
+        `<span class="track">${fill(f.has_npm_pct, blue, `npm ${fmt(f.has_npm_count)}`)}${fill(f.github_only_pct, 'var(--subtle-2)', `${ghOnly()} ${fmt(f.github_only_count)}`)}</span>`,
+        tr(`plugins.json 收录条目：${fmt(f.has_npm_count)} 款含 npm 包 + ${fmt(f.github_only_count)} 款仅 GitHub 仓`, `plugins.json entries: ${fmt(f.has_npm_count)} with npm + ${fmt(f.github_only_count)} GitHub-only`),
+        'tier',
+        blue,
+      ],
+      [
+        tr('③ 官方索引标准 npm 包', '3 · Registry npm packages'),
+        f.market_index_count,
+        tr(`占社区 ${pct(share(f.market_index_count, f.community_total))}`, `${pct(share(f.market_index_count, f.community_total))} of catalog`),
+        track(share(f.market_index_count, f.community_total), teal),
+        tr(`index.json 标准可装包，其中 ${fmt(univCount)} 个具备双源同期可比记录`, `Installable index.json packages; ${fmt(univCount)} matched across both feeds`),
+        'tier',
+        teal,
+      ],
+      [
+        tr('④ 跨过底噪有效活跃包', '4 · Active above noise floor'),
+        vis.effective_plugins_count,
+        tr(`占可测包 ${pct(vis.effective_plugins_pct)}`, `${pct(vis.effective_plugins_pct)} of tracked`),
+        track(vis.effective_plugins_pct, green),
+        tr(`30 天镜像下载 ≥ ${fmt(vis.threshold)} 次（显著高于约 80 次镜像同步底噪）`, `≥ ${fmt(vis.threshold)} 30d mirror pulls (above ~80 mirror sync baseline)`),
+        'tier',
+        green,
+      ],
+    ];
+    $('funnel-row').innerHTML = tiers13
       .map(
-        ([l, v, n], i) =>
-          `<div class="tier" style="--tier-color:${[muted, teal, blue, teal][i]}"><strong>${l}</strong><div class="tier-num">${fmt(v)}</div><small>${n}</small></div>`,
+        ([label, val, badge, barHtml, note, cls, col]) =>
+          `<div class="${cls}" style="--tier-color:${col}"><div class="tier-step13"><strong>${esc(label)}</strong><span class="tier-badge13">${esc(badge)}</span></div><div class="tier-num">${fmt(val)}</div>${barHtml}<p class="note">${esc(note)}</p></div>`,
       )
       .join('');
-    renderMacro({
-      root: $('macro9'),
-      items: a,
-      tr,
-      esc,
-      fmt,
-      metric: k,
-      start,
-      end,
-      activeKey: state.activeKey,
-      state: mState,
-      tasks: coord.tasks,
-      creators,
-    });
+
+    if (a) {
+      renderMacro({
+        root: $('macro9'),
+        items: a,
+        tr,
+        esc,
+        fmt,
+        metric: k,
+        start,
+        end,
+        activeKey: state.activeKey,
+        state: mState,
+        tasks: coord.tasks,
+        creators,
+      });
+    } else if ($('macro9') && !$('macro9').innerHTML.trim()) {
+      $('macro9').innerHTML = `<section class="card mx-loading13">${tr(`正在载入 ${fmt(univCount)} 个可比包的类目供需、集中度与完整榜单…`, `Loading category, concentration & ranking tables for ${fmt(univCount)} packages…`)}</section>`;
+    }
   }
   function permalink() {
     const q = new URLSearchParams({ plugin: state.activeKey || '', metric: state.metric });
@@ -1986,21 +2671,281 @@ function dashboard() {
     }
     return false;
   }
-  async function initCoordIndex() {
-    try {
-      const read = async (id) => {
-        const bin = atob($(id).textContent.trim());
-        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-        return JSON.parse(await new Response(stream).text());
+  function bootInit13() {
+    Object.assign(checks, JSON.parse($('obs-verified').textContent));
+    coord.tasks = BOOT.tasks;
+    coord.counts = BOOT.counts;
+    coord.dates = BOOT.dates;
+    coord.items = [];
+    coord.byKey.clear();
+    coord.ownerIndex.clear();
+    for (const rawItem of Object.values(BOOT.items)) {
+      const p = {
+        ...rawItem,
+        ai: { ...rawItem.ai, scores: (rawItem.ai.tasks || []).map(() => null) },
       };
+      p.titleLower = (p.title || '').toLowerCase();
+      p.npmLower = (p.npm || '').toLowerCase();
+      p.ownerLower = (p.owner || '').toLowerCase();
+      p.nameLower = (p.name || '').toLowerCase();
+      p.identity = [p.titleLower, p.npmLower, p.nameLower, p.ownerLower].join(' ');
+      const idx = coord.items.length;
+      coord.items.push(p);
+      coord.byKey.set(p.key, p);
+      if (!coord.ownerIndex.has(p.ownerLower)) coord.ownerIndex.set(p.ownerLower, []);
+      coord.ownerIndex.get(p.ownerLower).push(idx);
+    }
+    let storage = null;
+    try {
+      storage = window.localStorage;
+    } catch {}
+    tracks = createTracks({ items: coord.items, tasks: coord.tasks, storage });
+    let query;
+    try {
+      query = new URLSearchParams(location.search);
+    } catch {
+      query = new URLSearchParams();
+    }
+    const urlKey = query.get('plugin')?.toLowerCase();
+    state.metric = Object.hasOwn(metrics9(), query.get('metric')) ? query.get('metric') : 'dlNpm';
+    state.trackScope = ['all', 'primary'].includes(query.get('scope')) ? query.get('scope') : null;
+    if (urlKey) {
+      if (coord.byKey.has(urlKey)) {
+        state.activeKey = urlKey;
+        state.isSample = !coord.watchlist.length && sampleDefs13().some(([k]) => k === urlKey);
+      } else {
+        state.pendingUrlKey = urlKey;
+        state.activeKey = null;
+        state.isSample = false;
+      }
+    } else if (coord.watchlist.length) {
+      const hit = coord.watchlist.find((k) => coord.byKey.has(k));
+      if (hit) {
+        state.activeKey = hit;
+        state.isSample = false;
+      } else {
+        state.pendingUrlKey = coord.watchlist[0];
+        state.activeKey = getSamplePool()[0] || coord.items[0]?.key || null;
+        state.isSample = false;
+      }
+    } else {
+      state.activeKey = getSamplePool()[0] || coord.items[0]?.key || null;
+      state.isSample = true;
+    }
+    const activeItem = getItem();
+    if (activeItem) {
+      state.task = activeItem.tasks.includes(query.get('task')) ? query.get('task') : null;
+    }
+    const cmpKey = query.get('compare')?.toLowerCase();
+    if (cmpKey && cmpKey !== state.activeKey) {
+      if (coord.byKey.has(cmpKey)) state.compare = cmpKey;
+      else state.pendingCompareKey = cmpKey;
+    }
+  }
+
+  async function decompressStreamJson(stream) {
+    const ds = stream.pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(await new Response(ds).text());
+  }
+
+  async function fetchGzJson(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw Error(`HTTP ${res.status} loading ${url}`);
+    return decompressStreamJson(res.body);
+  }
+
+  async function readInlineGzJson(id) {
+    const bin = atob($(id).textContent.trim());
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return decompressStreamJson(new Blob([bytes]).stream());
+  }
+
+  async function initCoordIndex() {
+    await new Promise((resolve) => {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => setTimeout(resolve, 0));
+      } else {
+        setTimeout(resolve, 0);
+      }
+    });
+    try {
+      const assetsEl = $('obs-assets');
+      let storage = null;
+      try {
+        storage = window.localStorage;
+      } catch {}
+      let query;
+      try {
+        query = new URLSearchParams(location.search);
+      } catch {
+        query = new URLSearchParams();
+      }
+
+      if (assetsEl) {
+        const assets = JSON.parse(assetsEl.textContent);
+        const core = await fetchGzJson(assets.core);
+        const raw = core.coord;
+        if (
+          core.date !== meta.snapshot_date ||
+          core.coreExtra.length !== raw.rows.length ||
+          core.window.start !== start ||
+          core.window.end !== end
+        )
+          throw Error('Snapshot mismatch');
+
+        const methods = ['pending', 'flash', 'pro'];
+        const sources = ['catalog', 'branch', 'root', 'version', 'npm', 'npm-version'];
+        const confs = ['low', 'medium', 'high'];
+        const statuses = ['ok', 'none', 'stale', 'missing', 'invalid'];
+        const tKeys = core.taskKeys;
+
+        coord.tasks = core.tasks;
+        coord.counts = core.counts;
+        coord.dates = raw.dates;
+        const nextItems = [];
+        const nextByKey = new Map();
+        const nextOwners = new Map();
+
+        for (const [i, r] of raw.rows.entries()) {
+          const [name, owner] = r;
+          const key = (owner + '/' + name).toLowerCase();
+          const seeded = BOOT.items[key];
+          const cRow = core.coreExtra[i];
+          const dlNpm = cRow[0] >= 0 ? cRow[0] : null;
+          const status = statuses[cRow[1]] || 'none';
+          const flags = cRow[2];
+          const assignedTasks = (cRow[3] || []).map((idx) => tKeys[idx]);
+          const ext = cRow[4] || {};
+          const npm = r[2] === '=' ? name : r[2] || '';
+          const cat = raw.cats[r[3]];
+          const ai = seeded
+            ? { ...seeded.ai, scores: assignedTasks.map(() => null) }
+            : {
+                tasks: assignedTasks,
+                method: methods[flags & 3] || 'flash',
+                source: sources[(flags >> 2) & 7] || 'catalog',
+                confidence: confs[(flags >> 5) & 3] || 'low',
+                reason: '',
+                scores: assignedTasks.map(() => null),
+                evidenceLines: assignedTasks.map(() => 1),
+                evidence: assignedTasks.map(() => ''),
+                url: '',
+                ...(ext.f ? { flash: ext.f.map((idx) => tKeys[idx]) } : {}),
+                ...(ext.p ? { firstPro: ext.p.map((idx) => tKeys[idx]) } : {}),
+              };
+          const p = {
+            desc: seeded?.desc || '',
+            descEn: seeded?.descEn || '',
+            ...(ext.t || seeded?.title ? { title: ext.t || seeded.title } : {}),
+            ai,
+            key,
+            name,
+            owner,
+            cat,
+            npm,
+            dlNpm,
+            status,
+            lastDate: ext.d || null,
+            display: npm || name,
+            stars: r[4],
+            dlMirror: r[5],
+            dlRaw: r[6],
+            compat: raw.compats[r[7]],
+            version: r[8],
+            added: fmtYYMMDD(r[9]),
+            engine: r[10],
+            pubDate: fmtYYMMDD(r[11]),
+            isMono: !!r[12],
+            url: r[13] || `https://github.com/${owner}/${name}`,
+            hist: r[14],
+          };
+          p.titleLower = (p.title || '').toLowerCase();
+          p.npmLower = npm.toLowerCase();
+          p.ownerLower = owner.toLowerCase();
+          p.nameLower = name.toLowerCase();
+          p.identity = [p.titleLower, p.npmLower, p.nameLower, p.ownerLower].join(' ');
+          nextItems.push(p);
+          nextByKey.set(key, p);
+          if (!nextOwners.has(p.ownerLower)) nextOwners.set(p.ownerLower, []);
+          nextOwners.get(p.ownerLower).push(i);
+        }
+        coord.items = nextItems;
+        coord.byKey = nextByKey;
+        coord.ownerIndex = nextOwners;
+        coord.universe = makeUniverse(coord.items);
+        tracks = createTracks({ items: coord.items, tasks: coord.tasks, storage });
+        coord.status = 'ready';
+
+        let needWbRefresh = Boolean(coord.watchlist.length) || tracks.changes() > 0;
+        if (state.pendingUrlKey && coord.byKey.has(state.pendingUrlKey)) {
+          state.activeKey = state.pendingUrlKey;
+          state.pendingUrlKey = null;
+          needWbRefresh = true;
+        } else if (!state.activeKey) {
+          state.activeKey = getSamplePool()[0] || coord.items[0]?.key;
+          needWbRefresh = true;
+        }
+        if (state.pendingCompareKey && coord.byKey.has(state.pendingCompareKey) && state.pendingCompareKey !== state.activeKey) {
+          state.compare = state.pendingCompareKey;
+          state.pendingCompareKey = null;
+          needWbRefresh = true;
+        }
+        if (getItem() && query.get('task') && getItem().tasks.includes(query.get('task')) && state.task !== query.get('task')) {
+          state.task = query.get('task');
+          needWbRefresh = true;
+        }
+        if (state.dropOpen) renderSearchDrop();
+        if (needWbRefresh) renderPluginWorkbench();
+        paintOverview();
+        compat();
+
+        // Stage 2: stream long-tail descriptions & README evidence quotes in background
+        setTimeout(async () => {
+          try {
+            const ev = await fetchGzJson(assets.evidence);
+            if (ev.date !== meta.snapshot_date || ev.rows.length !== coord.items.length) return;
+            for (let i = 0; i < ev.rows.length; i++) {
+              const p = coord.items[i];
+              if (BOOT.items[p.key]) continue;
+              const eRow = ev.rows[i];
+              p.desc = eRow[0] || '';
+              p.descEn = eRow[1] || '';
+              p.ai.reason = eRow[2] || '未提供可展示的说明';
+              p.ai.evidenceLines = eRow[3] || [];
+              p.ai.evidence = eRow[4] || [];
+              let u = eRow[5] || '';
+              if (u.startsWith('~g/')) u = 'https://raw.githubusercontent.com/' + u.slice(3);
+              else if (u.startsWith('~h/')) u = 'https://github.com/' + u.slice(3);
+              p.ai.url = u;
+              if (eRow[6]) {
+                if (eRow[6].pr) p.ai.proof = eRow[6].pr;
+                if (eRow[6].ph) p.ai.phoneProof = eRow[6].ph;
+              }
+              p.hay = [p.identity, p.desc, p.descEn, p.cat, ...p.tasks.flatMap((tid) => [coord.tasks[tid].zh, coord.tasks[tid].en])]
+                .join(' ')
+                .toLowerCase();
+            }
+            coord.evidenceReady = true;
+            if (state.dropOpen && state.globalQuery.trim()) renderSearchDrop();
+            if (state.activeKey && (!BOOT.items[state.activeKey] || (state.compare && !BOOT.items[state.compare]))) {
+              renderPluginWorkbench();
+            }
+            if (query.get('view') === 'evidence') showProof();
+          } catch (e) {
+            console.warn('Background evidence stream warning:', e);
+          }
+        }, 20);
+        if (query.get('view') === 'evidence' && BOOT.items[state.activeKey]) showProof();
+        return;
+      }
+
       if (!$('obs-research')?.textContent?.trim()) {
         await new Promise((r) => {
           if (document.readyState !== 'loading') r();
           else document.addEventListener('DOMContentLoaded', r, { once: true });
         });
       }
-      const [raw, features] = await Promise.all([read('obs-coord-gz'), read('obs-research')]);
+      const [raw, features] = await Promise.all([readInlineGzJson('obs-coord-gz'), readInlineGzJson('obs-research')]);
       if (
         features.date !== meta.snapshot_date ||
         features.extra.length !== raw.rows.length ||
@@ -2008,10 +2953,12 @@ function dashboard() {
         features.window.end !== end
       )
         throw Error('Snapshot mismatch');
-      Object.assign(checks, JSON.parse($('obs-verified').textContent));
       coord.tasks = features.tasks;
-      coord.counts=features.counts;
+      coord.counts = features.counts;
       coord.dates = raw.dates;
+      const nextItems = [];
+      const nextByKey = new Map();
+      const nextOwners = new Map();
       for (const [i, r] of raw.rows.entries()) {
         const [name, owner] = r;
         const [dlNpm, status, lastDate, profile, ai] = features.extra[i];
@@ -2047,39 +2994,48 @@ function dashboard() {
         p.ownerLower = owner.toLowerCase();
         p.nameLower = name.toLowerCase();
         p.identity = [p.titleLower, p.npmLower, p.nameLower, p.ownerLower].join(' ');
-        coord.items.push(p);
-        coord.byKey.set(key, p);
-        if (!coord.ownerIndex.has(p.ownerLower)) coord.ownerIndex.set(p.ownerLower, []);
-        coord.ownerIndex.get(p.ownerLower).push(i);
+        nextItems.push(p);
+        nextByKey.set(key, p);
+        if (!nextOwners.has(p.ownerLower)) nextOwners.set(p.ownerLower, []);
+        nextOwners.get(p.ownerLower).push(i);
       }
+      coord.items = nextItems;
+      coord.byKey = nextByKey;
+      coord.ownerIndex = nextOwners;
       coord.universe = makeUniverse(coord.items);
-      let storage=null;
-      try{ storage = window.localStorage; }catch{}
-      tracks=createTracks({items:coord.items, tasks:coord.tasks, storage});
+      tracks = createTracks({ items: coord.items, tasks: coord.tasks, storage });
       coord.status = 'ready';
-      let query;
-      try { query = new URLSearchParams(location.search); } catch { query = new URLSearchParams(); }
-      const key = query.get('plugin')?.toLowerCase();
-      const hasUrlPlugin = Boolean(key && coord.byKey.has(key));
-      const hasWatched = coord.watchlist.some((k) => coord.byKey.has(k));
-      state.isSample = !hasUrlPlugin && !hasWatched;
-      state.activeKey =
-        coord.byKey.get(key)?.key ||
-        coord.watchlist.find((k) => coord.byKey.has(k)) ||
-        getSamplePool()[0] ||
-        coord.items[0]?.key;
-      state.metric = Object.hasOwn(metrics9(), query.get('metric')) ? query.get('metric') : 'dlNpm';
-      state.task = getItem().tasks.includes(query.get('task')) ? query.get('task') : null;
-      state.trackScope = ['all','primary'].includes(query.get('scope')) ? query.get('scope') : null;
-      if (query.get('compare') !== state.activeKey && coord.byKey.has(query.get('compare')))
-        state.compare = query.get('compare');
-      renderAll();
-      if(query.get('view')==='evidence') showProof();
+      coord.evidenceReady = true;
+      let needWbRefresh = Boolean(coord.watchlist.length) || tracks.changes() > 0;
+      if (state.pendingUrlKey && coord.byKey.has(state.pendingUrlKey)) {
+        state.activeKey = state.pendingUrlKey;
+        state.pendingUrlKey = null;
+        needWbRefresh = true;
+      } else if (!state.activeKey) {
+        state.activeKey = getSamplePool()[0] || coord.items[0]?.key;
+        needWbRefresh = true;
+      }
+      if (state.pendingCompareKey && coord.byKey.has(state.pendingCompareKey) && state.pendingCompareKey !== state.activeKey) {
+        state.compare = state.pendingCompareKey;
+        state.pendingCompareKey = null;
+        needWbRefresh = true;
+      }
+      if (getItem() && query.get('task') && getItem().tasks.includes(query.get('task')) && state.task !== query.get('task')) {
+        state.task = query.get('task');
+        needWbRefresh = true;
+      }
+      if (state.dropOpen) renderSearchDrop();
+      if (needWbRefresh) renderPluginWorkbench();
+      paintOverview();
+      compat();
+      if (query.get('view') === 'evidence') showProof();
     } catch (error) {
       console.error(error);
       coord.status = 'error';
-      $('plugin-workbench').innerHTML =
-        `<p class="loader9">${tr('无法完整载入，请重新打开页面。', 'Unable to load the complete dashboard.')} ${esc(error.message)}</p>`;
+      if (!getItem()) {
+        $('plugin-workbench').innerHTML =
+          `<p class="loader9">${tr('无法完整载入，请重新打开页面。', 'Unable to load the complete dashboard.')} ${esc(error.message)}</p>`;
+      }
     }
   }
 
@@ -2403,54 +3359,78 @@ function dashboard() {
 
   function compat() {
     const c = compatibility;
-    const featured = [...coord.universe].sort((a, b) => b[state.metric] - a[state.metric]).slice(0, 200);
-    const total = fmt(c.all_installable.total);
+    const allObj = c.all_installable;
+    const total = fmt(allObj.total);
     const allLabel = tr('全部标准包', 'All registry packages');
     const buckets = [
-      ['explicit_03x', green, tr('声明支持 0.3.x', 'Explicit 0.3.x')],
-      ['open_legacy', blue, tr('开放旧区间', 'Open legacy')],
-      ['capped_below_03', amber, tr('上限 <0.3.0', 'Cap <0.3.0')],
-      ['undeclared', muted, tr('未声明', 'Undeclared')],
-      ['other_or_unparsed', ink, tr('其他或未解析', 'Other or unparsed')],
+      ['explicit_03x', green, tr('明确支持 0.3.x', 'Explicit 0.3.x'), tr('声明覆盖 0.3.x（如 >=0.3.0-rc.1 <0.4.0-0）', 'Declares 0.3.x support in engines.dsh')],
+      ['open_legacy', blue, tr('开放旧版区间', 'Open legacy'), tr('如 >=0.2.0 未封顶，可安装但未显式核验 0.3.x', 'Open lower bound (>=0.2.0), installable without explicit 0.3.x tag')],
+      ['capped_below_03', amber, tr('旧版封顶 <0.3.0', 'Capped <0.3.0'), tr('宿主升级 0.3.x 时会被拦截，需作者发版放开上限', 'Blocked on 0.3.x hosts until author updates upper bound')],
+      ['undeclared', muted, tr('未声明兼容范围', 'Undeclared'), tr('package.json 未填写 engines.dsh 版本约束', 'No engines.dsh constraint in package.json')],
+      ['other_or_unparsed', ink, tr('其他区间写法', 'Other range'), tr('非标准或自定义版本号表达式', 'Non-standard range expression')],
     ];
+    let subset;
+    if (coord.universe?.length) {
+      const featured = [...coord.universe].sort((a, b) => b[state.metric] - a[state.metric]).slice(0, 200);
+      subset = { total: featured.length, pcts: {} };
+      for (const [key] of buckets) {
+        subset[key] = featured.filter((x) => x.compat === key).length;
+        subset.pcts[key] = share(subset[key], subset.total);
+      }
+    } else {
+      subset = BOOT.macro.top200Compat[state.metric] || BOOT.macro.top200Compat.dlNpm;
+    }
+
     const bar = (
       label,
       obj,
-    ) => `<div class="compat"><div class="between"><b>${label}</b><span class="teal">${tr('声明支持', 'Explicit')} ${pct(obj.pcts.explicit_03x)}</span></div>
-      <div class="track">${buckets.map(([k, col, name]) => fill(share(obj[k], obj.total), col, `${name} · ${fmt(obj[k])} (${pct(obj.pcts[k], 2)})`)).join('')}</div></div>`;
-    const fr = c.freshness,
-      fresh = [
-        ['≤24h', fr.h24],
-        ['2–7d', fr.d7],
-        ['8–30d', fr.d30],
-        ['31–60d', fr.d60],
-        ['>60d', fr.over60],
-      ];
-    if (fr.unknown) fresh.push([tr('未知', 'Unknown'), fr.unknown]);
-    const max = Math.max(...fresh.map((a) => a[1]), 1);
+    ) => `<div class="compat"><div class="between"><b>${esc(label)}</b><span class="teal">${tr('明确适配', 'Explicit')} ${pct(obj.pcts.explicit_03x)}</span></div>
+      <div class="track">${buckets.map(([k, col, name]) => fill(share(obj[k], obj.total), col, `${name} · ${fmt(obj[k])} (${pct(obj.pcts[k], 1)})`)).join('')}</div></div>`;
+
     const deck = tr(
-      '依据包的 engines.dsh 声明统计，无法判断实际运行效果。',
-      'Based on engines.dsh metadata only.',
+      `DSH 升级 0.3.x 后，${metricName()}下载前 ${fmt(subset.total)} 核心包已有 ${pct(subset.pcts.explicit_03x)} 明确声明适配（全量包为 ${pct(allObj.pcts.explicit_03x)}）；锁死 <0.3.0 的旧包升级后将被拦截（基于版本声明，非运行实测）。`,
+      `Among top ${fmt(subset.total)} packages by ${metricName()}, ${pct(subset.pcts.explicit_03x)} explicitly declare 0.3.x support (${pct(allObj.pcts.explicit_03x)} across all packages). Based on package.json metadata only.`,
     );
-    const subset = { total: featured.length, pcts: {} };
-    for (const [key] of buckets) {
-      subset[key] = featured.filter((x) => x.compat === key).length;
-      subset.pcts[key] = share(subset[key], subset.total);
-    }
+
+    const tableRows = buckets
+      .slice(0, 4)
+      .map(
+        ([k, col, title, hint]) => `<div class="compat-row13">
+          <div class="compat-label13"><i class="compat-dot13" style="background:${col}"></i><div><b>${esc(title)}</b><small>${esc(hint)}</small></div></div>
+          <div class="compat-num13">${pct(allObj.pcts[k])}<small>${fmt(allObj[k])} ${tr('款', 'pkgs')}</small></div>
+          <div class="compat-num13">${pct(subset.pcts[k])}<small>${fmt(subset[k])} ${tr('款', 'pkgs')}</small></div>
+        </div>`,
+      )
+      .join('');
+
+    const fr = c.freshness;
+    const within7d = (fr.h24 || 0) + (fr.d7 || 0);
+    const freshTotal = Math.max(1, within7d + (fr.d30 || 0) + (fr.d60 || 0) + (fr.over60 || 0) + (fr.unknown || 0));
+    const freshBins = [
+      [tr('近 7 天内更新', 'Updated ≤7d'), within7d, teal],
+      [tr('8–30 天内', '8–30d ago'), fr.d30 || 0, blue],
+      [tr('31–60 天内', '31–60d ago'), fr.d60 || 0, blue],
+      [tr('超 60 天未更', '>60d ago'), fr.over60 || 0, muted],
+    ];
+
     $('compat').innerHTML =
-      head(tr('0.3.x 版本声明（非实测）', '0.3.x declared support'), deck) +
-      bar(`${allLabel} ${total}`, c.all_installable) +
-      bar(
-        tr(`${metricName()}下载前 ${fmt(subset.total)} 款`, `Top ${fmt(subset.total)} by ${metricName()}`),
-        subset,
-      ) +
-      legend(...buckets.map(([, col, label]) => key(label, col))) +
-      `<h3>${tr('距最近发版', 'Time since publication')} · <code>publishTimestamp</code></h3>
-      <div class="fresh">${fresh.map(([label, count]) => `<div>${fmt(count)}<i style="height:${(50 * count) / max}px"></i>${esc(label)}</div>`).join('')}</div>
-      <h3>${tr('常见版本声明', 'Leading declarations')} · <code>engines.dsh</code></h3>
-      <div class="row">${c.top_engine_declarations
-        .slice(0, 6)
-        .map(([s, n]) => `<span class="tag"><code>${esc(s)}</code> · ${fmt(n)}</span>`)
+      head(tr('宿主 0.3.x 升级适配与维护活跃度', 'Host 0.3.x readiness & maintenance freshness'), deck) +
+      bar(`${allLabel} · ${total}`, allObj) +
+      bar(tr(`${metricName()}下载前 ${fmt(subset.total)} 核心包`, `Top ${fmt(subset.total)} by ${metricName()}`), subset) +
+      `<div class="compat-table13">
+        <div class="compat-row13 is-head"><span>${tr('版本兼容状态与实际影响', 'Compatibility state & impact')}</span><span class="r">${tr('全部标准包', 'All pkgs')}</span><span class="r">${tr('前 200 核心包', 'Top 200')}</span></div>
+        ${tableRows}
+      </div>
+      <div class="fresh-title13"><span>${tr('插件维护活跃度（距最近一次 npm 发版）', 'Maintenance freshness (since last npm release)')}</span><small>${total} ${tr('款标准包', 'packages')}</small></div>
+      <div class="fresh-grid13">${freshBins
+        .map(
+          ([label, count, col]) => `<div class="fresh-card13">
+            <span>${esc(label)}</span>
+            <b>${fmt(count)}</b>
+            ${track(share(count, freshTotal), col)}
+            <small>${pct(share(count, freshTotal))}</small>
+          </div>`,
+        )
         .join('')}</div>`;
   }
   function security() {
@@ -2459,46 +3439,75 @@ function dashboard() {
       declared = state.security === 'caps';
     const count = fmt(caps.entries_with_capabilities),
       total = fmt(f.community_total);
+    const flaggedPctStr = pct(share(s.denoised_flagged_entries, f.community_total));
+    const capNames = {
+      'fs-read': [tr('读取本地文件', 'Read local files'), 'fs-read'],
+      'fs-write': [tr('写入本地文件', 'Write local files'), 'fs-write'],
+      env: [tr('读取环境变量', 'Environment vars'), 'env'],
+      network: [tr('访问外部网络', 'External network'), 'network'],
+      shell: [tr('执行终端命令', 'Run shell commands'), 'shell'],
+      credentials: [tr('读取凭据与密钥', 'Read credentials'), 'credentials'],
+      llm: [tr('调用宿主大模型', 'Host LLM access'), 'llm'],
+      'dynamic-code': [tr('动态执行代码', 'Dynamic code exec'), 'dynamic-code'],
+      'host-runtime': [tr('访问宿主运行时', 'Host runtime'), 'host-runtime'],
+      subagent: [tr('拉起子智能体', 'Spawn subagents'), 'subagent'],
+    };
     const deck = declared
       ? tr(
-          `${total} 条记录中有 ${count} 条声明了能力（${pct(caps.scanned_pct)}），同一条可声明多项。`,
-          `${count} of ${total} entries declare capabilities (${pct(caps.scanned_pct)}). Entries can declare several.`,
+          `全目录 ${total} 款条目中，${count} 款（${pct(caps.scanned_pct)}）声明了所需宿主权限（单款可同时声明多项）；文件读写、环境变量与联网是最基础的四大能力。`,
+          `${count} of ${total} entries (${pct(caps.scanned_pct)}) declare host permissions. File I/O, environment variables, and networking are the core baseline capabilities.`,
         )
       : tr(
-          '静态规则命中结果仅作待复核信号，不构成风险或恶意判定。默认折叠，点击展开查看样本。',
-          'Static rule matches are review signals only, not verdicts. Collapsed by default; expand to inspect samples.',
+          `静态规则检出 ${fmt(s.denoised_flagged_entries)} 款（占全量 ${flaggedPctStr}）含高权限组合信号。命中仅提示核查权限边界，不代表风险或恶意判定。`,
+          `${fmt(s.denoised_flagged_entries)} entries (${flaggedPctStr}) match static high-privilege patterns. Signals indicate review boundaries, not malicious verdicts.`,
         );
     const heading = head(
-      tr('能力声明与待复核静态信号', 'Capabilities and static review signals'),
+      tr('插件宿主权限分布与安全静态体检', 'Host permissions & static privilege audit'),
       deck,
       seg('security', {
-        flags: tr('待复核静态信号', 'Static Review Signals'),
-        caps: tr('声明能力', 'Declared Capabilities'),
+        caps: tr('常用宿主权限', 'Host Permissions'),
+        flags: tr(`高权限体检 (${flaggedPctStr})`, `Static Signals (${flaggedPctStr})`),
       }),
     );
     if (declared) {
       $('security').innerHTML =
         heading +
-        `<div class="spectrum"><b>${tr('能力', 'Capability')}</b><span></span><b class="r">${tr('条目', 'Count')}</b>
-        <b class="r">${tr('占扫描', 'Scanned %')}</b><b class="r">${tr('占全量', 'All %')}</b></div>` +
+        `<div class="cap-head13"><span>${tr('权限名称与标识', 'Permission')}</span><span>${tr('覆盖比例', 'Coverage')}</span><span class="r">${tr('插件数', 'Plugins')}</span><span class="r">${tr('占全目录', 'Share')}</span></div>` +
         caps.items
-          .slice(0, 12)
-          .map(
-            (r) => `<div class="spectrum"><code>${esc(r.capability)}</code>${track(r.pct_of_scanned, teal)}
-          <span class="r">${fmt(r.count)}</span><b class="r">${pct(r.pct_of_scanned, 2)}</b><span class="r">${pct(r.pct_of_total, 2)}</span></div>`,
-          )
+          .slice(0, 10)
+          .map((r) => {
+            const [humanName, codeKey] = capNames[r.capability] || [r.capability, r.capability];
+            return `<div class="cap-row13"><div class="cap-name13"><b>${esc(humanName)}</b><code>${esc(codeKey)}</code></div>${track(r.pct_of_total, teal)}
+              <span class="r num">${fmt(r.count)}</span><b class="r num">${pct(r.pct_of_total, 1)}</b></div>`;
+          })
           .join('');
       return;
     }
     const raw = fmt(s.raw_flagged_entries),
       hits = fmt(s.excluded_schema_flag_instances),
       net = fmt(s.denoised_flagged_entries);
-    const groups = {
-      postinstall: tr('安装脚本', 'Install script') + ' (postinstall)',
-      cloud_metadata_ssrf: tr('云元数据地址', 'Cloud metadata IP') + ' · 169.254.169.254',
-      cred_plus_network: tr('凭据读取与联网', 'Credential access and networking'),
-      literal_ip_or_plaintext: tr('其他 IP 直连或明文 HTTP', 'Other literal IPs or plaintext HTTP'),
-    };
+    const groupMeta = [
+      [
+        'cred_plus_network',
+        tr('读取凭据或密钥并访问外网', 'Credential access + external network'),
+        tr('同时具备读取密钥与联网能力；绝大多数需要配置第三方 API Key 的常规插件均会命中', 'Reads credentials and accesses network; routine API-key integrations match this pattern'),
+      ],
+      [
+        'literal_ip_or_plaintext',
+        tr('明文 HTTP 链接或直连固定 IP', 'Plaintext HTTP or hardcoded IP'),
+        tr(`代码含未加密 http:// 或固定 IP 地址（已自动过滤 ${hits} 次 Office 文档 XML 标准头误报）`, `Contains unencrypted http:// or literal IP (after filtering ${hits} Office XML namespace false positives)`),
+      ],
+      [
+        'postinstall',
+        tr('安装时自动执行脚本 (postinstall)', 'Runs script during npm install (postinstall)'),
+        tr('在 npm 安装阶段自动运行本地脚本，建议安装前核对仓库构建逻辑', 'Executes local script during npm install; inspect package scripts before installing'),
+      ],
+      [
+        'cloud_metadata_ssrf',
+        tr('包含云主机内网元数据地址特征', 'Cloud instance metadata IP reference'),
+        tr('出现 169.254.169.254 等云服务器内网元数据地址，建议核查是否为安全防护规则或内网请求', 'References 169.254.169.254 cloud metadata IP; verify whether defensive filter or request target'),
+      ],
+    ];
     const flag = (v) =>
       tr(
         v
@@ -2512,15 +3521,12 @@ function dashboard() {
     $('security').innerHTML =
       heading +
       `<div class="banner">${tr(
-        `原始命中 ${raw} 条，过滤 ${hits} 次 XML Schema 误报后余 ${net} 条；其中「凭据读取与联网」占 ${fmt(s.groups.cred_plus_network)} 条（常规调用 API Key 的插件多会命中），默认折叠防误伤。`,
-        `${net} entries remain after filtering ${hits} XML Schema false positives (${raw} raw). ${fmt(s.groups.cred_plus_network)} match routine API-key + network usage; collapsed by default.`,
+        `原始静态扫描命中 ${raw} 款，自动剔除 ${hits} 次 Office 文档标准域名误报后实余 ${net} 款（${flaggedPctStr}）。点击下方任意类别可展开查看具体样本。`,
+        `${net} entries (${flaggedPctStr}) remain after filtering ${hits} Office XML schema false positives from ${raw} raw matches. Click any row to inspect samples.`,
       )}</div>` +
-      Object.entries(groups)
+      groupMeta
         .map(
-          ([
-            k,
-            label,
-          ]) => `<details class="sec-box"><summary><b>${label}</b><span class="tag">${fmt(s.groups[k])}</span></summary>
+          ([k, title, descText]) => `<details class="sec-box sec-box13"><summary><div class="sec-sum-text13"><b>${esc(title)}</b><small>${esc(descText)}</small></div><span class="tag">${fmt(s.groups[k])}</span></summary>
         <div class="samples">${s.details[k]
           .map(
             (p) => `<div class="entry"><div class="between">${link(p.url, p.npm || p.name)}
@@ -2709,7 +3715,7 @@ function dashboard() {
     const d = button.dataset;
     if (button.id === 'btn-toggle-watch-expand') {
       state.watchExpanded = !state.watchExpanded;
-      renderWatchlist();
+      renderPluginWorkbench();
       return;
     }
     if (button.id === 'btn-clear-watch') {
@@ -2793,9 +3799,8 @@ function dashboard() {
       e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }
   });
-  header();
-  creatorDock();
-  renderPluginWorkbench();
+  bootInit13();
+  renderAll();
   initCoordIndex();
   let lastWidth = innerWidth;
   window.addEventListener('resize', () => {
@@ -2818,6 +3823,7 @@ async function main() {
     readFile(join(PROJECT_ROOT, 'scripts/macro.css'), 'utf8'),
     readFile(join(PROJECT_ROOT, 'scripts/track.css'), 'utf8'),
   ]);
+  const rawCoord = JSON.parse(gunzipSync(coordGz));
   const index = JSON.parse(gunzipSync(research));
   if (
     index.date !== data.meta.snapshot_date ||
@@ -2825,26 +3831,52 @@ async function main() {
     index.window.end !== data.meta.downloads_window.end
   )
     throw Error('Rebuild research for this snapshot');
-  const html = buildHtml(
+
+  const { boot, coreGz, evidenceGz, coreFile, evidenceFile } = compileClientBundles(
     data,
-    coordBase64,
-    research.toString('base64'),
+    rawCoord,
+    index,
     verification,
-    workbenchCSS + '\n' + macroCSS + '\n' + trackCSS,
   );
+
+  const assetsDir = join(PROJECT_ROOT, 'docs/assets');
+  await mkdir(assetsDir, { recursive: true });
+  for (const oldFile of await readdir(assetsDir)) {
+    if (oldFile !== coreFile && oldFile !== evidenceFile) {
+      await rm(join(assetsDir, oldFile), { force: true });
+    }
+  }
+  await atomicWriteBuffer(join(assetsDir, coreFile), coreGz);
+  await atomicWriteBuffer(join(assetsDir, evidenceFile), evidenceGz);
+
+  const fullCss = workbenchCSS + '\n' + macroCSS + '\n' + trackCSS;
+  const webHtml = buildHtml(data, '', '', verification, fullCss, {
+    boot,
+    assets: {
+      core: `./assets/${coreFile}`,
+      evidence: `./assets/${evidenceFile}`,
+    },
+  });
+  const standaloneHtml = buildHtml(data, coordBase64, research.toString('base64'), verification, fullCss, {
+    boot,
+    assets: null,
+  });
 
   const docsIndex = join(PROJECT_ROOT, 'docs/index.html');
   const standalone = join(PROJECT_ROOT, 'dashboard-standalone.html');
 
-  await atomicWriteText(docsIndex, html, { checkPublic: true });
-  await atomicWriteText(standalone, html, { checkPublic: true });
+  await atomicWriteText(docsIndex, webHtml, { checkPublic: true });
+  await atomicWriteText(standalone, standaloneHtml, { checkPublic: true });
 
   console.log(
     JSON.stringify({
       ok: true,
-      bytes: Buffer.byteLength(html, 'utf8'),
-      coord_gz_bytes: coordGz.length,
-      outputs: ['docs/index.html', 'dashboard-standalone.html'],
+      web_html_bytes: Buffer.byteLength(webHtml, 'utf8'),
+      web_html_gzip_bytes: gzipSync(Buffer.from(webHtml, 'utf8')).length,
+      core_gz_bytes: coreGz.length,
+      evidence_gz_bytes: evidenceGz.length,
+      standalone_bytes: Buffer.byteLength(standaloneHtml, 'utf8'),
+      outputs: ['docs/index.html', `docs/assets/${coreFile}`, `docs/assets/${evidenceFile}`, 'dashboard-standalone.html'],
     }),
   );
 }

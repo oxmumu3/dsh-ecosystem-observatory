@@ -414,7 +414,7 @@ async function main() {
 
   const brandTargets = ['README.md', 'DESIGN.md', 'reports/LATEST.md'];
   let checked = preview ? 2 : 3; // Decompressed public indexes already checked.
-  let previousHtml;
+  let previousChrome;
   for (const rel of textTargets) {
     const abs = join(PROJECT_ROOT, rel);
     if (!existsSync(abs)) continue;
@@ -422,14 +422,57 @@ async function main() {
     if (rel === 'docs/index.html' || rel === 'dashboard-standalone.html') {
       // Check whole HTML for private leaks, and UI chrome (outside embedded JSON payload) for branding purity
       assertPublicText(raw, rel);
-      if (previousHtml) check(previousHtml === raw, 'Published and standalone dashboards differ');
-      previousHtml = raw;
       const embedded = {};
-      const chromeOnly = raw.replace(/<script id="(obs-data|obs-verified|obs-coord-gz|obs-research)" type="[^"]+">([\s\S]*?)<\/script>/gi,
-        (_, key, value) => { embedded[key] = value; return ''; });
-      check(embedded['obs-coord-gz'] === coordGz.toString('base64') && embedded['obs-research'] === researchGz.toString('base64') &&
-        isDeepStrictEqual(JSON.parse(embedded['obs-verified']), verified) && isDeepStrictEqual(JSON.parse(embedded['obs-data']), data),
-        'Outdated embedded data in ' + rel);
+      const chromeOnly = raw.replace(
+        /<script id="(obs-data|obs-boot|obs-assets|obs-verified|obs-coord-gz|obs-research)" type="[^"]+">([\s\S]*?)<\/script>\n?/gi,
+        (_, key, value) => {
+          embedded[key] = value;
+          return '';
+        },
+      );
+      if (previousChrome) check(previousChrome === chromeOnly, 'Published and standalone dashboard UI chrome differ');
+      previousChrome = chromeOnly;
+      check(
+        Boolean(embedded['obs-boot']) &&
+          isDeepStrictEqual(JSON.parse(embedded['obs-verified']), verified) &&
+          isDeepStrictEqual(JSON.parse(embedded['obs-data']), data),
+        'Outdated embedded data in ' + rel,
+      );
+      const bootParsed = JSON.parse(embedded['obs-boot']);
+      check(bootParsed.date === data.meta.snapshot_date && Object.keys(bootParsed.items || {}).length >= 5, 'Invalid obs-boot seed in ' + rel);
+      if (rel === 'dashboard-standalone.html') {
+        check(
+          embedded['obs-coord-gz'] === coordGz.toString('base64') &&
+            embedded['obs-research'] === researchGz.toString('base64'),
+          'Outdated embedded standalone index in ' + rel,
+        );
+      } else {
+        const assets = JSON.parse(embedded['obs-assets'] || '{}');
+        check(
+          typeof assets.core === 'string' &&
+            assets.core.startsWith('./assets/core-') &&
+            typeof assets.evidence === 'string' &&
+            assets.evidence.startsWith('./assets/evidence-'),
+          'Missing streamed asset manifest in docs/index.html',
+        );
+        const coreAbs = join(PROJECT_ROOT, 'docs', assets.core.slice(2));
+        const evAbs = join(PROJECT_ROOT, 'docs', assets.evidence.slice(2));
+        check(existsSync(coreAbs) && existsSync(evAbs), 'Missing streamed .gz asset files in docs/assets');
+        const coreStr = gunzipSync(await readFile(coreAbs)).toString('utf8');
+        const evStr = gunzipSync(await readFile(evAbs)).toString('utf8');
+        assertPublicText(coreStr, assets.core);
+        assertPublicText(evStr, assets.evidence);
+        const coreObj = JSON.parse(coreStr);
+        const evObj = JSON.parse(evStr);
+        check(
+          coreObj.date === data.meta.snapshot_date &&
+            coreObj.coreExtra?.length === data.funnel.community_total &&
+            evObj.date === data.meta.snapshot_date &&
+            evObj.rows?.length === data.funnel.community_total,
+          'Streamed docs/assets payload count mismatch',
+        );
+        checked += 2;
+      }
       assertCleanBranding(chromeOnly, `${rel} (UI chrome)`);
     } else if (brandTargets.includes(rel)) {
       assertCleanBranding(raw, rel);

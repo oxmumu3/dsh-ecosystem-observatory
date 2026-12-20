@@ -1,44 +1,62 @@
 /* The daily series shows npm downloads only. Aggregate ranks follow the selected source. */
 :root {
-  --muted: #616572;
-  --quiet9: #adcdf4;
-  --ink: #101725;
-  --canvas: #f6f7f9;
-  --signal-blue: #115fcf;
-  --ink-2: #41495b;
+  --canvas: #F7F8FA;
+  --sheet: #FFFFFF;
+  --subtle: #F3F4F7;
+  --subtle-2: #E8EBF0;
+  --line: #E3E6ED;
+  --line-soft: #EEF0F4;
+  --line-input: #CBD2DF;
+  --ink: #0B0F19;
+  --ink-2: #3B4252;
+  --muted: #646D80;
+  --quiet9: #B3CEF5;
+  --signal-blue: #0062D1;
+  --signal-teal: #0C7768;
+  --signal-amber: #B45309;
+  --signal-green: #067647;
 }
 [data-theme='dark'] {
-  --muted: #a4aebe;
-  --ink: #eff3fc;
-  --quiet9: #395378;
-  --canvas: #0a0e15;
-  --ink-2: #b9c5dc;
-  --signal-blue: #79b3ff;
+  --canvas: #090B10;
+  --sheet: #10131A;
+  --subtle: #161A24;
+  --subtle-2: #1E2432;
+  --line: #232938;
+  --line-soft: #1A1F2C;
+  --line-input: #31394D;
+  --ink: #F2F5FC;
+  --ink-2: #BAC3D6;
+  --muted: #8892A6;
+  --quiet9: #355079;
+  --signal-blue: #66A8FF;
+  --signal-teal: #2DD4BF;
+  --signal-amber: #F59E0B;
+  --signal-green: #34D399;
 }
 .shell {
   gap: 16px;
 }
 .brand-mark svg {
   color: var(--signal-blue);
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
 .plugin-workbench {
-  overflow: visible;
+  overflow: hidden;
 }
 .creator-dock {
   position: relative;
   z-index: 12;
 }
 .dock-row {
-  padding: 16px var(--pad) 14px;
+  padding: 15px var(--pad);
   align-items: center;
-  gap: 14px 24px;
+  gap: 12px 24px;
 }
 .dock-headline {
-  font-size: 18.5px;
-  letter-spacing: -0.025em;
-  line-height: 1.28;
+  font-size: 18px;
+  letter-spacing: -0.022em;
+  line-height: 1.3;
   text-wrap: balance;
 }
 .dock-sub {
@@ -52,7 +70,7 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   border-radius: 999px;
   background: var(--tint-blue);
   color: var(--signal-blue);
@@ -61,18 +79,24 @@
   letter-spacing: 0.01em;
 }
 .global-search input {
-  height: 44px;
-  border-radius: 10px;
-  border: 1.5px solid var(--line-strong);
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid var(--line-input);
+  background: var(--subtle);
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), outline-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.global-search input:hover {
+  border-color: var(--muted);
   background: var(--sheet);
-  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), outline-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .global-search input:focus {
+  background: var(--sheet);
   border-color: var(--signal-blue);
   outline: 3px solid var(--tint-blue);
   outline-offset: 0;
 }
 .global-search.pulse input {
+  background: var(--sheet);
   border-color: var(--signal-blue);
   outline: 3px solid var(--tint-blue);
 }
@@ -194,14 +218,54 @@ summary::-webkit-details-marker {
 }
 .split9 {
   display: grid;
-  grid-template-columns: minmax(0, 1.29fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
   border-top: var(--rule);
+}
+.downloads9 {
+  display: flex;
+  flex-direction: column;
+}
+.downloads9 .rank9 {
+  padding: 16px 0 0;
+  margin-top: 14px;
+  border-top: var(--rule-soft);
+}
+.downloads9 .ranks9 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 10px;
+}
+.downloads9 .rankbox {
+  border: var(--rule-soft);
+  border-radius: 8px;
+  background: var(--canvas);
+  padding: 10px 12px;
+  gap: 4px;
+}
+.downloads9 .rline b {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.downloads9 .rline span {
+  font: 11.5px var(--mono);
+}
+.downloads9 .wb-foot-links13 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.downloads9 .wb-foot-links13 details[open] {
+  flex-basis: 100%;
 }
 .near9 {
   border-left: var(--rule);
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 11px;
 }
 .source9 {
   color: var(--signal-teal);
@@ -680,7 +744,8 @@ summary::-webkit-details-marker {
   .dayfoot b {
     font-size: 12px;
   }
-  .ranks9 {
+  .ranks9,
+  .downloads9 .ranks9 {
     grid-template-columns: 1fr;
     margin-block: 8px;
   }
@@ -688,6 +753,10 @@ summary::-webkit-details-marker {
     padding: 10px 0;
     border-right: 0;
     border-bottom: var(--rule-soft);
+  }
+  .downloads9 .rankbox {
+    padding: 9px 11px;
+    border: var(--rule-soft);
   }
   .rline b {
     font-size: 21px;
