@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'dashboard-standalone.html'
       - '.github/workflows/daily-observatory.yml'
       - 'scripts/build-agent-api.mjs'
       - 'scripts/lib/changes.mjs'
