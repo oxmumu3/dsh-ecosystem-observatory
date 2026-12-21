@@ -9,8 +9,8 @@ on:
       - 'scripts/build-agent-api.mjs'
       - 'scripts/lib/changes.mjs'
   schedule:
-    - cron: '30 23 * * *' # 07:30 CST (off-peak 50% discount)
-    - cron: '30 13 * * *' # 21:30 CST (off-peak 50% discount)
+    - cron: '15 20 * * *' # 04:15 CST (off-peak 50% discount, wide queue buffer before 09:00 CST)
+    - cron: '15 12 * * *' # 20:15 CST (off-peak 50% discount)
   workflow_dispatch: {}
 
 concurrency:
@@ -97,6 +97,7 @@ jobs:
           node scripts/research.mjs
           npm run report
           npm run build
+          npm run build:api
           npm run validate
           npm run og
           npm test
