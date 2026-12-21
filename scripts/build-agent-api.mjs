@@ -513,6 +513,143 @@ async function main() {
     ]),
   );
 
+  const CAT_LABELS = {
+    ui: { zh: '界面与工作台', en: 'UI & Workbench' },
+    tools: { zh: '工具集成', en: 'Tools & Integrations' },
+    session: { zh: '会话管理', en: 'Sessions' },
+    workflow: { zh: '工作流编排', en: 'Workflows' },
+    dev: { zh: '开发辅助', en: 'Dev Tools' },
+    usage: { zh: '用量计费', en: 'Usage & Billing' },
+    model: { zh: '模型接入', en: 'Models & Providers' },
+    memory: { zh: '记忆系统', en: 'Memory' },
+    skill: { zh: '技能扩展', en: 'Skills' },
+    theme: { zh: '主题美化', en: 'Themes' },
+    fun: { zh: '趣味娱乐', en: 'Fun & Pets' },
+    notify: { zh: '通知提醒', en: 'Notifications' },
+    remote: { zh: '远程协作', en: 'Remote Access' },
+    security: { zh: '安全管控', en: 'Security' },
+    docs: { zh: '文档知识', en: 'Docs & Knowledge' },
+    browser: { zh: '浏览器控制', en: 'Browser' },
+    vision: { zh: '视觉多模态', en: 'Vision' },
+    git: { zh: 'Git 与评审', en: 'Git & Review' },
+    voice: { zh: '语音交互', en: 'Voice' },
+    identity: { zh: '身份与角色', en: 'Persona & Identity' },
+    market: { zh: '插件市场', en: 'Marketplace' },
+    agi: { zh: '通用智能体', en: 'General Agents' },
+    wsl: { zh: 'WSL 与终端', en: 'WSL & Shell' },
+  };
+  const catPair = (k) => (k === '~' ? { zh: '多类目', en: 'Conflicting' } : Object.hasOwn(CAT_LABELS, k) ? CAT_LABELS[k] : { zh: k, en: k });
+  const buildSupplyGroup = (id, label, en, list) => {
+    const n = list.length;
+    const byNpm = [...list].sort((a, b) => b.dlNpm - a.dlNpm);
+    const byMir = [...list].sort((a, b) => b.dlMirror - a.dlMirror);
+    const dlNpm = byNpm.reduce((s, p) => s + p.dlNpm, 0);
+    const dlMirror = byMir.reduce((s, p) => s + p.dlMirror, 0);
+    const top3Npm = byNpm.slice(0, 3).reduce((s, p) => s + p.dlNpm, 0);
+    const top3Mirror = byMir.slice(0, 3).reduce((s, p) => s + p.dlMirror, 0);
+    const med = (arr, k) => (n ? Math.round(((arr[Math.floor(n / 2)][k] + arr[Math.floor((n - 1) / 2)][k]) / 2) * 10) / 10 : 0);
+    return {
+      id,
+      label,
+      en,
+      n,
+      dlNpm,
+      dlMirror,
+      top3Npm,
+      top3Mirror,
+      medianNpm: med(byNpm, 'dlNpm'),
+      medianMirror: med(byMir, 'dlMirror'),
+      meanNpm: n ? Math.round((dlNpm / n) * 10) / 10 : 0,
+      meanMirror: n ? Math.round((dlMirror / n) * 10) / 10 : 0,
+      tailNpm: n > 3 ? Math.round(((dlNpm - top3Npm) / (n - 3)) * 10) / 10 : null,
+      tailMirror: n > 3 ? Math.round(((dlMirror - top3Mirror) / (n - 3)) * 10) / 10 : null,
+    };
+  };
+  const catBuckets = new Map();
+  const trackBuckets = new Map();
+  const ownerBuckets = new Map();
+  for (const p of universe) {
+    const ck = p.ambiguous ? '~' : p.cat;
+    if (!catBuckets.has(ck)) catBuckets.set(ck, []);
+    catBuckets.get(ck).push(p);
+    const pt = p.primary ?? p.tasks?.find((t) => tasks[t]?.axis !== 'channel');
+    if (pt && Object.hasOwn(tasks, pt)) {
+      if (!trackBuckets.has(pt)) trackBuckets.set(pt, []);
+      trackBuckets.get(pt).push(p);
+    }
+    if (p.owner) {
+      const ok = p.ownerLower;
+      if (!ownerBuckets.has(ok)) ownerBuckets.set(ok, []);
+      ownerBuckets.get(ok).push(p);
+    }
+  }
+  const supplyCategories = [...catBuckets.entries()]
+    .map(([ck, list]) => {
+      const cp = catPair(ck);
+      return buildSupplyGroup(ck, cp.zh, cp.en, list);
+    })
+    .sort((a, b) => b.dlNpm - a.dlNpm);
+  const supplyTracks = [...trackBuckets.entries()]
+    .map(([tid, list]) => buildSupplyGroup(tid, tasks[tid].zh, tasks[tid].en, list))
+    .sort((a, b) => b.dlNpm - a.dlNpm);
+  const totalDlMirror = universe.reduce((s, p) => s + p.dlMirror, 0);
+
+  const buildConcentration = (list, key) => {
+    const ordered = [...list].sort((a, b) => b[key] - a[key]);
+    const n = ordered.length;
+    const prefix = [0];
+    for (let i = n - 1; i >= 0; i--) prefix.push(prefix[prefix.length - 1] + ordered[i][key]);
+    const tot = prefix[n] || 0;
+    const gini = tot && n ? Math.round((1 - (2 * prefix.reduce((a, b) => a + b, 0) - tot) / (n * tot)) * 1000) / 1000 : 0;
+    const topPct = (p) => {
+      const c = Math.ceil((n * p) / 100);
+      const s = ordered.slice(0, c).reduce((acc, x) => acc + x[key], 0);
+      return tot ? Math.round((1000 * s) / tot) / 10 : 0;
+    };
+    const lorenzIdx = new Set();
+    for (let p = 0; p <= 94; p += 2) lorenzIdx.add(Math.round((n * p) / 100));
+    for (let p = 95; p <= 100; p++) lorenzIdx.add(Math.round((n * p) / 100));
+    lorenzIdx.add(0);
+    lorenzIdx.add(n);
+    const lorenz = [...lorenzIdx]
+      .sort((a, b) => a - b)
+      .map((i) => [Math.round((1000 * i) / (n || 1)) / 10, tot ? Math.round((1000 * prefix[i]) / tot) / 10 : 0]);
+    const median = n ? Math.round(((ordered[Math.floor(n / 2)][key] + ordered[Math.floor((n - 1) / 2)][key]) / 2) * 10) / 10 : 0;
+    return {
+      total: tot,
+      count: n,
+      median,
+      gini,
+      top1_count: Math.ceil(n / 100),
+      top1_pct: topPct(1),
+      top5_pct: topPct(5),
+      top10_pct: topPct(10),
+      bottom50_pct: tot ? Math.round((1000 * prefix[Math.floor(n / 2)]) / tot) / 10 : 0,
+      lorenz,
+    };
+  };
+
+  const creatorProfiles = [...ownerBuckets.values()].map((list) => {
+    const sorted = [...list].sort((a, b) => b.dlNpm - a.dlNpm);
+    const dlNpm = sorted.reduce((s, p) => s + p.dlNpm, 0);
+    const dlMirror = sorted.reduce((s, p) => s + p.dlMirror, 0);
+    const cr1 = dlNpm > 0 ? sorted[0].dlNpm / dlNpm : 0;
+    const archetype = sorted.length === 1 ? 'solo' : cr1 >= 0.75 ? 'flagship' : sorted.length >= 3 && cr1 < 0.55 ? 'portfolio' : 'multi';
+    return {
+      owner: sorted[0].owner,
+      n: sorted.length,
+      dlNpm,
+      dlMirror,
+      shareNpm: totalDlNpm > 0 ? Math.round((1000 * dlNpm) / totalDlNpm) / 10 : 0,
+      shareMirror: totalDlMirror > 0 ? Math.round((1000 * dlMirror) / totalDlMirror) / 10 : 0,
+      cr1: Math.round(cr1 * 1000) / 1000,
+      archetype,
+      topPkg: sorted[0].npm || sorted[0].name,
+    };
+  });
+  const topCreatorsByDl = [...creatorProfiles].sort((a, b) => b.dlNpm - a.dlNpm || b.n - a.n).slice(0, 20);
+  const topCreatorsByCount = [...creatorProfiles].sort((a, b) => b.n - a.n || b.dlNpm - a.dlNpm).slice(0, 20);
+
   const hostRaw = data.funnel.host || {};
   const ecosystem = {
     schema: 1,
@@ -569,7 +706,19 @@ async function main() {
     creators: {
       unique_owners: data.creators.unique_owners,
       tiers: data.creators.tiers,
+      cohort_retention: data.creators.cohort_retention || null,
       top_prolific: (data.creators.top_prolific || []).slice(0, 15),
+      top_by_downloads: topCreatorsByDl,
+      top_by_count: topCreatorsByCount,
+    },
+    supply: {
+      totals: { count: universe.length, dlNpm: totalDlNpm, dlMirror: totalDlMirror },
+      categories: supplyCategories,
+      tracks: supplyTracks,
+    },
+    concentration: {
+      dlNpm: buildConcentration(universe, 'dlNpm'),
+      dlMirror: buildConcentration(universe, 'dlMirror'),
     },
     compatibility: {
       target_rc: data.compatibility.target_rc,

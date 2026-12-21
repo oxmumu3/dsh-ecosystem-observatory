@@ -3015,95 +3015,149 @@ function dashboard() {
           ? tr(`下载与发版按最近 7 天算；排名和同类从 ${sinceTxt} 的存档比起`, `Downloads & releases cover 7d; rank & track compare against ${sinceTxt} archive`)
           : tr('下载与发版按最近 7 天算', 'Downloads & releases cover last 7 days');
 
-    let dlCls = '';
-    let dlIcon = '•';
-    let dlMain = '';
-    let dlSub = '';
+    const barRow = (lbl, val, maxVal, toneCls, valTxt) => {
+      const w = maxVal > 0 ? Math.max(val > 0 ? 3 : 0, Math.min(100, (val / maxVal) * 100)) : 0;
+      return `<div class="chg-bar-r17"><span class="chg-bar-l17">${lbl}</span><span class="chg-bar-t17"><i class="${toneCls}" style="width:${w.toFixed(1)}%"></i></span><b class="chg-bar-v17 num">${valTxt}</b></div>`;
+    };
+    const deltaPill = (txt, tone = '') => `<span class="chg-pill17${tone ? ' ' + tone : ''}">${txt}</span>`;
+    const chip = (txt, tone = '') => `<span class="chg-chip17${tone ? ' ' + tone : ''}">${txt}</span>`;
+
+    // Card 1: 7d Downloads (2-bar visual comparison)
+    let dlPill = '';
+    let dlHero = '—';
+    let dlViz = '';
+    let dlFoot = '';
     if (diff.downloads7d?.prev7 > 0) {
       const { last7, prev7, diffPct } = diff.downloads7d;
-      dlCls = diffPct > 0 ? ' is-up' : diffPct < 0 ? ' is-down' : '';
-      dlIcon = diffPct > 0 ? '↑' : diffPct < 0 ? '↓' : '•';
-      dlMain = tr(`近 7 天 <b class="num">${fmt(last7)}</b> 次，比前 7 天${diffPct >= 0 ? '多' : '少'} <b class="num">${Math.abs(diffPct)}%</b>`, `<b class="num">${fmt(last7)}</b> pulls in 7d (${diffPct >= 0 ? '+' : ''}${diffPct}% vs prior 7d)`);
-      dlSub = `${tr(`前 7 天是 ${fmt(prev7)} 次。`, `Prior 7d: ${fmt(prev7)}. `)}<button type="button" class="link10 inline16" data-ask-agent-q="0">${tr('问 Agent 为什么', 'Ask Agent why')}</button>`;
+      const mx = Math.max(prev7, last7, 1);
+      const tone = diffPct > 0 ? 'is-up' : diffPct < 0 ? 'is-down' : '';
+      dlPill = deltaPill(`${diffPct > 0 ? '+' : ''}${diffPct}%`, tone);
+      dlHero = `<strong class="num">${fmt(last7)}</strong><small>${tr('次', '')}</small>`;
+      dlViz = `<div class="chg-bars17">${barRow(tr('前 7d', 'Prior'), prev7, mx, 'is-muted', fmt(prev7))}${barRow(tr('近 7d', 'Last'), last7, mx, tone || 'is-blue', fmt(last7))}</div>`;
+      dlFoot = `<button type="button" class="link10 inline16" data-ask-agent-q="0">${tr('问 Agent 为什么 →', 'Ask Agent why →')}</button>`;
     } else if (diff.downloads7d && diff.downloads7d.last7 > 0) {
-      dlCls = ' is-up';
-      dlIcon = '↑';
-      dlMain = tr(`近 7 天 <b class="num">${fmt(diff.downloads7d.last7)}</b> 次（前 7 天为 0）`, `<b class="num">${fmt(diff.downloads7d.last7)}</b> pulls in 7d (prior 7d: 0)`);
-      dlSub = `<button type="button" class="link10 inline16" data-ask-agent-q="0">${tr('问 Agent 为什么', 'Ask Agent why')}</button>`;
+      const last7 = diff.downloads7d.last7;
+      dlPill = deltaPill(tr('新增', 'New'), 'is-up');
+      dlHero = `<strong class="num">${fmt(last7)}</strong><small>${tr('次', '')}</small>`;
+      dlViz = `<div class="chg-bars17">${barRow(tr('前 7d', 'Prior'), 0, last7, 'is-muted', '0')}${barRow(tr('近 7d', 'Last'), last7, last7, 'is-up', fmt(last7))}</div>`;
+      dlFoot = `<button type="button" class="link10 inline16" data-ask-agent-q="0">${tr('问 Agent 为什么 →', 'Ask Agent why →')}</button>`;
     } else if (diff.npm30d) {
-      const d = diff.npm30d[1] - diff.npm30d[0];
-      dlCls = d > 0 ? ' is-up' : d < 0 ? ' is-down' : '';
-      dlIcon = d > 0 ? '↑' : d < 0 ? '↓' : '•';
-      dlMain = tr(`30 天滚动量 <b class="num">${fmt(diff.npm30d[0])} → ${fmt(diff.npm30d[1])}</b>`, `30d rolling <b class="num">${fmt(diff.npm30d[0])} → ${fmt(diff.npm30d[1])}</b>`);
-      dlSub = `${p.npm && !pending.has(p.key) ? `<button type="button" class="link10 inline16" id="verify9-chg">${tr('拉取 7 天对比', 'Load 7d trend')}</button>` : pending.has(p.key) ? tr('正在拉取逐日数据…', 'Loading daily data…') : ''}`;
+      const [prev30, cur30] = diff.npm30d;
+      const d = cur30 - prev30;
+      const mx = Math.max(prev30, cur30, 1);
+      const tone = d > 0 ? 'is-up' : d < 0 ? 'is-down' : '';
+      dlPill = deltaPill(`${d > 0 ? '+' : ''}${fmt(d)}`, tone);
+      dlHero = `<strong class="num">${fmt(cur30)}</strong><small>${tr('30d 滚动', '30d')}</small>`;
+      dlViz = `<div class="chg-bars17">${barRow(tr('上期', 'Prev'), prev30, mx, 'is-muted', fmt(prev30))}${barRow(tr('本期', 'Now'), cur30, mx, tone || 'is-blue', fmt(cur30))}</div>`;
+      dlFoot = p.npm && !pending.has(p.key) ? `<button type="button" class="link10 inline16" id="verify9-chg">${tr('拉取 7 天对比 →', 'Load 7d trend →')}</button>` : pending.has(p.key) ? `<span class="chg-d17">${tr('正在拉取逐日数据…', 'Loading daily data…')}</span>` : '';
     } else if (!has7d && !diff.npm30d) {
-      dlMain = tr('暂无跨日对比数据', 'No prior comparison yet');
+      dlHero = `<span class="chg-empty17">${tr('暂无跨日对比', 'No prior delta')}</span>`;
     }
+    const dlCard = `<div class="chg-card17">
+      <div class="chg-top17"><span class="chg-k17">${tr('近 7 天下载', '7d downloads')}</span><div class="chg-top-r17">${dlPill}</div></div>
+      <div class="chg-hero17">${dlHero}</div>
+      ${dlViz}
+      ${dlFoot ? `<div class="chg-foot17">${dlFoot}</div>` : ''}
+    </div>`;
 
-    let meMain = '';
-    let meSub = '';
-    if (diff.releases7d) {
-      meMain = tr(`这 7 天发了 <b class="num">${fmt(diff.releases7d.last7)}</b> 个版本，前 7 天是 <b class="num">${fmt(diff.releases7d.prev7)}</b> 个`, `<b class="num">${fmt(diff.releases7d.last7)}</b> releases in 7d vs <b class="num">${fmt(diff.releases7d.prev7)}</b> prior`);
-      meSub = diff.stars
-        ? tr(`仓库星标 ${fmt(diff.stars[0])} → ${fmt(diff.stars[1])}${diff.mirror && diff.mirror[0] !== diff.mirror[1] ? ` · 国内镜像 ${fmt(diff.mirror[0])} → ${fmt(diff.mirror[1])}` : ''}`, `Stars ${fmt(diff.stars[0])} → ${fmt(diff.stars[1])}`)
-        : tr(`仓库星标 ${fmt(p.stars)}`, `Stars ${fmt(p.stars)}`);
+    // Card 2: Releases rhythm + star/mirror chips
+    let mePill = '';
+    let meHero = '';
+    let meViz = '';
+    const chips = [];
+    if (diff.stars) {
+      const ds = diff.stars[1] - diff.stars[0];
+      chips.push(chip(`★ ${fmt(diff.stars[0])} → ${fmt(diff.stars[1])}${ds !== 0 ? ` (${ds > 0 ? '+' : ''}${fmt(ds)})` : ''}`, ds > 0 ? 'is-up' : ''));
     } else {
-      meMain = tr(`当前 v${esc(p.version || '—')}${p.pubDate ? ` · 最近发版 ${fmtDay(p.pubDate)}` : ''}`, `v${esc(p.version || '—')}${p.pubDate ? ` · updated ${fmtDay(p.pubDate)}` : ''}`);
-      meSub = tr(`仓库星标 ${diff.stars ? `${fmt(diff.stars[0])} → ${fmt(diff.stars[1])}` : fmt(p.stars)} · 国内镜像 ${diff.mirror ? `${fmt(diff.mirror[0])} → ${fmt(diff.mirror[1])}` : fmt(p.dlMirror)}`, `Stars ${diff.stars ? `${fmt(diff.stars[0])} → ${fmt(diff.stars[1])}` : fmt(p.stars)} · Mirror ${diff.mirror ? `${fmt(diff.mirror[0])} → ${fmt(diff.mirror[1])}` : fmt(p.dlMirror)}`);
+      chips.push(chip(`★ ${fmt(p.stars)}`));
     }
+    if (diff.mirror) {
+      const dm = diff.mirror[1] - diff.mirror[0];
+      chips.push(chip(`${tr('镜像', 'Mirror')} ${fmt(diff.mirror[0])} → ${fmt(diff.mirror[1])}${dm !== 0 ? ` (${dm > 0 ? '+' : ''}${fmt(dm)})` : ''}`, dm > 0 ? 'is-up' : dm < 0 ? 'is-down' : ''));
+    } else {
+      chips.push(chip(`${tr('镜像', 'Mirror')} ${fmt(p.dlMirror)}`));
+    }
+    if (diff.releases7d) {
+      const { last7, prev7 } = diff.releases7d;
+      const dr = last7 - prev7;
+      const mx = Math.max(prev7, last7, 1);
+      mePill = deltaPill(dr === 0 ? tr('持平', 'Flat') : `${dr > 0 ? '+' : ''}${dr} ${tr('版', '')}`, dr > 0 ? 'is-blue' : '');
+      meHero = `<strong class="num">${fmt(last7)}</strong><small>${tr('版（近 7 天）', 'releases')}</small>`;
+      meViz = `<div class="chg-bars17">${barRow(tr('前 7d', 'Prior'), prev7, mx, 'is-muted', fmt(prev7))}${barRow(tr('近 7d', 'Last'), last7, mx, 'is-blue', fmt(last7))}</div>`;
+    } else {
+      mePill = deltaPill(p.pubDate ? fmtDay(p.pubDate) : tr('无发版', 'No date'));
+      meHero = `<strong class="num">v${esc(p.version || '—')}</strong>`;
+    }
+    const meCard = `<div class="chg-card17">
+      <div class="chg-top17"><span class="chg-k17">${tr('发版节奏', 'Release cadence')}</span><div class="chg-top-r17">${mePill}</div></div>
+      <div class="chg-hero17">${meHero}</div>
+      ${meViz}
+      <div class="chg-chips17">${chips.join('')}</div>
+    </div>`;
 
+    // Card 3: Overall rank shift + green/amber tug-of-war split bar
     let rkCard = '';
     if (diff.rank) {
       const d = diff.rank.delta;
-      const rkCls = d > 0 ? ' is-up' : d < 0 ? ' is-down' : '';
-      const rkIcon = d > 0 ? '↑' : d < 0 ? '↓' : '•';
-      const moveTxt = d > 0 ? tr(`上升 ${fmt(d)} 位`, `up ${fmt(d)}`) : d < 0 ? tr(`下降 ${fmt(Math.abs(d))} 位`, `down ${fmt(Math.abs(d))}`) : tr('名次持平', 'unchanged');
-      const hasWho = diff.passedMe.length || diff.iPassed.length;
-      rkCard = `<div class="chg-i17${rkCls}"><span class="chg-bd17">${rkIcon}</span><div>
-        <p class="chg-k17">${tr('全生态排名变化', 'Rank delta')}</p>
-        <p class="chg-s17">${moveTxt} <span class="num muted-txt17">(#${fmt(diff.rank.prev)} → #${fmt(diff.rank.cur)})</span></p>
-        <p class="chg-d17">${tr(`超过 <span class="num">${fmt(diff.iPassed.length)}</span> 款，被 <span class="num">${fmt(diff.passedMe.length)}</span> 款超过。`, `Passed <span class="num">${fmt(diff.iPassed.length)}</span>, overtaken by <span class="num">${fmt(diff.passedMe.length)}</span>. `)}${hasWho ? `<button type="button" class="link10 inline16" id="btn-who17" aria-expanded="${Boolean(state.whoOpen17)}">${state.whoOpen17 ? tr('收起', 'Hide') : tr('看是谁', 'See who')}</button>` : ''}</p>
-      </div></div>`;
+      const tone = d > 0 ? 'is-up' : d < 0 ? 'is-down' : '';
+      const moveTxt = d > 0 ? `↑ ${fmt(d)} ${tr('位', '')}` : d < 0 ? `↓ ${fmt(Math.abs(d))} ${tr('位', '')}` : tr('持平', 'Flat');
+      const passCnt = diff.iPassed.length;
+      const overCnt = diff.passedMe.length;
+      const totMove = passCnt + overCnt;
+      const passW = totMove > 0 ? (passCnt / totMove) * 100 : 0;
+      const overW = totMove > 0 ? (overCnt / totMove) * 100 : 0;
+      const hasWho = totMove > 0;
+      rkCard = `<div class="chg-card17">
+        <div class="chg-top17"><span class="chg-k17">${tr('全生态排位', 'Overall rank')}</span><div class="chg-top-r17">${deltaPill(moveTxt, tone)}</div></div>
+        <div class="chg-hero17"><strong class="num">#${fmt(diff.rank.cur)}</strong><span class="chg-prev17 num">← #${fmt(diff.rank.prev)}</span></div>
+        ${hasWho ? `<div class="chg-tug17"><div class="chg-tug-bar17"><i class="is-up" style="width:${passW.toFixed(1)}%"></i><i class="is-down" style="width:${overW.toFixed(1)}%"></i></div><div class="chg-tug-lbl17"><span class="is-up">${tr('超过', 'Passed')} <b class="num">${fmt(passCnt)}</b> ${tr('款', '')}</span><span class="is-down">${tr('被超', 'Overtaken')} <b class="num">${fmt(overCnt)}</b> ${tr('款', '')}</span></div></div>` : `<div class="chg-d17">${tr('名次区间内无交叉超车', 'No rank crossings')}</div>`}
+        ${hasWho ? `<div class="chg-foot17"><button type="button" class="link10 inline16" id="btn-who17" aria-expanded="${Boolean(state.whoOpen17)}">${state.whoOpen17 ? tr('收起名单', 'Hide list') : tr('看是谁 →', 'See who →')}</button></div>` : ''}
+      </div>`;
     } else {
-      rkCard = `<div class="chg-i17"><span class="chg-bd17">•</span><div>
-        <p class="chg-k17">${tr('全生态排名', 'Overall rank')}</p>
-        <p class="chg-s17">${tr('暂无可比的历史存档排名', 'No prior archived rank yet')}</p>
-        <p class="chg-d17">${tr('每日快照自动积累后显示名次升降。', 'Rank changes appear as daily snapshots accumulate.')}</p>
-      </div></div>`;
+      rkCard = `<div class="chg-card17">
+        <div class="chg-top17"><span class="chg-k17">${tr('全生态排位', 'Overall rank')}</span></div>
+        <div class="chg-hero17"><span class="chg-empty17">${tr('暂无历史存档', 'No archive yet')}</span></div>
+        <div class="chg-d17">${tr('每日快照累积后显示升降与超车条。', 'Appears as daily snapshots accumulate.')}</div>
+      </div>`;
     }
 
+    // Card 4: Track lead / gap 2-bar micro-chart + new entrants chip
     let tkCard = '';
     if (diff.track && diff.track.curRank) {
       const tk = diff.track;
-      let tkCls = '';
-      let tkIcon = '•';
-      let tkMain = '';
+      let tkPill = '';
+      let tkHero = `<strong class="num">#${fmt(tk.curRank)}</strong>`;
+      let tkViz = '';
       if (tk.prevRank && tk.prevRank === tk.curRank) {
         if (tk.lead && tk.lead[0] != null) {
-          const dLead = tk.lead[1] - tk.lead[0];
-          const grown = dLead > 0;
-          const shrunk = dLead < 0;
-          tkCls = grown ? ' is-up' : shrunk ? ' is-down' : '';
-          tkIcon = grown ? '↑' : shrunk ? '↓' : '•';
-          tkMain = tr(`领先第 2 名 ${grown ? `拉大 <b class="num">+${fmt(dLead)}</b> 次` : shrunk ? `缩小 <b class="num">-${fmt(Math.abs(dLead))}</b> 次` : '保持不变'}`, `Lead vs #2 ${grown ? `<b class="num">+${fmt(dLead)}</b>` : shrunk ? `<b class="num">-${fmt(Math.abs(dLead))}</b>` : 'unchanged'}`);
+          const [pL, cL] = tk.lead;
+          const dLead = cL - pL;
+          const mx = Math.max(pL, cL, 1);
+          const tone = dLead > 0 ? 'is-up' : dLead < 0 ? 'is-down' : '';
+          tkPill = deltaPill(dLead === 0 ? tr('领先不变', 'Flat') : `${dLead > 0 ? tr('拉大', 'Wider') + ' +' : tr('缩小', 'Closer') + ' -'}${fmt(Math.abs(dLead))}`, tone);
+          tkHero = `<strong class="num">#${fmt(tk.curRank)}</strong><small>${tr(`领先 +${fmt(cL)}`, `lead +${fmt(cL)}`)}</small>`;
+          tkViz = `<div class="chg-bars17">${barRow(tr('上期', 'Prev'), pL, mx, 'is-muted', fmt(pL))}${barRow(tr('本期', 'Now'), cL, mx, tone || 'is-blue', fmt(cL))}</div>`;
         } else if (tk.lead) {
-          tkMain = tr(`稳居第 1（+${fmt(tk.lead[1])}）`, `Held #1 (+${fmt(tk.lead[1])})`);
+          tkPill = deltaPill(tr('稳居第 1', 'Held #1'), 'is-up');
+          tkHero = `<strong class="num">#1</strong><small>+${fmt(tk.lead[1])}</small>`;
         } else if (tk.gapAhead && tk.gapAhead[0] != null) {
-          const dGap = tk.gapAhead[1] - tk.gapAhead[0];
+          const [pG, cG] = tk.gapAhead;
+          const dGap = cG - pG;
+          const mx = Math.max(pG, cG, 1);
           const closer = dGap < 0;
-          tkCls = closer ? ' is-up' : ' is-down';
-          tkIcon = closer ? '↑' : '↓';
-          tkMain = tr(`距上一名${closer ? `缩近 <b class="num">${fmt(Math.abs(dGap))}</b> 次` : `拉大 <b class="num">${fmt(dGap)}</b> 次`}`, `Gap to ahead ${closer ? `closer by <b class="num">${fmt(Math.abs(dGap))}</b>` : `wider by <b class="num">${fmt(dGap)}</b>`}`);
+          const tone = closer ? 'is-up' : dGap > 0 ? 'is-down' : '';
+          tkPill = deltaPill(dGap === 0 ? tr('差距不变', 'Flat') : `${closer ? tr('缩近', 'Closer') + ' ' : tr('拉大', 'Wider') + ' +'}${fmt(Math.abs(dGap))}`, tone);
+          tkHero = `<strong class="num">#${fmt(tk.curRank)}</strong><small>${tr(`距前一名 ${fmt(cG)}`, `gap ${fmt(cG)}`)}</small>`;
+          tkViz = `<div class="chg-bars17">${barRow(tr('上期', 'Prev'), pG, mx, 'is-muted', fmt(pG))}${barRow(tr('本期', 'Now'), cG, mx, tone || 'is-blue', fmt(cG))}</div>`;
         } else {
-          tkMain = tr('赛道名次持平', 'Track rank unchanged');
+          tkPill = deltaPill(tr('名次持平', 'Flat'));
         }
       } else if (tk.prevRank) {
         const up = tk.curRank < tk.prevRank;
-        tkCls = up ? ' is-up' : ' is-down';
-        tkIcon = up ? '↑' : '↓';
-        tkMain = tr(`<b>第 ${fmt(tk.prevRank)} → 第 ${fmt(tk.curRank)}</b>`, `<b>#${fmt(tk.prevRank)} → #${fmt(tk.curRank)}</b>`);
+        tkPill = deltaPill(`${up ? '↑' : '↓'} #${fmt(tk.prevRank)} → #${fmt(tk.curRank)}`, up ? 'is-up' : 'is-down');
+        tkHero = `<strong class="num">#${fmt(tk.curRank)}</strong><span class="chg-prev17 num">← #${fmt(tk.prevRank)}</span>`;
       } else {
-        tkMain = tr('期间暂无历史排位变化', 'No prior track rank delta');
+        tkPill = deltaPill(tr('无历史变化', 'No prior'));
       }
       const newOne = tk.newIn?.[0];
       const newOneUrl = newOne ? coord.byKey.get(newOne.key)?.url : '';
@@ -3113,14 +3167,15 @@ function dashboard() {
             ? `<a class="ext-owner17" href="${esc(safeHref(newOneUrl))}" target="_blank" rel="noopener noreferrer">${esc(newOneName)} ↗</a>`
             : esc(newOneName))
         : '';
-      const tkSub = tk.newIn?.length
-        ? tr(`新上架 ${fmt(tk.newIn.length)} 款：${newOneHtml}，<span class="num">${fmt(newOne.cur)}</span> 次${tk.newIn.length > 1 ? ' 等' : ''}`, `${fmt(tk.newIn.length)} new: ${newOneHtml} (${fmt(newOne.cur)})`)
-        : tr('期间无新上架同类包', 'No new entrants in this period');
-      tkCard = `<div class="chg-i17${tkCls}"><span class="chg-bd17">${tkIcon}</span><div>
-        <p class="chg-k17">${tr(`同类「${esc(taskName(tk.id))}」变化`, `Track delta · ${esc(taskName(tk.id))}`)}</p>
-        <p class="chg-s17">${tkMain}</p>
-        <p class="chg-d17">${tkSub}</p>
-      </div></div>`;
+      const tkChips = tk.newIn?.length
+        ? `<div class="chg-chips17">${chip(`${tr('新上架', 'New')} +${fmt(tk.newIn.length)} · ${newOneHtml} (${fmt(newOne.cur)})`, 'is-blue')}</div>`
+        : `<div class="chg-chips17">${chip(tr('期间无新上架', 'No new entrants'))}</div>`;
+      tkCard = `<div class="chg-card17">
+        <div class="chg-top17"><span class="chg-k17">${tr(`同类 · ${esc(taskName(tk.id))}`, `Track · ${esc(taskName(tk.id))}`)}</span><div class="chg-top-r17">${tkPill}</div></div>
+        <div class="chg-hero17">${tkHero}</div>
+        ${tkViz}
+        ${tkChips}
+      </div>`;
     }
 
     const whoHtml =
@@ -3140,20 +3195,7 @@ function dashboard() {
 
     return `<div class="chg17" id="chg17">
       <div class="chg-h17"><h3>${tr('这周变了什么', 'What changed')}</h3><span>${esc(cap)}</span></div>
-      <div class="chg-g17">
-        <div class="chg-i17${dlCls}"><span class="chg-bd17">${dlIcon}</span><div>
-          <p class="chg-k17">${tr('下载', 'Downloads')}</p>
-          <p class="chg-s17">${dlMain}</p>
-          ${dlSub ? `<p class="chg-d17">${dlSub}</p>` : ''}
-        </div></div>
-        <div class="chg-i17"><span class="chg-bd17">•</span><div>
-          <p class="chg-k17">${tr('你自己', 'Your releases')}</p>
-          <p class="chg-s17">${meMain}</p>
-          <p class="chg-d17">${meSub}</p>
-        </div></div>
-        ${rkCard}
-        ${tkCard}
-      </div>
+      <div class="chg-g17">${dlCard}${meCard}${rkCard}${tkCard}</div>
       ${whoHtml}
     </div>`;
   }

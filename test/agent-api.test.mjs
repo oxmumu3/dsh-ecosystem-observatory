@@ -146,6 +146,12 @@ test('generated /v1 static Agent API files satisfy schema, invariant, and leak c
   assert.ok(Array.isArray(eco.latecomers?.independent));
   assert.ok(eco.compatibility?.all_installable?.total >= 5000);
   assert.ok(eco.security?.groups && typeof eco.security.groups === 'object');
+  assert.ok(Array.isArray(eco.supply?.categories) && eco.supply.categories.length >= 15);
+  assert.ok(Array.isArray(eco.supply?.tracks) && eco.supply.tracks.length >= 40);
+  assert.ok(eco.concentration?.dlNpm?.gini > 0.5 && eco.concentration.dlNpm.lorenz.length >= 25);
+  assert.ok(eco.concentration?.dlMirror?.gini > 0.5 && eco.concentration.dlMirror.lorenz.length >= 25);
+  assert.ok(Array.isArray(eco.creators?.top_by_downloads) && eco.creators.top_by_downloads.length >= 10);
+  assert.ok(eco.creators?.cohort_retention && typeof eco.creators.cohort_retention === 'object');
 
   const catGz = await readFile(join(PROJECT_ROOT, 'docs/v1/catalog.json.gz'));
   const catRaw = gunzipSync(catGz).toString('utf8');
