@@ -515,9 +515,10 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
   ]
     .map(
       ([id, label], idx) =>
-        `<button type="button" class="st-tab16${idx === 0 ? ' is-active' : ''}" role="tab" data-studio-tab="${id}" aria-selected="${idx === 0}">${h(label)}</button>`,
+        `<button type="button" class="st-tab16${idx === 0 ? ' is-active' : ''}" data-studio-tab="${id}" aria-current="${idx === 0 ? 'location' : 'false'}">${h(label)}</button>`,
     )
     .join('');
+  const ssrSearchIcon = `<svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 10.5m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M16 16l5 5"/></svg>`;
 
   const dotSeed = boot.items['oxmumu3/dsh-project-companion'];
   const dotDl = dotSeed?.dlNpm ?? 0;
@@ -1049,21 +1050,22 @@ ${css}
       <a class="gh-star-btn14" id="topbar-gh-star" href="https://github.com/oxmumu3/dsh-ecosystem-observatory" target="_blank" rel="noopener noreferrer" title="觉得观测台有用？去 GitHub 点颗 Star 支持开源维护">${ssrOctocat}<span class="gh-star-glyph14" aria-hidden="true">★</span><span class="gh-star-txt14">点 Star</span></a>
     </div>
   </div>
-  <nav class="studio-tabs-bar16" id="studio-tabs-bar16" aria-label="创作者后台视图">
-    <div class="studio-tabs-inner16">
-      <div class="studio-tabs16" id="studio-tabs16" role="tablist">${ssrTabBar}</div>
-      <div class="studio-meta16"><span class="host-tag14">宿主</span><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span><span>·</span><span>快照 ${h(snapShort)}</span></div>
-    </div>
-  </nav>
 </header>
+<nav class="studio-tabs-bar16" id="studio-tabs-bar16" aria-label="章节导航">
+  <div class="studio-tabs-inner16">
+    <div class="studio-tabs16" id="studio-tabs16">${ssrTabBar}</div>
+    <button type="button" class="mob-search-btn17" id="mob-search-btn17" aria-label="搜插件" title="搜插件">${ssrSearchIcon}</button>
+    <div class="studio-meta16"><span class="host-tag14">宿主</span><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span><span>·</span><span>快照 ${h(snapShort)}</span></div>
+  </div>
+</nav>
 <main class="shell shell16" id="app-shell16" data-tab="studio">
-  <section id="tab-studio" class="tab-pane16" role="tabpanel">
+  <section id="tab-studio" class="tab-pane16">
     <section class="plugin-workbench card" id="plugin-workbench">${ssrWorkbench}</section>
   </section>
-  <section id="tab-tracks" class="tab-pane16" role="tabpanel">
+  <section id="tab-tracks" class="tab-pane16">
     <div id="tracks-studio16"></div>
   </section>
-  <section id="tab-eco-top" class="tab-pane16" role="tabpanel">
+  <section id="tab-eco-top" class="tab-pane16">
     <div class="sec-h16"><h2>生态现在什么样</h2><p>先把真实底盘看清，再拆解头部创作者到底赢在哪里</p></div>
     <div id="eco-tiles16">${ssrEcoTiles}</div>
     <section class="card panel" id="timeline"></section>
@@ -1079,7 +1081,7 @@ ${css}
     <div id="latecomers16"></div>
   </section>
   <div id="macro9"></div>
-  <section id="tab-health" class="tab-pane16 card" role="tabpanel">
+  <section id="tab-health" class="tab-pane16 card">
     <div class="band">
       <section class="panel" id="compat"></section>
       <section class="panel" id="security"></section>
@@ -1146,7 +1148,11 @@ function dashboard() {
     whoOpen17: false,
     agentQ: 0,
     agentJsonOpen: false,
+    pendingInitialTabScroll: false,
   };
+  let scrollSpyLockUntil = 0;
+  let spyRaf = 0;
+  let spyBound = false;
   const autoTried17 = new Set();
   const WATCH_KEY = 'dsh_obs_watchlist_v1';
   const MAX_WATCH = 24;
@@ -1420,34 +1426,91 @@ function dashboard() {
     return { text: raw.replace(re, '').trim(), hadNote };
   };
   const cleanText16 = (s) => stripAccessNote16(s).text;
+  function syncStickyVars17() {
+    const h = $('masthead')?.offsetHeight || 52;
+    document.documentElement.style.setProperty('--topbar-h', `${h}px`);
+  }
+  function stickyOffset17() {
+    const navH = $('studio-tabs-bar16')?.offsetHeight || 38;
+    return innerWidth <= 680 ? navH + 10 : ($('masthead')?.offsetHeight || 52) + navH + 12;
+  }
+  function sectionAnchor17(tabId) {
+    if (tabId === 'studio') return $('tab-studio');
+    if (tabId === 'tracks') return $('tab-tracks');
+    if (tabId === 'ecosystem') return $('tab-eco-top');
+    return $('radar') || $('tab-health');
+  }
   function updateNav() {
     const bar = $('studio-tabs16');
     if (!bar) return;
+    let activeBtn = null;
     bar.querySelectorAll('[data-studio-tab]').forEach((b) => {
       const on = b.dataset.studioTab === state.tab;
       b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', String(on));
+      b.setAttribute('aria-current', on ? 'location' : 'false');
+      if (on) activeBtn = b;
     });
+    if (activeBtn && bar.scrollWidth > bar.clientWidth) {
+      bar.scrollLeft = Math.max(0, activeBtn.offsetLeft - (bar.clientWidth - activeBtn.offsetWidth) / 2);
+    }
   }
-  function switchTab16(tabId, { scroll = true, updateUrl = true } = {}) {
+  function syncScrollSpy17() {
+    if (state.pendingInitialTabScroll || Date.now() < scrollSpyLockUntil) return;
+    const navRect = $('studio-tabs-bar16')?.getBoundingClientRect();
+    const stickyBottom = navRect ? navRect.bottom : (innerWidth <= 680 ? 40 : 94);
+    const triggerY = stickyBottom + 44;
+    let next = 'studio';
+    if (window.scrollY > 120 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+      next = 'directory';
+    } else {
+      for (const [id] of STUDIO_TABS_16) {
+        const el = sectionAnchor17(id);
+        if (el && el.getBoundingClientRect().top <= triggerY) next = id;
+      }
+    }
+    if (next !== state.tab) {
+      state.tab = next;
+      const shell = $('app-shell16');
+      if (shell) shell.dataset.tab = next;
+      updateNav();
+    }
+  }
+  function setupScrollSpy17() {
+    if (spyBound) return;
+    spyBound = true;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (spyRaf) return;
+        spyRaf = requestAnimationFrame(() => {
+          spyRaf = 0;
+          syncScrollSpy17();
+        });
+      },
+      { passive: true },
+    );
+  }
+  function switchTab16(tabId, { scroll = true, updateUrl = true, instant = false } = {}) {
     const valid = STUDIO_TABS_16.some(([id]) => id === tabId) ? tabId : 'studio';
     state.tab = valid;
     const shell = $('app-shell16');
     if (shell) shell.dataset.tab = valid;
     updateNav();
-    if (valid === 'studio') renderPluginWorkbench();
-    else if (valid === 'tracks') renderTracksStudio16();
-    else if (valid === 'ecosystem') {
-      renderEcoTab16();
-      historyChart();
-      stars();
-    } else if (valid === 'directory') {
-      paintOverview();
-      compat();
-      security();
-    }
+    if (valid === 'directory') paintOverview();
     if (updateUrl) remember();
-    if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (scroll) {
+      const behavior = instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+      scrollSpyLockUntil = Date.now() + (behavior === 'instant' ? 120 : 720);
+      if (valid === 'studio') {
+        window.scrollTo({ top: 0, behavior });
+      } else {
+        const el = sectionAnchor17(valid);
+        if (el) {
+          const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - stickyOffset17());
+          window.scrollTo({ top, behavior });
+        }
+      }
+    }
   }
 
   function header() {
@@ -1473,15 +1536,18 @@ function dashboard() {
     </div>`;
     const tabBar = $('studio-tabs-bar16');
     if (tabBar) {
+      tabBar.setAttribute('aria-label', tr('章节导航', 'Section navigation'));
       tabBar.innerHTML = `<div class="studio-tabs-inner16">
-        <div class="studio-tabs16" id="studio-tabs16" role="tablist" aria-label="${esc(tr('创作者后台视图', 'Studio views'))}">
-          ${STUDIO_TABS_16.map(([id, zh, en]) => `<button type="button" class="st-tab16${state.tab === id ? ' is-active' : ''}" role="tab" data-studio-tab="${id}" aria-selected="${state.tab === id}">${tr(zh, en)}</button>`).join('')}
+        <div class="studio-tabs16" id="studio-tabs16">
+          ${STUDIO_TABS_16.map(([id, zh, en]) => `<button type="button" class="st-tab16${state.tab === id ? ' is-active' : ''}" data-studio-tab="${id}" aria-current="${state.tab === id ? 'location' : 'false'}">${tr(zh, en)}</button>`).join('')}
         </div>
+        <button type="button" class="mob-search-btn17" id="mob-search-btn17" aria-label="${esc(tr('搜插件', 'Search plugins'))}" title="${esc(tr('搜插件', 'Search plugins'))}">${icon('search')}</button>
         <div class="studio-meta16"><span class="host-tag14">${tr('宿主', 'Host')}</span><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('DeepSeek Harness 官方宿主仓库 · ', 'DeepSeek Harness host repo · ') + f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span><span>·</span><span>${tr('快照', 'Snap')} ${esc(snapShort)}</span></div>
       </div>`;
     }
     const shell = $('app-shell16');
     if (shell) shell.dataset.tab = state.tab;
+    syncStickyVars17();
     bindSearchBox14({ restoreFocus: hadSearchFocus, cursorPos: prevCursor });
     updateNav();
   }
@@ -3817,8 +3883,8 @@ function dashboard() {
     } else if ($('macro9') && !$('macro9').innerHTML.trim()) {
       $('macro9').innerHTML = `<section class="card mx-loading13">${tr(`正在载入 ${fmt(univCount)} 个可比包的集中度与完整榜单…`, `Loading rankings for ${fmt(univCount)} packages…`)}</section>`;
     }
-    if (state.tab === 'tracks') renderTracksStudio16();
-    if (state.tab === 'ecosystem') renderEcoTab16();
+    renderTracksStudio16();
+    renderEcoTab16();
   }
   function permalink() {
     const q = new URLSearchParams();
@@ -3873,7 +3939,17 @@ function dashboard() {
       showComparisonModal15(getItem(), coord.byKey.get(state.compare), forTask(getItem()));
     } else if (scroll) scrollToWorkbench();
   }
-  const scrollToWorkbench = () => $('plugin-workbench')?.scrollIntoView({ block: 'start' });
+  const scrollToWorkbench = () => {
+    const el = $('plugin-workbench');
+    if (!el) return;
+    scrollSpyLockUntil = Date.now() + 650;
+    state.tab = 'studio';
+    const shell = $('app-shell16');
+    if (shell) shell.dataset.tab = 'studio';
+    updateNav();
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - stickyOffset17()), behavior });
+  };
   async function recheck() {
     const p = getItem();
     if (!p?.npm || pending.has(p.key)) return;
@@ -3907,8 +3983,7 @@ function dashboard() {
     const d = btn.dataset;
     if (d.rank10 && getItem().tasks.includes(d.rank10)) {
       Object.assign(mState,{owner:'',category:'',task:d.rank10,scope:forTask(getItem()).mode,filter:'all',query:'',page:0});
-      switchTab16('directory', { scroll: false });
-      $('radar')?.scrollIntoView({block:'start',behavior:'instant'});
+      switchTab16('directory', { scroll: true });
       $('mx-task')?.focus({preventScroll:true});
       return true;
     }
@@ -4020,6 +4095,7 @@ function dashboard() {
     const hashMap = { '#chapter-supply': 'tracks', '#chapter-scale': 'ecosystem', '#chapter-health': 'directory', '#radar': 'directory', '#lorenz': 'ecosystem', '#creators': 'ecosystem' };
     if (STUDIO_TABS_16.some(([id]) => id === rawTab)) state.tab = rawTab;
     else if (hashMap[location.hash]) state.tab = hashMap[location.hash];
+    state.pendingInitialTabScroll = state.tab !== 'studio';
     if (['rate', 'n', 'top3'].includes(query.get('tSort'))) state.tSort = query.get('tSort');
     if (['mirror500', 'npm3k'].includes(query.get('tLens'))) state.tLens = query.get('tLens');
     if (['task', 'cat'].includes(query.get('tDim'))) state.tDim = query.get('tDim');
@@ -4211,9 +4287,13 @@ function dashboard() {
           needWbRefresh = true;
         }
         if (state.dropOpen) renderSearchDrop();
-        if (needWbRefresh || (state.tab === 'studio' && state.activeKey)) renderPluginWorkbench();
+        if (needWbRefresh || state.activeKey) renderPluginWorkbench();
         paintOverview();
         compat();
+        if (state.pendingInitialTabScroll) {
+          state.pendingInitialTabScroll = false;
+          requestAnimationFrame(() => switchTab16(state.tab, { scroll: true, updateUrl: false, instant: true }));
+        }
         if (state.activeKey && !verified(getItem())) scheduleAutoVerify17(state.activeKey);
 
         // Stage 2: stream long-tail descriptions & README evidence quotes in background
@@ -4247,8 +4327,8 @@ function dashboard() {
             if (state.activeKey && (!BOOT.items[state.activeKey] || (state.compare && !BOOT.items[state.compare]))) {
               renderPluginWorkbench();
             }
-            if (state.tab === 'tracks') renderTracksStudio16();
-            if (state.tab === 'ecosystem') renderEcoTab16();
+            renderTracksStudio16();
+            renderEcoTab16();
             if (state.ownerModal && !$('panel10')?.open) openAuthorModal16(state.ownerModal);
             if (query.get('view') === 'evidence') showProof();
             else if (state.compare && coord.byKey.get(state.compare) && !$('panel10')?.open) {
@@ -4348,9 +4428,13 @@ function dashboard() {
         needWbRefresh = true;
       }
       if (state.dropOpen) renderSearchDrop();
-      if (needWbRefresh || (state.tab === 'studio' && state.activeKey)) renderPluginWorkbench();
+      if (needWbRefresh || state.activeKey) renderPluginWorkbench();
       paintOverview();
       compat();
+      if (state.pendingInitialTabScroll) {
+        state.pendingInitialTabScroll = false;
+        requestAnimationFrame(() => switchTab16(state.tab, { scroll: true, updateUrl: false, instant: true }));
+      }
       if (state.activeKey && !verified(getItem())) scheduleAutoVerify17(state.activeKey);
       if (state.ownerModal && !$('panel10')?.open) openAuthorModal16(state.ownerModal);
       if (query.get('view') === 'evidence') showProof();
@@ -4993,6 +5077,17 @@ function dashboard() {
     }
   });
   document.addEventListener('click', (e) => {
+    if (e.target.closest('#mob-search-btn17')) {
+      e.stopPropagation();
+      scrollSpyLockUntil = Date.now() + 250;
+      state.tab = 'studio';
+      const shell = $('app-shell16');
+      if (shell) shell.dataset.tab = 'studio';
+      updateNav();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      $('global-search-input')?.focus({ preventScroll: true });
+      return;
+    }
     const tabBtn = e.target.closest('[data-studio-tab]');
     if (tabBtn) {
       e.stopPropagation();
@@ -5308,7 +5403,8 @@ function dashboard() {
     const selectTarget = e.target.closest('[data-select-plugin]');
     if (selectTarget && !e.target.closest('a')) {
       e.stopPropagation();
-      selectPlugin(selectTarget.dataset.selectPlugin, { scroll: false });
+      const fromBelow = !selectTarget.closest('#plugin-workbench');
+      selectPlugin(selectTarget.dataset.selectPlugin, { scroll: fromBelow, saveReturn: fromBelow });
       return;
     }
     const openTarget = e.target.closest('[data-open-coord]');
@@ -5408,13 +5504,16 @@ function dashboard() {
   });
   bootInit13();
   renderAll();
+  setupScrollSpy17();
   initCoordIndex();
   initRepoStarCount14();
   let lastWidth = innerWidth;
   window.addEventListener('resize', () => {
     if (innerWidth === lastWidth) return;
     lastWidth = innerWidth;
+    syncStickyVars17();
     updateNav();
+    syncScrollSpy17();
     hideTip();
     historyChart();
   });

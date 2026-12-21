@@ -1760,13 +1760,18 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
  * V16 Creator Studio — 4-Tab Architecture, Creator-First UX & Clean Mobile
  * ===================================================================== */
 
+.topbar { position: sticky; top: 0; z-index: 31; border-bottom: 0; }
 .topbar-inner { gap: 12px 16px; }
 .topbar-search16 { flex: 1 1 320px; max-width: 520px; min-width: 180px; margin: 0 auto; }
 .topbar-search16 input { height: 36px; border-radius: 9px; background: var(--subtle); font-size: 13px; }
 .topbar-search16 input:focus { background: var(--sheet); }
 
 .studio-tabs-bar16 {
+  position: sticky;
+  top: var(--topbar-h, 52px);
+  z-index: 30;
   border-top: var(--rule-soft);
+  border-bottom: var(--rule);
   background: var(--sheet);
 }
 .studio-tabs-inner16 {
@@ -1801,6 +1806,7 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
 }
 .st-tab16:hover { background: transparent; color: var(--ink); }
 .st-tab16.is-active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+.mob-search-btn17 { display: none; }
 .studio-meta16 {
   display: inline-flex;
   align-items: center;
@@ -1813,29 +1819,15 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
 .studio-meta16 a { color: var(--ink-2); font-weight: 500; }
 .studio-meta16 a:hover { color: var(--signal-blue); }
 
-/* Tab pane visibility (keeps #macro9 DOM live; restore mx container query context on each section) */
+/* Continuous single-page reading flow (keeps #macro9 DOM live & legacy #supply hidden) */
 .shell16 { padding-top: 16px; gap: 16px; }
 #macro9 { display: contents; }
 #macro9 > section { container-type: inline-size; container-name: mx; }
-.shell16[data-tab="studio"] > #tab-tracks,
-.shell16[data-tab="studio"] > #tab-eco-top,
-.shell16[data-tab="studio"] > #tab-health,
-.shell16[data-tab="studio"] #macro9,
-.shell16[data-tab="tracks"] > #tab-studio,
-.shell16[data-tab="tracks"] > #tab-eco-top,
-.shell16[data-tab="tracks"] > #tab-health,
-.shell16[data-tab="tracks"] #macro9,
-.shell16[data-tab="ecosystem"] > #tab-studio,
-.shell16[data-tab="ecosystem"] > #tab-tracks,
-.shell16[data-tab="ecosystem"] > #tab-health,
-.shell16[data-tab="ecosystem"] #supply,
-.shell16[data-tab="ecosystem"] #radar,
-.shell16[data-tab="directory"] > #tab-studio,
-.shell16[data-tab="directory"] > #tab-tracks,
-.shell16[data-tab="directory"] > #tab-eco-top,
-.shell16[data-tab="directory"] #supply,
-.shell16[data-tab="directory"] #lorenz {
-  display: none !important;
+#macro9 #supply { display: none !important; }
+#tab-tracks, #tab-eco-top { margin-top: 10px; padding-top: 22px; border-top: var(--rule); }
+#macro9 > #radar { margin-top: 16px; }
+#tab-studio, #tab-tracks, #tab-eco-top, #macro9 > #radar, #tab-health, #agent17 {
+  scroll-margin-top: calc(var(--topbar-h, 52px) + 52px);
 }
 .tab-pane16 { display: grid; gap: 16px; min-width: 0; }
 .tab-pane16.card { display: block; }
@@ -2314,10 +2306,30 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
   .tk-top116 { display: none; }
 }
 @media (max-width: 680px) {
+  .topbar { position: static; border-bottom: 0; }
   .topbar-inner { flex-wrap: wrap; padding: 8px 12px 6px; gap: 6px 8px; }
-  .topbar-search16 { order: 3; flex: 1 1 100%; max-width: none; min-width: 0; }
-  .studio-tabs-inner16 { padding: 0 8px; }
-  .st-tab16 { padding: 8px 10px 7px; font-size: 12.5px; }
+  .topbar-search16 { order: 3; position: relative; z-index: 35; flex: 1 1 100%; max-width: none; min-width: 0; }
+  .studio-tabs-bar16 { position: sticky; top: 0; z-index: 30; border-top: var(--rule-soft); border-bottom: var(--rule); }
+  .studio-tabs-inner16 { padding: 0 8px; gap: 4px; }
+  .studio-tabs16 { flex: 1 1 auto; min-width: 0; gap: 0; }
+  .st-tab16 { padding: 9px 7px 8px; font-size: 12px; }
+  .mob-search-btn17 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 28px;
+    flex: none;
+    padding: 0;
+    border: var(--rule-soft);
+    border-radius: 7px;
+    background: var(--subtle);
+    color: var(--ink-2);
+  }
+  .mob-search-btn17:hover { background: var(--subtle-2); color: var(--ink); }
+  #tab-tracks, #tab-eco-top { margin-top: 6px; padding-top: 16px; }
+  #macro9 > #radar { margin-top: 10px; }
+  #tab-studio, #tab-tracks, #tab-eco-top, #macro9 > #radar, #tab-health, #agent17 { scroll-margin-top: 50px; }
   .wb-head16, .ans16 > div, .col-left16, .col-right16, .foot16, .rel-self16 { padding-inline: 14px; }
   .wb-head16 .product9 h2 { font-size: 20px; }
   .ans-big16 { font-size: 28px; }
