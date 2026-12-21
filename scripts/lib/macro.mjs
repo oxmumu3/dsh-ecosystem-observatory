@@ -44,8 +44,38 @@ export function renderMacro({
     byOwner = new Map(),
     shortCounts = new Map(),
     taskCounts = new Map();
+  const CAT_LABELS = {
+    ui: { zh: '界面与工作台', en: 'UI & Workbench' },
+    tools: { zh: '工具集成', en: 'Tools & Integrations' },
+    session: { zh: '会话管理', en: 'Sessions' },
+    workflow: { zh: '工作流编排', en: 'Workflows' },
+    dev: { zh: '开发辅助', en: 'Dev Tools' },
+    usage: { zh: '用量计费', en: 'Usage & Billing' },
+    model: { zh: '模型接入', en: 'Models & Providers' },
+    memory: { zh: '记忆系统', en: 'Memory' },
+    skill: { zh: '技能扩展', en: 'Skills' },
+    theme: { zh: '主题美化', en: 'Themes' },
+    fun: { zh: '趣味娱乐', en: 'Fun & Pets' },
+    notify: { zh: '通知提醒', en: 'Notifications' },
+    remote: { zh: '远程协作', en: 'Remote Access' },
+    security: { zh: '安全管控', en: 'Security' },
+    docs: { zh: '文档知识', en: 'Docs & Knowledge' },
+    browser: { zh: '浏览器控制', en: 'Browser' },
+    vision: { zh: '视觉多模态', en: 'Vision' },
+    git: { zh: 'Git 与评审', en: 'Git & Review' },
+    voice: { zh: '语音交互', en: 'Voice' },
+    identity: { zh: '身份与角色', en: 'Persona & Identity' },
+    market: { zh: '插件市场', en: 'Marketplace' },
+    agi: { zh: '通用智能体', en: 'General Agents' },
+    wsl: { zh: 'WSL 与终端', en: 'WSL & Shell' },
+  };
   const category = (p) => (p.ambiguous ? '~' : p.cat);
-  const catName = (key) => (key === '~' ? tr('多类目', 'Conflicting') : key);
+  const catName = (key) =>
+    key === '~'
+      ? tr('多类目', 'Conflicting')
+      : Object.hasOwn(CAT_LABELS, key)
+        ? tr(CAT_LABELS[key].zh, CAT_LABELS[key].en)
+        : key;
   const shortName = (p) => lower(p.npm).split('/').at(-1);
   function group(map, key, p) {
     if (!map.has(key)) map.set(key, []);

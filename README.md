@@ -7,13 +7,16 @@
 
 This independent community observatory benchmarks DeepSeek Harness plugins using public catalog, npm, mirror, and repository documentation. It has no affiliation with DeepSeek. Search your own plugin by name, `@scope/package`, task, or `@owner`, or explore cross-track live samples starting with [DSH Dot](https://oxmumu3.github.io/dsh-ecosystem-observatory/?plugin=oxmumu3%2Fdsh-project-companion).
 
-## V16 (Creator Studio)
+## V17 (Benchmark Changelog & Static Agent API)
 
-- **4-Tab Creator Studio IA with Full URL Sync**: Reorganizes the dashboard into **`我的数据` (My Plugin)**, **`选方向 · 热点` (Pick a Track)**, **`生态 · 学头部` (Ecosystem & Leaders)**, and **`全量 · 体检` (Directory & Health)** with a centered global topbar search box and full URL query persistence (`tab`, `plugin`, `tSort`, `tLens`, `tDim`, `noMono`, `owner`) — keeping first-screen focus crisp without losing any historical or explorer views.
-- **Creator-First Self-Diagnosis & Release Self-Comparison**: Displays unified same-window downloads benchmarked directly against the ecosystem median (`普通插件的 X.X 倍` + dashed daily reference line), 7-day momentum, nearest reachable milestone, YouTube Studio-style `t+7d` release cycle self-comparison, clean peer bars with wide zero-jump comparison modal, DSH prompt handoff, and offline `1200×630` PNG card export.
-- **Viability Leaderboard, `N_eff` Concentration Guard & Verified Hooks**: Replaces the V15 quadrant chart with 3 verdict cards and a dual-lens (`npmmirror ≥500` vs `npm ≥3,000`) track leaderboard featuring `CR3`, `HHI`, `N_eff` (effective competitors), a **`排除头部垄断`** toggle, and inline expandable Top-3 README hooks (with upstream auto-notes cleanly isolated).
-- **Winners Anatomy, Breakout Newcomers & Creator Portfolio Archetypes**: Surfaces live empirical correlations (latecomer Top-100 share, 14d active-update gap, `0.3.x` readiness), filters mega-repo ports out of `≤45d` breakout newcomers, labels creator portfolios (`单爆旗舰` / `矩阵连发` / `多品均衡` / `单品`), and provides a click-through **Author Portfolio Drawer** (`CR1`, `Gini`, 14d update rate, full clickable portfolio).
-- **Transparent Disclosure & Contextual Toolkit**: Consolidates all methodological caveats and maintainer affiliation into a single collapsible footer disclosure (`#data-notes16`), and places the MIT-licensed companion toolkit [`@oxmumu3/dsh-ui`](https://github.com/oxmumu3/dsh-ui) strictly in contextual workflow slots with zero ranking preference.
+- **Real Snapshot-Diff Changelog (`这周变了什么`)**: Compares each plugin against the daily archive baseline (`2026-12-19` onward, automatically widening to a full 7-day window) alongside verified 7d download and release counts, showing exact rank shifts, expandable `看是谁` overtaken/overtook lists, and track lead/gap + new entrants.
+- **Live Static Agent JSON API (`/v1/...`)**: Generates auth-free, CORS-friendly static JSON endpoints updated with every daily snapshot (`docs/.nojekyll` committed, `docs/v1/` built during deploy so Git history stays lean):
+  - `GET /v1/baseline.json` — ecosystem totals, npm/mirror percentiles, tier thresholds, and active-only track concentration across 55 job tracks.
+  - `GET /v1/track/{id}.json` — full ranked peer list and viability stats for any task/channel track.
+  - `GET /v1/plugin/{npm}.json` — single-plugin downloads, spike/divergence flags, rank, peers, daily series (when verified), and `changes`.
+- **Continue with your Agent (`接着问你的 Agent`)**: 4 dynamic questions linked to the plugin's real `/v1/plugin/{npm}.json` URL, compact JSON preview, and an offline inline-JSON copy fallback.
+- **Cross-Source Spike Guard & Active-Only Track Concentration**: Pairs headline npm counts with each plugin's own `npmmirror` count and active-500 status, replacing misleading median multiples with burst/divergence warnings when traffic spikes or diverges. Track concentration (`活跃前 3 占` and drawer `等效活跃玩家`) is computed strictly within viable plugins (`mirror ≥500` or `npm ≥3,000`), and `<30`-plugin tracks sit below a `仅参考，不参与排序` divider with consistent ranking numbers.
+- **Localized Categories, Auto-Verify Trends & Neutral Footer Toolkit**: Chinese/English labels for all 23 directory categories, clean dropdown close on search selection, visible inline button + quiet HTTP/HTTPS auto-verify for uncached daily curves, accurate peer expand counts, correlation-honest leader headlines, and a single isolated `站长开源工具 · MIT` card in `#site-footer`.
 
 ## Measurement
 
@@ -29,6 +32,7 @@ Node.js 22 or newer can rebuild the committed dashboard alone. No npm packages, 
 
 ```bash
 npm run build
+npm run build:api
 npm run validate
 npm test
 ```
@@ -49,6 +53,7 @@ The reading experience is offline. Updating model judgments sends public documen
 
 - `dashboard-standalone.html` — Single-file offline dashboard (zero external CDN requests; open directly in a browser).
 - `docs/index.html` & `docs/assets/*.json.gz` — Instant-boot static web build with content-hashed binary streaming assets for GitHub Pages.
+- `docs/v1/` (built at deploy time via `npm run build:api`, gitignored) — Auth-free static JSON benchmark API (`/v1/baseline.json`, `/v1/track/{id}.json`, `/v1/plugin/{npm}.json`).
 - `docs/og-card.png` — `1200×630` social share preview card.
 - `reports/LATEST.md` & `reports/YYYY-MM-DD.md` — Concise daily ecosystem brief.
 - `data/daily/YYYY-MM-DD.json` — Lightweight daily aggregate snapshots (raw gzip archives stay outside git in `$DSH_OBS_ARCHIVE_DIR`, defaulting to `~/dsh-observatory-archive`).

@@ -6,6 +6,8 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/daily-observatory.yml'
+      - 'scripts/build-agent-api.mjs'
+      - 'scripts/lib/changes.mjs'
   schedule:
     - cron: '30 23 * * *' # 07:30 CST (off-peak 50% discount)
     - cron: '30 13 * * *' # 21:30 CST (off-peak 50% discount)
@@ -144,6 +146,8 @@ jobs:
           node-version: '22'
       - name: Check embedded catalog before publishing
         run: npm run validate
+      - name: Build static Agent JSON API (/v1)
+        run: npm run build:api
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

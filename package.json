@@ -18,6 +18,7 @@
     "analyze": "node scripts/analyze.mjs",
     "report": "node scripts/render-report.mjs",
     "build": "node scripts/build-dashboard.mjs",
+    "build:api": "node scripts/build-agent-api.mjs",
     "og": "node scripts/render-og-card.mjs",
     "validate": "node scripts/validate.mjs",
     "run": "node scripts/run-daily.mjs",

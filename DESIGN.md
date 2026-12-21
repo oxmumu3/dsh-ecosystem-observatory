@@ -1,35 +1,36 @@
-# DSH Ecosystem Observatory · V16 Creator Studio Design System
+# DSH Ecosystem Observatory · V17 Benchmark & Agent Handoff Design System
 
-## Reading Order & 4-Tab Creator Studio Architecture
+## Reading Order & 4-Tab Architecture
 
-Modeled after creator analytics studios (e.g., YouTube Studio, Xiaohongshu Creator Service Platform, SteamDB/Gamalytic) while staying 100% static, zero-backend, and URL-shareable:
+A public, static, zero-backend ecosystem benchmark for DeepSeek Harness plugin creators — pairing human-readable reference views with auth-free static JSON endpoints (`/v1/...`) that a creator's local Agent can fetch directly:
 
-- **Topbar (`#masthead`):** Brand (`DSH 生态观测台 V16`), centered **Global Search Box (`#global-search-box`, `/` shortcut, `@scope/package`, `@owner`)**, `★ 点 Star`, `中/EN`, and Theme toggle.
+- **Topbar (`#masthead`):** Brand (`DSH 生态观测台 V17`), centered **Global Search Box (`#global-search-box`, `/` shortcut, `@scope/package`, `@owner`, closes cleanly on selection)**, `★ 点 Star`, `中/EN`, and Theme toggle.
 - **Studio Tab Bar (`#studio-tabs16`):** 4 focused views with full bidirectional URL sync (`?tab=studio|tracks|ecosystem|directory&plugin=...&tSort=...&tLens=...&tDim=...&noMono=1&owner=...`, plus legacy `#chapter-*` hash redirects).
 
 1. **Tab 1 — 我的数据 (`studio`, default):**
-   - Compact sample/watchlist rail (clearly disclosing maintainer samples), clean plugin header, **3-Answer Headline Grid (`.ans16`)**: 30d same-window downloads + median multiple (`普通插件的 X.X 倍`) + 7d momentum; global & primary-track rank; nearest reachable milestone (`前 3%` / `前 1%` / `#10` etc.).
-   - **YouTube Studio-style Release Self-Comparison (`.rel-self16`)**: Ranks the latest full `t+7d` release cycle against prior complete cycles on packages with daily series (falls back to same-month cohort rank otherwise).
-   - **2-Column Core Workspace (`.cols16`):** Left shows daily npm bars with a dashed `普通插件日均 41` reference line + collapsible dual-source breakdown, lifetime pulls & live recheck drawer; Right shows clean peer benchmarks with progress bars, wide zero-jump comparison modal (`#panel10.is-wide15`), and isolated attribution for upstream catalog auto-notes.
-   - Footer strip pairs 3 crisp delivery/compat checks with `预览 Prompt`, `导出名片` (`1200×630` PNG), and `复制这页数据，回 DSH 分析`.
+   - Compact sample/watchlist rail (clearly disclosing maintainer samples) + clean plugin header.
+   - **What Changed (`#chg17`, 「这周变了什么」):** Real snapshot-diff changelog computed from daily archives (`2026-12-19` onward, automatically widening to exact 7d comparisons) plus verified 7d download & release counts: Downloads (`问 Agent 为什么`), Releases & Stars, Overall Rank (`看是谁` expandable overtaken/overtook lists), and Primary Track lead/gap + new entrants.
+   - **3-Answer Headline Grid (`.ans16`):** Primary same-window downloads paired immediately with **cross-source mirror verification** (`国内镜像 X 次 · 已过/未过 500 活跃线`); replaces `普通插件的 X.X 倍` with an amber burst/divergence warning whenever concentrated in 1–3 days or when high npm disagrees with `<500` mirror; global & primary-track rank; nearest reachable milestone.
+   - **YouTube Studio-style Release Self-Comparison (`.rel-self16`)** + **2-Column Core Workspace (`.cols16`):** Left shows daily bars (with a direct visible `拉取近 30 天每日曲线与发版日` button and quiet background auto-verify on HTTP/HTTPS for uncached npm packages) + collapsible dual-source breakdown; Right shows full peer benchmarks (accurate `展开其余 N 款` count), wide zero-jump comparison modal (`#panel10.is-wide15`), and isolated attribution for upstream catalog auto-notes.
+   - **Continue with your Agent (`#agent17`, 「接着问你的 Agent」):** 4 dynamic questions paired with a live stable JSON URL (`/v1/plugin/{npm}.json`), compact JSON preview, offline inline-JSON fallback copy, and endpoint directory.
 
-2. **Tab 2 — 选方向 · 热点 (`tracks`):**
-   - Replaces the flawed V15 quadrant SVG with **3 verdict cards** (best open viability, most crowded, winner-take-all alert) + sortable **55 AI Task / 23 Category Viability Leaderboard**.
-   - Dual-guard concentration metrics: **`CR3`**, **`HHI`**, and **`N_eff` (effective competitors = `1/Σs²`)** with **`排除头部垄断 (CR3≥70% / HHI≥2500)`** toggle and dual viability lenses (`国内镜像 ≥500` vs `官方源 ≥3,000`).
-   - Clicking any row expands inline **Verified Hooks** (Top 3 winners' cleaned README excerpts + channel tags + drill-through to Tab 1 or Tab 4).
+2. **Tab 2 — 看方向 · 避坑 (`tracks`):**
+   - 3 verdict cards (highest open viability, most crowded, top-heavy alert) + sortable **55 AI Task / 23 Category** (Chinese-localized labels) viability leaderboard.
+   - **Active-only concentration metrics:** `活跃前 3 占` (and `等效活跃玩家` inside the expandable drawer) are calculated strictly over viable plugins (`国内镜像 ≥500` or `官方源 ≥3,000`), preventing low-volume bot noise from masking monopolies. Toggle **`排除头部通吃（活跃前 3 占 ≥70%）`** replaces raw technical codes.
+   - Consistent ranking numbers: `>=30`-plugin tracks are numbered `1..N` identically whether collapsed or expanded; `<30`-plugin tracks sit below a clear `仅参考，不参与排序` divider labeled `—`.
+   - Clicking any row expands inline Top-3 README hooks matching the active lens.
 
 3. **Tab 3 — 生态 · 学头部 (`ecosystem`):**
-   - 4 compact KPI tiles + collapsible 4-tier denoising funnel & star histogram + 4-month growth trajectory chart (`#timeline`).
-   - **Empirical Winners Anatomy (`#winners-anatomy16`)**: Live correlations on Top 100 latecomers, 14d active-update viability gap, and `0.3.x` readiness correlation (explicitly framed as correlation, not causal boost).
-   - **Breakout Newcomers (`#latecomers16`)**: `≤45d` entrants reaching Track Top 20% with default filter excluding mega-repo ports (`isMono || stars>=500 || ownerPkgs>=8`).
-   - **Lorenz Curve + Creator Archetypes (`#creators`)**: Tags creators as `单爆旗舰` / `矩阵连发` / `多品均衡` / `单品` and opens an **Author Portfolio Drawer** (`CR1`, `Gini`, 14d update rate, `0.3.x` rate, full clickable portfolio).
+   - 4 compact KPI tiles + collapsible 4-tier denoising funnel (`8,782` catalog npm rows / `8,781` index.json packages / `8,755` matched comparable) & star histogram + 4-month growth trajectory chart (`#timeline`).
+   - **Empirical Winners Anatomy (`#winners-anatomy16`):** Stated strictly as observed correlations (`更新勤的插件，跑出率高 X 倍` — noting popular plugins also receive more maintenance; `声明 0.3.x 的插件，跑出率高 X 倍`).
+   - **Breakout Newcomers (`#latecomers16`)** + **Lorenz Curve & Creator Archetypes (`#creators`)** with click-through Author Portfolio Drawer (`CR1`, `Gini`, 14d update rate, `0.3.x` rate).
 
 4. **Tab 4 — 全量 · 体检 (`directory`):**
-   - Full searchable `8,755`-package explorer (`#radar`) with registry switcher (`npm 官方源 | 镜像站 | 两站合计`), plus `0.3.x` compatibility & denoised host permission audit (`#compat`, `#security`).
+   - Full searchable `8,755`-package explorer (`#radar`) with registry switcher (`npm 官方源 | 镜像站 | 两站合计`), localized category labels, plus `0.3.x` compatibility & denoised host permission audit (`#compat`, `#security`).
 
-5. **Ethical Toolkit & Unified Disclosure:**
-   - Contextual, explicitly badged **`站长开源工具 · MIT`** card for `@oxmumu3/dsh-ui v2.7.0` placed strictly beneath Tab 2 tracks and Tab 3 winners breakdown (zero causal ranking claims).
-   - Single collapsible footer disclosure (`#data-notes16`) documenting bot floor, regional mirror skew, AI classification limits, upstream auto-note stripping, and maintainer affiliation (`DSH Dot` & `@oxmumu3/dsh-ui`, zero algorithmic weighting).
+5. **Neutral Footer Disclosure & Isolated Toolkit:**
+   - Single collapsible footer disclosure (`#data-notes16`) documenting bot floor, cross-source spike guard, active-only concentration, `12/19` snapshot-diff start date, `/v1/` static JSON API, `8,782 / 8,781 / 8,755` counts, and maintainer affiliation (`DSH Dot` & `@oxmumu3/dsh-ui`).
+   - One calm **`站长开源工具 · MIT · 与榜单排名完全隔离`** card for `@oxmumu3/dsh-ui v2.7.0` placed strictly inside `#site-footer`, detached from all analytical findings.
 
 ## Visual, Performance & Engineering Tokens
 
