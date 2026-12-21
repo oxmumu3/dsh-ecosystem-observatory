@@ -1,6 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { createTracks } from './lib/tracks.mjs';
 import { makeUniverse } from './lib/universe.mjs';
 import { computeSnapshotDiff, buildAgentPayload } from './lib/changes.mjs';
@@ -404,12 +404,230 @@ async function main() {
     tracks: tracksSummary,
     endpoints: {
       baseline: `${BASE_URL}/baseline.json`,
+      ecosystem: `${BASE_URL}/ecosystem.json`,
+      catalog: `${BASE_URL}/catalog.json.gz`,
       track_template: `${BASE_URL}/track/{id}.json`,
       plugin_template: `${BASE_URL}/plugin/{npm}.json`,
     },
   };
   const baselineJson = JSON.stringify(baseline);
   await writeFile(join(outRoot, 'baseline.json'), baselineJson, 'utf8');
+
+  // 1b. ecosystem.json (macro, timeline, winners, latecomers, creators, compat, security)
+  const snapMs = parseDay(snapshotDate);
+  const daysAgo = (iso) => (iso ? Math.floor((snapMs - parseDay(iso)) / 86400000) : 9999);
+  const universeSortedByNpm = [...universe].sort((a, b) => b.dlNpm - a.dlNpm || b.stars - a.stars);
+  const totalDlNpm = sortedNpmDesc.reduce((s, v) => s + v, 0);
+  const top1PctCount = Math.max(1, Math.round(universe.length * 0.01));
+  const top1PctSum = sortedNpmDesc.slice(0, top1PctCount).reduce((s, v) => s + v, 0);
+  const top1PctShare = totalDlNpm > 0 ? Math.round((top1PctSum / totalDlNpm) * 1000) / 10 : 0;
+
+  const top100 = universeSortedByNpm.slice(0, 100);
+  const late100 = top100.filter((p) => daysAgo(p.added) <= 50).length;
+  const upd14Top = top100.filter((p) => daysAgo(p.pubDate) <= 15).length;
+  const preDec = universe.filter((p) => p.added && p.added < '2026-12-01');
+  const preUpd = preDec.filter((p) => daysAgo(p.pubDate) <= 15);
+  const preStale = preDec.filter((p) => daysAgo(p.pubDate) > 15);
+  const preUpdRate = preUpd.length ? Math.round((1000 * preUpd.filter((p) => p.dlMirror >= 500).length) / preUpd.length) / 10 : 0;
+  const preStaleRate = preStale.length ? Math.round((1000 * preStale.filter((p) => p.dlMirror >= 500).length) / preStale.length) / 10 : 0;
+  const updateMult = preStaleRate > 0 ? Math.round((preUpdRate / preStaleRate) * 10) / 10 : null;
+  const c03 = universe.filter((p) => p.compat === 'explicit_03x');
+  const cNon = universe.filter((p) => p.compat !== 'explicit_03x');
+  const compat03Rate = c03.length ? Math.round((1000 * c03.filter((p) => p.dlMirror >= 500).length) / c03.length) / 10 : 0;
+  const compatNon03Rate = cNon.length ? Math.round((1000 * cNon.filter((p) => p.dlMirror >= 500).length) / cNon.length) / 10 : 0;
+  const compatMult = compatNon03Rate > 0 ? Math.round((compat03Rate / compatNon03Rate) * 10) / 10 : null;
+
+  const ownerCounts = new Map();
+  for (const p of items) {
+    ownerCounts.set(p.ownerLower, (ownerCounts.get(p.ownerLower) || 0) + 1);
+  }
+  const byTrackDl = new Map();
+  for (const p of universe) {
+    const pt = p.primary ?? p.tasks?.find((t) => tasks[t]?.axis !== 'channel');
+    if (!pt) continue;
+    if (!byTrackDl.has(pt)) byTrackDl.set(pt, []);
+    byTrackDl.get(pt).push(p.dlNpm);
+  }
+  const trackTop20 = new Map();
+  for (const [tid, vals] of byTrackDl.entries()) {
+    vals.sort((x, y) => y - x);
+    trackTop20.set(tid, vals[Math.max(0, Math.floor(vals.length * 0.2) - 1)] || 0);
+  }
+  const global100 = universeSortedByNpm[99]?.dlNpm || 0;
+  const packLatecomer = (p) => {
+    const pt = p.primary ?? p.tasks?.find((t) => tasks[t]?.axis !== 'channel') ?? '';
+    return {
+      key: p.key,
+      npm: p.npm || '',
+      name: p.name,
+      title: p.title || '',
+      owner: p.owner,
+      url: p.url || `https://github.com/${p.owner}/${p.name}`,
+      added: p.added || '',
+      dlNpm: p.dlNpm,
+      dlMirror: p.dlMirror,
+      stars: p.stars || 0,
+      trackId: pt,
+      trackLabel: pt && tasks[pt] ? tasks[pt].zh : p.cat || '',
+      pitch: cleanNote(p.ai?.reason || p.desc || '').slice(0, 96),
+    };
+  };
+  const pickLatecomers = (excludeMono) =>
+    universeSortedByNpm
+      .filter((p) => {
+        const age = daysAgo(p.added);
+        if (age < 0 || age > 45) return false;
+        if (excludeMono) {
+          const ownerCnt = ownerCounts.get(p.ownerLower) || 0;
+          if (p.isMono || p.stars >= 500 || ownerCnt >= 8) return false;
+        }
+        const pt = p.primary ?? p.tasks?.find((t) => tasks[t]?.axis !== 'channel');
+        return p.dlNpm >= global100 || (pt && p.dlNpm >= (trackTop20.get(pt) || Infinity));
+      })
+      .slice(0, 6)
+      .map(packLatecomer);
+
+  const computeCompatBreakdown = (list) => {
+    const counts = { explicit_03x: 0, open_legacy: 0, capped_below_03: 0, undeclared: 0, other_or_unparsed: 0 };
+    for (const p of list) {
+      if (p.compat in counts) counts[p.compat]++;
+      else counts.other_or_unparsed++;
+    }
+    const tot = list.length || 1;
+    const pcts = Object.fromEntries(Object.entries(counts).map(([k, v]) => [k, Math.round((1000 * v) / tot) / 10]));
+    return { total: list.length, ...counts, pcts };
+  };
+
+  const securitySamples = Object.fromEntries(
+    Object.entries(data.security?.details || {}).map(([k, arr]) => [
+      k,
+      (Array.isArray(arr) ? arr : []).slice(0, 12).map((row) => ({
+        name: row.name || '',
+        npm: row.npm || '',
+        owner: row.owner || '',
+        stars: row.stars || 0,
+        downloads: row.downloads ?? 0,
+        downloads_mirror: row.downloads_mirror ?? 0,
+        url: row.url || '',
+      })),
+    ]),
+  );
+
+  const hostRaw = data.funnel.host || {};
+  const ecosystem = {
+    schema: 1,
+    snapshot: snapshotDate,
+    window: `${start}/${end}`,
+    host: {
+      repo: hostRaw.repo || 'deepseek-ai/deepseek-harness',
+      stars: hostRaw.stars || 0,
+      forks: hostRaw.forks || 0,
+      latest_release: hostRaw.latest_release || '',
+      pushed_at: hostRaw.pushed_at || '',
+    },
+    funnel: {
+      github_topic_raw: data.funnel.github_topic_raw,
+      community_total: data.funnel.community_total,
+      has_npm_count: data.funnel.has_npm_count,
+      github_only_count: data.funnel.github_only_count,
+      market_index_count: data.funnel.market_index_count,
+      unique_github_repos: data.funnel.unique_github_repos,
+      monorepo_entries: data.funnel.monorepo_entries,
+      same_window_comparable: universe.length,
+      active_mirror_500: activeMirror500,
+      top_1pct_share: top1PctShare,
+      top_1pct_count: top1PctCount,
+    },
+    stars: {
+      unique_repos: {
+        quantiles: data.stars.unique_repos.quantiles,
+        buckets: data.stars.unique_repos.buckets,
+        top_1pct: data.stars.unique_repos.pareto.top_1pct,
+      },
+    },
+    visibility: data.visibility,
+    timeline: {
+      cumulative_added: data.timeline.cumulative_added,
+      points: data.timeline.points,
+      gaps: data.timeline.gaps,
+    },
+    winners: {
+      ranked_total: universe.length,
+      latecomers_in_top100: late100,
+      updated_14d_in_top100_pct: upd14Top,
+      pre_dec_updated_rate: preUpdRate,
+      pre_dec_stale_rate: preStaleRate,
+      update_multiplier: updateMult,
+      compat_03x_rate: compat03Rate,
+      compat_non03x_rate: compatNon03Rate,
+      compat_multiplier: compatMult,
+    },
+    latecomers: {
+      independent: pickLatecomers(true),
+      all: pickLatecomers(false),
+    },
+    creators: {
+      unique_owners: data.creators.unique_owners,
+      tiers: data.creators.tiers,
+      top_prolific: (data.creators.top_prolific || []).slice(0, 15),
+    },
+    compatibility: {
+      target_rc: data.compatibility.target_rc,
+      all_installable: data.compatibility.all_installable,
+      top_200_mirror: data.compatibility.top_200_mirror,
+      top_200_npm: computeCompatBreakdown(universeSortedByNpm.slice(0, 200)),
+      freshness: data.compatibility.freshness,
+      top_engine_declarations: (data.compatibility.top_engine_declarations || []).slice(0, 10),
+    },
+    capabilities_spectrum: data.capabilities_spectrum,
+    security: {
+      raw_flagged_entries: data.security.raw_flagged_entries,
+      denoised_flagged_entries: data.security.denoised_flagged_entries,
+      denoised_flagged_pct: data.security.denoised_flagged_pct,
+      excluded_schema_only_entries: data.security.excluded_schema_only_entries,
+      groups: data.security.groups,
+      samples: securitySamples,
+    },
+  };
+  const ecosystemJson = JSON.stringify(ecosystem);
+  assertPublicText(ecosystemJson, 'docs/v1/ecosystem.json');
+  await writeFile(join(outRoot, 'ecosystem.json'), ecosystemJson, 'utf8');
+
+  // 1c. catalog.json.gz (compact search + full leaderboard index for all community entries)
+  const catalogRows = [...items]
+    .sort((a, b) => (b.dlNpm ?? -1) - (a.dlNpm ?? -1) || (b.stars || 0) - (a.stars || 0))
+    .map((p) => {
+      const primaryTrack = p.primary ?? p.tasks?.find((t) => tasks[t]?.axis !== 'channel') ?? '';
+      return [
+        p.key,
+        p.name,
+        p.owner,
+        p.npm || '',
+        p.title || '',
+        Number.isFinite(p.dlNpm) ? p.dlNpm : -1,
+        Number.isFinite(p.dlMirror) ? p.dlMirror : -1,
+        p.stars || 0,
+        p.compat || 'undeclared',
+        primaryTrack,
+        p.cat || '',
+        p.version || '',
+        p.added || '',
+        p.pubDate || '',
+        p.url || `https://github.com/${p.owner}/${p.name}`,
+        universeByKey.has(p.key) ? 1 : 0,
+      ];
+    });
+  const catalogObj = {
+    schema: 1,
+    snapshot: snapshotDate,
+    window: `${start}/${end}`,
+    tracks: Object.fromEntries(Object.entries(tasks).map(([id, t]) => [id, { zh: t.zh, en: t.en, axis: t.axis }])),
+    rows: catalogRows,
+  };
+  const catalogJson = JSON.stringify(catalogObj);
+  assertPublicText(catalogJson, 'docs/v1/catalog.json.gz');
+  const catalogGz = gzipSync(Buffer.from(catalogJson, 'utf8'), { level: 9 });
+  await writeFile(join(outRoot, 'catalog.json.gz'), catalogGz);
 
   // 2. track/{id}.json
   const writeTasks = [];
@@ -571,6 +789,9 @@ async function main() {
       plugins_written: npmEntries.size,
       tracks_written: trackStatsById.size,
       skipped_invalid_npm: skippedInvalidNpm,
+      ecosystem_kb: Math.round((Buffer.byteLength(ecosystemJson, 'utf8') / 1024) * 10) / 10,
+      catalog_gz_kb: Math.round((catalogGz.length / 1024) * 10) / 10,
+      catalog_rows: catalogRows.length,
       elapsed_ms: Date.now() - t0,
     }),
   );

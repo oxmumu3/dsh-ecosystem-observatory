@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { computeSnapshotDiff } from '../scripts/lib/changes.mjs';
 import { makeUniverse } from '../scripts/lib/universe.mjs';
 import { PROJECT_ROOT, assertPublicText } from '../scripts/lib/utils.mjs';
@@ -132,6 +133,27 @@ test('generated /v1 static Agent API files satisfy schema, invariant, and leak c
   assert.ok(base.totals.active_mirror_500 >= 500);
   assert.ok(base.totals.active_mirror_500 <= base.totals.same_window_comparable);
   assert.ok(Array.isArray(base.tracks) && base.tracks.length >= 40);
+  assert.match(base.endpoints?.ecosystem || '', /^https:\/\/.+\/ecosystem\.json$/);
+  assert.match(base.endpoints?.catalog || '', /^https:\/\/.+\/catalog\.json\.gz$/);
+
+  const ecoRaw = await readFile(join(PROJECT_ROOT, 'docs/v1/ecosystem.json'), 'utf8');
+  assertPublicText(ecoRaw, 'docs/v1/ecosystem.json');
+  const eco = JSON.parse(ecoRaw);
+  assert.equal(eco.schema, 1);
+  assert.ok(eco.funnel?.community_total >= 10000);
+  assert.ok(Array.isArray(eco.timeline?.cumulative_added) && eco.timeline.cumulative_added.length >= 30);
+  assert.ok(eco.winners?.ranked_total >= 5000);
+  assert.ok(Array.isArray(eco.latecomers?.independent));
+  assert.ok(eco.compatibility?.all_installable?.total >= 5000);
+  assert.ok(eco.security?.groups && typeof eco.security.groups === 'object');
+
+  const catGz = await readFile(join(PROJECT_ROOT, 'docs/v1/catalog.json.gz'));
+  const catRaw = gunzipSync(catGz).toString('utf8');
+  assertPublicText(catRaw, 'docs/v1/catalog.json.gz');
+  const cat = JSON.parse(catRaw);
+  assert.equal(cat.schema, 1);
+  assert.ok(Array.isArray(cat.rows) && cat.rows.length >= 10000);
+  assert.ok(cat.rows.every((r) => Array.isArray(r) && r.length === 16));
 
   const dot = JSON.parse(await readFile(join(PROJECT_ROOT, 'docs/v1/plugin/@oxmumu3/dsh-project-companion.json'), 'utf8'));
   assert.ok(Number.isInteger(dot.rank?.overall) && dot.rank.overall >= 1 && dot.rank.overall <= base.totals.same_window_comparable);
