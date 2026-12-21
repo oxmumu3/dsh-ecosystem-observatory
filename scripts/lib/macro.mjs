@@ -15,6 +15,18 @@ export function renderMacro({
   // All three panels use the same published snapshot. A single rechecked package
   // must never be compared with several thousand still-unchecked totals.
   if (!root) return;
+  const safeUrl = (u) => {
+    try {
+      const url = new URL(String(u));
+      if (['https:', 'http:'].includes(url.protocol)) return url.href;
+    } catch {}
+    return '';
+  };
+  const repoUrl = (p) =>
+    safeUrl(p.url) ||
+    `https://github.com/${encodeURIComponent(String(p.owner || '').trim())}/${encodeURIComponent(String(p.name || '').trim())}`;
+  const ghUserUrl = (owner) => `https://github.com/${encodeURIComponent(String(owner || '').trim())}`;
+  const npmPkgUrl = (npm) => (npm ? `https://www.npmjs.com/package/${encodeURI(String(npm).trim())}` : '');
   const sources = {
     dlNpm: tr('npm 官方源', 'npm registry'),
     dlMirror: tr('镜像站', 'Mirror'),
@@ -247,18 +259,18 @@ export function renderMacro({
       )
       .join('');
     const explanation = tr(
-      '包按下载量从低到高排列。横轴为累计包数占比，纵轴为累计下载占比。虚线代表均分。',
-      'Packages go from least to most downloaded. X shows cumulative packages and Y cumulative downloads. The dashed line marks equality.',
+      '包按下载量从低到高排列。横轴为累计包数占比，纵轴为累计下载占比。虚线代表均分，集中度指数越接近 1 头部越集中。',
+      'Packages go from least to most downloaded. X shows cumulative packages and Y cumulative downloads. The dashed line marks equality; closer to 1 means more concentrated.',
     );
     const median = (ordered[Math.floor(count / 2)][metric] + ordered[Math.floor((count - 1) / 2)][metric]) / 2;
     return `<div class="mx-curve"><h2>${tr('流量集中度（头部效应有多强？）', 'Download concentration')}</h2>${meta}
       <p class="mx-fact">${tr(`前 1% 的包（${fmt(topN)} 个）拿走了全网 <b>${topShare(topN)}</b> 的下载量，而普通单包中位数仅 <b>${number(median)}</b> 次。`, `The top 1% (${fmt(topN)} packages) account for <b>${topShare(topN)}</b> of downloads. Median per package is <b>${number(median)}</b>.`)}</p>
       ${
         total
-          ? `<svg class="mx-lorenz" role="img" viewBox="0 0 446 226" aria-label="${explanation} Gini ${gini.toFixed(3)}">${ticks}
+          ? `<svg class="mx-lorenz" role="img" viewBox="0 0 446 226" aria-label="${explanation} ${tr('集中度指数', 'Gini')} ${gini.toFixed(3)}">${ticks}
         <path d="M40 196 L422 19" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 5" fill="none"/>
         <polyline points="${path}" stroke="var(--mx-signal)" stroke-width="2.6" fill="none"/>
-        <text x="57" y="50" class="mx-gini">Gini ${gini.toFixed(3)}</text></svg>`
+        <text x="57" y="50" class="mx-gini">${tr('集中度指数', 'Gini')} ${gini.toFixed(3)}</text></svg>`
           : `<p class="mx-note">${tr('下载总数为零，无法计算集中度。', 'No downloads to measure concentration.')}</p>`
       }
       <p class="mx-note">${explanation}</p>
@@ -281,8 +293,8 @@ export function renderMacro({
           ({
             item: r,
             rank,
-          }) => `<button type="button" class="mx-owner-grid mx-owner${pinned?.item === r ? ' mx-picked' : ''}" data-mx-owner="${esc(r.id)}" title="${tr('查看作者打法与全部作品', 'Inspect creator portfolio')}">
-        <span class="mx-pos">${fmt(rank)}</span><span class="mx-owner-id16"><b>@${esc(r.display)}</b><em class="mx-strat16 ${r.strat.cls}">${tr(r.strat.zh, r.strat.en)}</em></span><span>${fmt(r.n)}</span><strong>${fmt(r.value)}</strong><span>${pct(r.value, total)}</span></button>`,
+          }) => `<div role="button" tabindex="0" class="mx-owner-grid mx-owner${pinned?.item === r ? ' mx-picked' : ''}" data-mx-owner="${esc(r.id)}" title="${tr('查看作者打法与全部作品', 'Inspect creator portfolio')}">
+        <span class="mx-pos">${fmt(rank)}</span><span class="mx-owner-id16"><b>@${esc(r.display)}</b><a class="ext-ico17" href="${esc(ghUserUrl(r.display))}" target="_blank" rel="noopener noreferrer" title="${tr('打开作者 GitHub 主页', 'Open GitHub profile')}" aria-label="${esc('@' + r.display + ' GitHub')}">↗</a><em class="mx-strat16 ${r.strat.cls}">${tr(r.strat.zh, r.strat.en)}</em></span><span>${fmt(r.n)}</span><strong>${fmt(r.value)}</strong><span>${pct(r.value, total)}</span></div>`,
         )
         .join('')}
       ${rankedOwners.length > 6 ? `<button type="button" data-mx-action="authors" class="mx-more" aria-expanded="${!!state.moreAuthors}">${state.moreAuthors ? tr('收起 ↑', 'Show fewer ↑') : tr(`查看前 ${Math.min(15, rankedOwners.length)} 位 ↓`, `Top ${Math.min(15, rankedOwners.length)} ↓`)}</button>` : ''}`;
@@ -320,7 +332,7 @@ export function renderMacro({
   function radarHeader() {
     const tasksAvailable = [...taskCounts.keys()].sort((a, b) => taskCounts.get(b) - taskCounts.get(a));
     const name = tr('搜索插件、包名或作者', 'Search plugins, packages or owners');
-    return `<div class="head"><div><h2>${tr('全量可比插件淘金榜', 'Plugin explorer & rankings')}</h2>${meta}</div>${sourceSwitcher()}</div>
+    return `<div class="head"><div><span class="ch-eyebrow17">${tr('04 · 全量检索与生态体检', '04 · Explorer & health')}</span><h2>${tr('全量插件淘金榜', 'Plugin explorer & rankings')}</h2>${meta}</div>${sourceSwitcher()}</div>
       <p class="guide15"><span class="guide-tag15">${tr('怎么用', 'How to use')}</span>${tr('按「产品赛道」找同行，或在筛选框选「下载 ≥1,500 且星标 <100」捕捉水下刚需黑马；点任意插件即可切回「我的数据」深度体检。', 'Filter by product track or choose "1,500+ downloads & <100 stars" to spot quiet high-utility dark horses. Click any row to open it in My Plugin.')}</p>
       <div class="mx-filters">
         <input id="mx-search" type="search" value="${esc(state.query)}" placeholder="${name}" aria-label="${name}" />
@@ -380,14 +392,14 @@ export function renderMacro({
     const row = ({
       item: p,
       rank,
-    }) => `<button type="button" data-open-coord="${esc(p.key)}" class="mx-ranking-grid mx-row${p.key === activeKey ? ' mx-picked' : ''}" title="${tr('在工作台查看', 'View in workbench')}">
+    }) => `<div role="button" tabindex="0" data-open-coord="${esc(p.key)}" class="mx-ranking-grid mx-row${p.key === activeKey ? ' mx-picked' : ''}" title="${tr('在工作台查看', 'View in workbench')}">
         <span class="mx-pos">${fmt(rank)}</span>
-        <span class="mx-product"><b>${esc(titleOf(p))} ↗</b>
-        <small>${state.task && !channel && !isPrimary(p) ? tr('次赛道 · ', 'Secondary · ') : ''}${p.title ? `${esc(p.npm)} · ` : ''}@${esc(p.owner)} · ${esc(catName(category(p)))}${p.version ? ' · v' + esc(p.version) : ''}</small></span>
+        <span class="mx-product"><b>${esc(titleOf(p))}</b><a class="ext-ico17" href="${esc(repoUrl(p))}" target="_blank" rel="noopener noreferrer" title="${tr('打开 GitHub 仓库', 'Open GitHub repo')}" aria-label="${esc(titleOf(p) + ' GitHub')}">↗</a>
+        <small>${state.task && !channel && !isPrimary(p) ? tr('次赛道 · ', 'Secondary · ') : ''}${p.title && p.npm ? `<a class="ext-owner17" href="${esc(npmPkgUrl(p.npm))}" target="_blank" rel="noopener noreferrer" title="${tr('打开 npm 包页', 'Open npm package')}">${esc(p.npm)}</a> · ` : ''}<a class="ext-owner17" href="${esc(ghUserUrl(p.owner))}" target="_blank" rel="noopener noreferrer" title="${tr('打开作者 GitHub 主页', 'Open GitHub profile')}">@${esc(p.owner)}</a> · ${esc(catName(category(p)))}${p.version ? ' · v' + esc(p.version) : ''}</small></span>
         ${Object.entries(sources)
           .map(([key, name]) => `<span class="mx-num${selected(key)}"><small>${name}</small>${fmt(p[key])}</span>`)
           .join('')}
-        <span class="mx-num mx-stars"><small>★</small>${fmt(p.stars)}</span></button>`;
+        <span class="mx-num mx-stars"><small>★</small>${fmt(p.stars)}</span></div>`;
     return `<div class="mx-rank-note">
       ${scopeSelector}<span class="mx-note">${info} ${msg}</span>
       <span class="mx-count" aria-live="polite">${counts}</span>
@@ -436,7 +448,9 @@ export function renderMacro({
   }
   updateRadar();
   root.onclick = (e) => {
-    const button = e.target.closest('button,[data-mx-cat],[data-mx-task]');
+    const anchor = e.target.closest('a');
+    if (anchor && (anchor.href || anchor.tagName === 'A')) return;
+    const button = e.target.closest('button,[data-mx-cat],[data-mx-task],[data-mx-owner]');
     if (!button) return;
     const d = button.dataset;
     if (d.mxDim === 'cat' || d.mxDim === 'task') {

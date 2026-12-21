@@ -582,7 +582,7 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
 
   const ssrEcoTiles = `<div class="tiles16">
       <div class="card tile16"><div class="tile-n16 num">${h(communityFmt)}<small>款</small></div><p>社区已收录的插件</p></div>
-      <div class="card tile16"><div class="tile-n16 num">${h(boot.macro.activeMirror500.toLocaleString('en-US'))}<small>款</small></div><p>国内镜像站 30 天 ≥500 次活跃包</p></div>
+      <div class="card tile16"><div class="tile-n16 num">${h(boot.macro.activeMirror500.toLocaleString('en-US'))}<small>款</small></div><p>近 30 天国内镜像 ≥500 次的活跃插件</p></div>
       <div class="card tile16"><div class="tile-n16 num">${h(boot.macro.top1PctShare)}%</div><p>前 1% 插件（${h(boot.macro.top1PctCount)} 款）拿走的下载份额</p></div>
       <div class="card tile16"><div class="tile-n16 num">${h(c31.over_threshold_pct.toFixed(1))}%</div><p>上架 31–60 天新插件跑出率</p></div>
     </div>`;
@@ -590,7 +590,7 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
   const ssrFunnel = [
     ['① GitHub 外围原始仓', f.github_topic_raw.toLocaleString('en-US'), '外围基数 100%', 'topic:dsh-plugin 话题检索总量，含未入库实验仓与模板空壳', 'tier tier-muted', 'var(--muted)'],
     ['② 社区目录全量收录', communityFmt, `占外围 ${((100 * f.community_total) / f.github_topic_raw).toFixed(1)}%`, `plugins.json 全量条目：${f.has_npm_count.toLocaleString('en-US')} 款含 npm + ${f.github_only_count.toLocaleString('en-US')} 款仅 GitHub 仓`, 'tier', 'var(--signal-blue)'],
-    ['③ 官方索引标准 npm 包', f.market_index_count.toLocaleString('en-US'), `占社区 ${((100 * f.market_index_count) / f.community_total).toFixed(1)}%`, `index.json 标准可装包（plugins.json 含 npm 字段 ${f.has_npm_count.toLocaleString('en-US')} 条；双源同窗 ${univFmt} 包）`, 'tier', 'var(--signal-teal)'],
+    ['③ 官方索引标准 npm 包', f.market_index_count.toLocaleString('en-US'), `占社区 ${((100 * f.market_index_count) / f.community_total).toFixed(1)}%`, `index.json 标准可装包（plugins.json 含 npm 字段 ${f.has_npm_count.toLocaleString('en-US')} 条；参与排名 ${univFmt} 款）`, 'tier', 'var(--signal-teal)'],
     ['④ 跨过底噪有效活跃包', vis.effective_plugins_count.toLocaleString('en-US'), `占可测包 ${vis.effective_plugins_pct.toFixed(1)}%`, `30 天镜像下载 ≥ ${vis.threshold} 次（高于约 80 次镜像同步底噪）`, 'tier', 'var(--signal-green)'],
   ]
     .map(
@@ -599,9 +599,9 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
     )
     .join('');
 
-  const ssrExec = `<div class="exec-kpi13"><span class="exec-kpi-label13">30 天总下载量 · npm 官方源</span><div class="exec-kpi-val13"><strong>${h(boot.macro.sum30d.dlNpm.toLocaleString('en-US'))}</strong><span>次请求</span></div><small>${h(univFmt)} 个双源同窗可比包累计下载（含版本更新与自动化拉取）</small></div>
+  const ssrExec = `<div class="exec-kpi13"><span class="exec-kpi-label13">30 天总下载量 · npm 官方源</span><div class="exec-kpi-val13"><strong>${h(boot.macro.sum30d.dlNpm.toLocaleString('en-US'))}</strong><span>次请求</span></div><small>${h(univFmt)} 款参与排名 npm 包累计下载（含版本更新与自动化拉取）</small></div>
     <div class="exec-kpi13"><span class="exec-kpi-label13">新插件被看见率（上架 31–60 天）</span><div class="exec-kpi-val13"><strong>${h(c31.over_threshold_pct.toFixed(1))}%</strong><span>${h(c31.over_threshold.toLocaleString('en-US'))} / ${h(c31.total.toLocaleString('en-US'))} 款</span></div><small>30 天镜像下载跨过 500 次门槛的比例（上架满 60 天为 ${h(c60.over_threshold_pct.toFixed(1))}%）</small></div>
-    <div class="exec-kpi13"><span class="exec-kpi-label13">仓库去重与样本核验</span><div class="exec-kpi-val13"><strong>${h(f.unique_github_repos.toLocaleString('en-US'))}</strong><span>个独立仓库</span></div><small>已剥离 ${h(f.monorepo_entries.toLocaleString('en-US'))} 条单仓多包共享星标</small></div>`;
+    <div class="exec-kpi13"><span class="exec-kpi-label13">仓库去重与样本核验</span><div class="exec-kpi-val13"><strong>${h(f.unique_github_repos.toLocaleString('en-US'))}</strong><span>个独立仓库</span></div><small>同一仓库拆多包只算 1 次，已剥离 ${h(f.monorepo_entries.toLocaleString('en-US'))} 条共享星标</small></div>`;
 
   const payloadIslands = assets
     ? `<script id="obs-data" type="application/json">${embedded}</script><script id="obs-boot" type="application/json">${bootEmbedded}</script><script id="obs-assets" type="application/json">${safeEmbedJson(assets)}</script><script id="obs-verified" type="application/json">${safeEmbedJson(verification)}</script>`
@@ -1055,22 +1055,23 @@ ${css}
   <div class="studio-tabs-inner16">
     <div class="studio-tabs16" id="studio-tabs16">${ssrTabBar}</div>
     <button type="button" class="mob-search-btn17" id="mob-search-btn17" aria-label="搜插件" title="搜插件">${ssrSearchIcon}</button>
-    <div class="studio-meta16"><span class="host-tag14">宿主</span><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span><span>·</span><span>快照 ${h(snapShort)}</span></div>
+    <div class="studio-meta16"><span class="host-tag14">DSH 本体</span><a href="${h('https://github.com/' + f.host.repo)}" target="_blank" rel="noopener noreferrer">★ ${h(hostStarsK)}</a><span>·</span><span>${h(hostRel)}</span><span>·</span><span>快照 ${h(snapShort)}</span></div>
   </div>
 </nav>
 <main class="shell shell16" id="app-shell16" data-tab="studio">
   <section id="tab-studio" class="tab-pane16">
+    <div class="value-bar17" id="value-bar17"><span><b>为什么用这个站：</b>单包数据你的 Agent 自己就能拉；这里补齐全网 ${h(univFmt)} 款参照、同类对手与每周变化，并开放 <code>/v1/</code> JSON 给 Agent 直读。</span><button type="button" class="link10" id="btn-jump-agent17">直达 Agent 接口 →</button></div>
     <section class="plugin-workbench card" id="plugin-workbench">${ssrWorkbench}</section>
   </section>
   <section id="tab-tracks" class="tab-pane16">
     <div id="tracks-studio16"></div>
   </section>
   <section id="tab-eco-top" class="tab-pane16">
-    <div class="sec-h16"><h2>生态现在什么样</h2><p>先把真实底盘看清，再拆解头部创作者到底赢在哪里</p></div>
+    <div class="sec-h16" id="eco-sec-h16"><span class="ch-eyebrow17">03 · 生态大盘与头部打法</span><h2>生态现在什么样</h2><p>先把真实底盘看清，再拆解头部创作者到底赢在哪里</p></div>
     <div id="eco-tiles16">${ssrEcoTiles}</div>
     <section class="card panel" id="timeline"></section>
     <details class="card method-drawer16" id="funnel-drawer16">
-      <summary><b>查看四层除噪漏斗与 GitHub 星标分档</b><small>${h(f.github_topic_raw.toLocaleString('en-US'))} 外围仓 → ${h(communityFmt)} 收录 → ${h(f.market_index_count.toLocaleString('en-US'))} 索引 npm 包 → ${h(boot.macro.activeMirror500.toLocaleString('en-US'))} 同窗活跃包</small></summary>
+      <summary><b>查看四层过滤漏斗与仓库星标分布</b><small>${h(f.github_topic_raw.toLocaleString('en-US'))} 外围仓 → ${h(communityFmt)} 收录 → ${h(f.market_index_count.toLocaleString('en-US'))} 款 npm 包 → ${h(boot.macro.activeMirror500.toLocaleString('en-US'))} 款活跃插件</small></summary>
       <div class="method-drawer-body16">
         <section class="funnel" id="funnel-row">${ssrFunnel}</section>
         <section class="exec-strip exec-strip13" id="exec-strip">${ssrExec}</section>
@@ -1271,6 +1272,13 @@ function dashboard() {
     } catch {}
     return '#';
   }
+  const ghUserUrl = (owner) => safeHref('https://github.com/' + encodeURIComponent(String(owner || '').trim()));
+  const npmPkgUrl = (npm) => (npm ? safeHref('https://www.npmjs.com/package/' + encodeURI(String(npm).trim())) : '');
+  const extIconLink = (url, title) => {
+    const href = safeHref(url);
+    if (href === '#') return '';
+    return `<a class="ext-ico17" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(title)}" aria-label="${esc(title)}">↗</a>`;
+  };
   const blue = 'var(--signal-blue)',
     teal = 'var(--signal-teal)',
     amber = 'var(--signal-amber)',
@@ -1542,7 +1550,7 @@ function dashboard() {
           ${STUDIO_TABS_16.map(([id, zh, en]) => `<button type="button" class="st-tab16${state.tab === id ? ' is-active' : ''}" data-studio-tab="${id}" aria-current="${state.tab === id ? 'location' : 'false'}">${tr(zh, en)}</button>`).join('')}
         </div>
         <button type="button" class="mob-search-btn17" id="mob-search-btn17" aria-label="${esc(tr('搜插件', 'Search plugins'))}" title="${esc(tr('搜插件', 'Search plugins'))}">${icon('search')}</button>
-        <div class="studio-meta16"><span class="host-tag14">${tr('宿主', 'Host')}</span><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('DeepSeek Harness 官方宿主仓库 · ', 'DeepSeek Harness host repo · ') + f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span><span>·</span><span>${tr('快照', 'Snap')} ${esc(snapShort)}</span></div>
+        <div class="studio-meta16"><span class="host-tag14">${tr('DSH 本体', 'DSH Core')}</span><a href="${esc(safeHref('https://github.com/' + f.host.repo))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('DeepSeek Harness 官方仓库 · ', 'DeepSeek Harness official repo · ') + f.host.repo)}">★ ${fmtK(f.host.stars)}</a><span>·</span><span>${esc(f.host.latest_release.replace(/^dsh-/, ''))}</span><span>·</span><span>${tr('快照', 'Snap')} ${esc(snapShort)}</span></div>
       </div>`;
     }
     const shell = $('app-shell16');
@@ -2159,9 +2167,9 @@ function dashboard() {
     return ids.map(taskName).join('  /  ') || tr('暂无分类', 'Unclassified');
   }
   function engine10(p) {
-    if (p.ai.method === 'pro') return tr('Pro 已复核', 'Pro reviewed');
-    if (p.ai.method === 'flash') return tr('Flash 已分析', 'Flash analyzed');
-    return tr('待分析', 'Pending');
+    if (p.ai.method === 'pro') return tr('已核对文档', 'Docs verified');
+    if (p.ai.method === 'flash') return tr('初步归类', 'Initial pass');
+    return tr('待归类', 'Pending');
   }
   function role11(id, primary) {
     return tracks.channel(id) ? tr('方式', 'Channel') :
@@ -2196,7 +2204,7 @@ function dashboard() {
     const barW = isComp ? Math.max(2, Math.min(100, (100 * item[state.metric]) / maxVal)) : 0;
     return `<div class="neighbor9 neighbor16">
       <span class="place11">${esc(placeLabel)}</span>
-      <div class="peer-text10"><strong title="${esc(named(item))}">${esc(named(item))}</strong>
+      <div class="peer-text10"><div class="peer-head17"><button type="button" class="peer-name-btn17" data-select-plugin="${esc(key)}" title="${esc(tr('切换到这款插件看数据', 'Inspect this plugin'))}">${esc(named(item))}</button>${extIconLink(item.url, tr('打开 GitHub 仓库：', 'Open GitHub repo: ') + named(item))}</div>
         <div class="job9" title="${esc(evidence)}">${shared ? `<span>${esc(shared)} · </span>` : ''}${esc(evidence)}</div>
         <div class="peer-bar16"><i style="width:${barW.toFixed(1)}%"></i></div></div>
       <span class="value11">${esc(valLabel)}</span>
@@ -2277,8 +2285,8 @@ function dashboard() {
       const higherCountNum = sample.bootBoundary ? sample.bootBoundary.higherCount : higherDisputed.length;
       return `<details class="boundary12 has-higher"${openByCompare ? ' open' : ''}>
         <summary>
-          <span class="boundary-sum-left14"><strong>${tr(`边界复核候选 ${totalDisputed} 款`, `Boundary review · ${totalDisputed}`)}</strong><span>${tr('初判同赛道、严格复核改归他类', 'Reclassified on strict review')}</span></span>
-          ${rankWithHigher ? `<span class="boundary-sens12">${tr('含高量候选', 'If included')} <b>#${rankWithHigher} / ${fmt(sample.group.total + higherCountNum)}</b></span>` : ''}
+          <span class="boundary-sum-left14"><strong>${tr(`边缘相近插件 ${totalDisputed} 款`, `Adjacent plugins · ${totalDisputed}`)}</strong><span>${tr('未计入本赛道，核对文档后归入其他方向', 'Assigned elsewhere after doc check')}</span></span>
+          ${rankWithHigher ? `<span class="boundary-sens12">${tr('若计入高下载相近插件', 'If included')} <b>#${rankWithHigher} / ${fmt(sample.group.total + higherCountNum)}</b></span>` : ''}
         </summary>
         <div class="boundary-body14">
           <p class="boundary-note13">${esc(passDesc)}</p>
@@ -2289,7 +2297,7 @@ function dashboard() {
     }
     return `<div class="boundary12">
       <details class="more9 boundary-list12"${openByCompare ? ' open' : ''}>
-        <summary>${tr(`边界复核候选（${totalDisputed} 款 · 当前名次不受影响）`, `Boundary contenders (${totalDisputed} · rank unaffected)`)}</summary>
+        <summary>${tr(`边缘相近插件（${totalDisputed} 款 · 未计入本赛道）`, `Adjacent plugins (${totalDisputed} · excluded from rank)`)}</summary>
         ${listHtml}
       </details>
     </div>`;
@@ -2327,7 +2335,7 @@ function dashboard() {
     }
     if(!totalCount)return '';
     return `<details class="more9 touch11" ${related.some(q=>q.key===state.compare)?'open':''}><summary>${esc(taskName(id))} × ${esc(taskName(channel))} · ${tr('另有','Also')} ${totalCount} ${tr('款','matches')}</summary>
-    ${related.map(q=>`<div class="change11"><div><strong>${esc(named(q))}</strong><small>${esc(q.ai.reason||q.desc)}</small></div><b>${fmt(q[state.metric])}</b><button class="compare9" data-compare9="${esc(q.key)}">${tr(state.compare===q.key?'收起':'对比',state.compare===q.key?'Close':'Compare')}</button></div>`).join('')}</details>`;
+    ${related.map(q=>`<div class="change11"><div><div class="peer-head17"><button type="button" class="peer-name-btn17" data-select-plugin="${esc(q.key)}">${esc(named(q))}</button>${extIconLink(q.url, tr('打开 GitHub 仓库：', 'Open GitHub repo: ') + named(q))}</div><small>${esc(q.ai.reason||q.desc)}</small></div><b>${fmt(q[state.metric])}</b><button class="compare9" data-compare9="${esc(q.key)}">${tr(state.compare===q.key?'收起':'对比',state.compare===q.key?'Close':'Compare')}</button></div>`).join('')}</details>`;
   }
   function neighbors(p, sample) {
     const { id, list, mode, group, rank, higher, primaryCount, allCount } = sample;
@@ -2341,8 +2349,8 @@ function dashboard() {
       : `<div class="seg scope11" role="group" aria-label="${tr('对比范围', 'Comparison scope')}">${[['primary',primaryCount],['all',allCount]].map(([key,n]) =>
         `<button class="${mode === key ? 'active' : ''}" data-scope11="${key}" aria-pressed="${mode === key}">${scopeLabel11(key)} ${fmt(n)}</button>`).join('')}</div>`;
     const rankLink = group.total ? `<button class="link10 peer-rank10" data-rank10="${esc(id)}" aria-label="${esc(tr('查看已识别样本排名', 'Open matched sample ranking') + ' · ' + taskName(id))}">${rank ? rankText(rank) : tr(`查看 ${fmt(group.total)} 个包`, `View ${fmt(group.total)} packages`)} ${icon('arrow')}</button>` : '';
-    const gap = higher?.total && higher.total===higher.reviewed && higher.noDoc===0 ? tr(`下载更高的 ${fmt(higher.total)} 个包均已查阅文档并经 Pro 复核`,`All ${fmt(higher.total)} higher packages have documents and Pro review`) : higher?.total
-      ? tr(`下载更高的 ${fmt(higher.total)} 个包中，${fmt(higher.pending)} 个待分析，${fmt(higher.noDoc)} 个无 README`,
+    const gap = higher?.total && higher.total===higher.reviewed && higher.noDoc===0 ? tr(`下载更高的 ${fmt(higher.total)} 个包均已逐一核对文档`,`All ${fmt(higher.total)} higher packages had docs checked`) : higher?.total
+      ? tr(`下载更高的 ${fmt(higher.total)} 个包中，${fmt(higher.pending)} 个待归类，${fmt(higher.noDoc)} 个无 README`,
           `${fmt(higher.total)} ahead · ${fmt(higher.pending)} pending · ${fmt(higher.noDoc)} without README`)
       : '';
     const empty = custom ? tr('已按你的选择更新推荐和排名。', 'Your edits apply to peers and ranks.')
@@ -2350,7 +2358,7 @@ function dashboard() {
         : p.ai.reason ? esc(stripBullet(p.ai.reason))
         : tr('公开信息不足，暂未匹配。', 'No supported match yet.');
     const ranked = id ? `<div class="between scope-row11">
-        <div class="row"><span>${tr('已识别样本','Matched sample')}</span>${rankLink}${rank?`<small>· ${fmt(p[state.metric])} ${tr('次','pulls')}</small>`:''}</div>${scope}
+        <div class="row"><span>${tr('已归类同类','Matched peers')}</span>${rankLink}${rank?`<small>· ${fmt(p[state.metric])} ${tr('次','pulls')}</small>`:''}</div>${scope}
       </div>
       ${!rank && group.total ? `<p class="gap11">${tr('本包不在当前排名范围。', 'This package falls outside the selected ranking.')}</p>` : ''}
       ${gap ? `<button class="gap11 ${higher.pending ? 'pending11' : ''}" data-proof10="coverage">${gap} ${icon('arrow')}</button>` : ''}` : '';
@@ -3049,12 +3057,12 @@ function dashboard() {
       const d = diff.rank.delta;
       const rkCls = d > 0 ? ' is-up' : d < 0 ? ' is-down' : '';
       const rkIcon = d > 0 ? '↑' : d < 0 ? '↓' : '•';
-      const moveTxt = d > 0 ? tr(`升 ${fmt(d)} 位`, `up ${fmt(d)}`) : d < 0 ? tr(`降 ${fmt(Math.abs(d))} 位`, `down ${fmt(Math.abs(d))}`) : tr('持平', 'unchanged');
+      const moveTxt = d > 0 ? tr(`上升 ${fmt(d)} 位`, `up ${fmt(d)}`) : d < 0 ? tr(`下降 ${fmt(Math.abs(d))} 位`, `down ${fmt(Math.abs(d))}`) : tr('名次持平', 'unchanged');
       const hasWho = diff.passedMe.length || diff.iPassed.length;
       rkCard = `<div class="chg-i17${rkCls}"><span class="chg-bd17">${rkIcon}</span><div>
-        <p class="chg-k17">${tr('全生态排名', 'Overall rank')}</p>
-        <p class="chg-s17"><b class="num">#${fmt(diff.rank.prev)} → #${fmt(diff.rank.cur)}</b>，${moveTxt}</p>
-        <p class="chg-d17">${tr(`你超过了 <span class="num">${fmt(diff.iPassed.length)}</span> 款，有 <span class="num">${fmt(diff.passedMe.length)}</span> 款超过了你。`, `Passed <span class="num">${fmt(diff.iPassed.length)}</span>, overtaken by <span class="num">${fmt(diff.passedMe.length)}</span>. `)}${hasWho ? `<button type="button" class="link10 inline16" id="btn-who17" aria-expanded="${Boolean(state.whoOpen17)}">${state.whoOpen17 ? tr('收起', 'Hide') : tr('看是谁', 'See who')}</button>` : ''}</p>
+        <p class="chg-k17">${tr('全生态排名变化', 'Rank delta')}</p>
+        <p class="chg-s17">${moveTxt} <span class="num muted-txt17">(#${fmt(diff.rank.prev)} → #${fmt(diff.rank.cur)})</span></p>
+        <p class="chg-d17">${tr(`超过 <span class="num">${fmt(diff.iPassed.length)}</span> 款，被 <span class="num">${fmt(diff.passedMe.length)}</span> 款超过。`, `Passed <span class="num">${fmt(diff.iPassed.length)}</span>, overtaken by <span class="num">${fmt(diff.passedMe.length)}</span>. `)}${hasWho ? `<button type="button" class="link10 inline16" id="btn-who17" aria-expanded="${Boolean(state.whoOpen17)}">${state.whoOpen17 ? tr('收起', 'Hide') : tr('看是谁', 'See who')}</button>` : ''}</p>
       </div></div>`;
     } else {
       rkCard = `<div class="chg-i17"><span class="chg-bd17">•</span><div>
@@ -3071,20 +3079,23 @@ function dashboard() {
       let tkIcon = '•';
       let tkMain = '';
       if (tk.prevRank && tk.prevRank === tk.curRank) {
-        tkMain = tr(`还是<b>第 ${fmt(tk.curRank)}</b>`, `Still <b>#${fmt(tk.curRank)}</b>`);
         if (tk.lead && tk.lead[0] != null) {
-          const grown = tk.lead[1] > tk.lead[0];
-          const shrunk = tk.lead[1] < tk.lead[0];
+          const dLead = tk.lead[1] - tk.lead[0];
+          const grown = dLead > 0;
+          const shrunk = dLead < 0;
           tkCls = grown ? ' is-up' : shrunk ? ' is-down' : '';
           tkIcon = grown ? '↑' : shrunk ? '↓' : '•';
-          tkMain += tr(`，领先第 2 名从 <b class="num">${fmt(tk.lead[0])}</b> ${grown ? '拉大' : shrunk ? '缩小' : '保持'}到 <b class="num">${fmt(tk.lead[1])}</b> 次`, `, lead ${grown ? 'widened' : shrunk ? 'narrowed' : 'held'} <b class="num">${fmt(tk.lead[0])} → ${fmt(tk.lead[1])}</b>`);
+          tkMain = tr(`领先第 2 名 ${grown ? `拉大 <b class="num">+${fmt(dLead)}</b> 次` : shrunk ? `缩小 <b class="num">-${fmt(Math.abs(dLead))}</b> 次` : '保持不变'}`, `Lead vs #2 ${grown ? `<b class="num">+${fmt(dLead)}</b>` : shrunk ? `<b class="num">-${fmt(Math.abs(dLead))}</b>` : 'unchanged'}`);
         } else if (tk.lead) {
-          tkMain += tr(`，领先第 2 名 <b class="num">${fmt(tk.lead[1])}</b> 次`, `, +<b class="num">${fmt(tk.lead[1])}</b> ahead of #2`);
+          tkMain = tr(`稳居第 1（+${fmt(tk.lead[1])}）`, `Held #1 (+${fmt(tk.lead[1])})`);
         } else if (tk.gapAhead && tk.gapAhead[0] != null) {
-          const closer = tk.gapAhead[1] < tk.gapAhead[0];
+          const dGap = tk.gapAhead[1] - tk.gapAhead[0];
+          const closer = dGap < 0;
           tkCls = closer ? ' is-up' : ' is-down';
           tkIcon = closer ? '↑' : '↓';
-          tkMain += tr(`，距上一名从 <b class="num">${fmt(tk.gapAhead[0])}</b> ${closer ? '缩近' : '拉大'}到 <b class="num">${fmt(tk.gapAhead[1])}</b> 次`, `, gap to ahead <b class="num">${fmt(tk.gapAhead[0])} → ${fmt(tk.gapAhead[1])}</b>`);
+          tkMain = tr(`距上一名${closer ? `缩近 <b class="num">${fmt(Math.abs(dGap))}</b> 次` : `拉大 <b class="num">${fmt(dGap)}</b> 次`}`, `Gap to ahead ${closer ? `closer by <b class="num">${fmt(Math.abs(dGap))}</b>` : `wider by <b class="num">${fmt(dGap)}</b>`}`);
+        } else {
+          tkMain = tr('赛道名次持平', 'Track rank unchanged');
         }
       } else if (tk.prevRank) {
         const up = tk.curRank < tk.prevRank;
@@ -3092,14 +3103,21 @@ function dashboard() {
         tkIcon = up ? '↑' : '↓';
         tkMain = tr(`<b>第 ${fmt(tk.prevRank)} → 第 ${fmt(tk.curRank)}</b>`, `<b>#${fmt(tk.prevRank)} → #${fmt(tk.curRank)}</b>`);
       } else {
-        tkMain = tr(`当前<b>第 ${fmt(tk.curRank)}</b> / ${fmt(tk.curCount)}`, `Now <b>#${fmt(tk.curRank)}</b> / ${fmt(tk.curCount)}`);
+        tkMain = tr('期间暂无历史排位变化', 'No prior track rank delta');
       }
       const newOne = tk.newIn?.[0];
+      const newOneUrl = newOne ? coord.byKey.get(newOne.key)?.url : '';
+      const newOneName = newOne ? (newOne.npm || newOne.name) : '';
+      const newOneHtml = newOne
+        ? (newOneUrl && safeHref(newOneUrl) !== '#'
+            ? `<a class="ext-owner17" href="${esc(safeHref(newOneUrl))}" target="_blank" rel="noopener noreferrer">${esc(newOneName)} ↗</a>`
+            : esc(newOneName))
+        : '';
       const tkSub = tk.newIn?.length
-        ? tr(`新上架 ${fmt(tk.newIn.length)} 款：${esc(newOne.npm || newOne.name)}，<span class="num">${fmt(newOne.cur)}</span> 次${tk.newIn.length > 1 ? ' 等' : ''}`, `${fmt(tk.newIn.length)} new: ${esc(newOne.npm || newOne.name)} (${fmt(newOne.cur)})`)
+        ? tr(`新上架 ${fmt(tk.newIn.length)} 款：${newOneHtml}，<span class="num">${fmt(newOne.cur)}</span> 次${tk.newIn.length > 1 ? ' 等' : ''}`, `${fmt(tk.newIn.length)} new: ${newOneHtml} (${fmt(newOne.cur)})`)
         : tr('期间无新上架同类包', 'No new entrants in this period');
       tkCard = `<div class="chg-i17${tkCls}"><span class="chg-bd17">${tkIcon}</span><div>
-        <p class="chg-k17">${tr(`同类「${esc(taskName(tk.id))}」`, `Track · ${esc(taskName(tk.id))}`)}</p>
+        <p class="chg-k17">${tr(`同类「${esc(taskName(tk.id))}」变化`, `Track delta · ${esc(taskName(tk.id))}`)}</p>
         <p class="chg-s17">${tkMain}</p>
         <p class="chg-d17">${tkSub}</p>
       </div></div>`;
@@ -3114,7 +3132,7 @@ function dashboard() {
             ]
               .map(
                 ([title, list]) =>
-                  `<div><h4>${title}</h4>${list.slice(0, 12).map((item) => `<button type="button" class="who-r17" data-select-plugin="${esc(item.key)}"><span class="who-n17">${esc(item.title || item.npm || item.name)}</span><span class="who-v17 num">${fmt(item.prev)} → <b>${fmt(item.cur)}</b></span><span class="who-t17">${esc(item.trackId ? taskName(item.trackId) : catLabel(item.trackLabel))}</span></button>`).join('') || `<p class="chg-d17">${tr('无', 'None')}</p>`}${list.length > 12 ? `<p class="chg-d17">${tr(`仅展示前 12 款，共 ${fmt(list.length)} 款。`, `Showing top 12 of ${fmt(list.length)}.`)}</p>` : ''}</div>`,
+                  `<div><h4>${title}</h4>${list.slice(0, 12).map((item) => `<div role="button" tabindex="0" class="who-r17" data-select-plugin="${esc(item.key)}"><span class="who-n17">${esc(item.title || item.npm || item.name)}${extIconLink(coord.byKey.get(item.key)?.url, tr('打开 GitHub 仓库', 'Open GitHub repo'))}</span><span class="who-v17 num">${fmt(item.prev)} → <b>${fmt(item.cur)}</b></span><span class="who-t17">${esc(item.trackId ? taskName(item.trackId) : catLabel(item.trackLabel))}</span></div>`).join('') || `<p class="chg-d17">${tr('无', 'None')}</p>`}${list.length > 12 ? `<p class="chg-d17">${tr(`仅展示前 12 款，共 ${fmt(list.length)} 款。`, `Showing top 12 of ${fmt(list.length)}.`)}</p>` : ''}</div>`,
               )
               .join('')}
           </div>`
@@ -3379,7 +3397,7 @@ function dashboard() {
       <div class="title9 wb-head16">
         <div class="product9">
           <div class="row"><h2>${link(p.url, title)}</h2>${statusBadge13}</div>
-          <div class="row sub9">${p.title ? `<code>${esc(p.display)}</code>` : `<button class="btn-ghost" data-search-owner="${esc(p.owner)}">@${esc(p.owner)}</button>`}
+          <div class="row sub9">${p.npm ? `<a class="sub-link17" href="${esc(npmPkgUrl(p.npm))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('打开 npm 包页', 'Open npm package page'))}"><code>${esc(p.npm)}</code> ↗</a>` : ''}<a class="sub-link17" href="${esc(ghUserUrl(p.owner))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('打开作者 GitHub 主页', 'Open author GitHub profile'))}">@${esc(p.owner)} ↗</a>
             ${p.version ? `<span>v${esc(p.version)}</span>` : ''}<span>${esc(sample?.id ? taskName(sample.id) : catLabel(p.cat))}</span><span>★ ${fmt(p.stars)}</span></div>
           ${intro ? `<p class="wb-desc16">${esc(intro.slice(0, 120))}${intro.length > 120 ? '…' : ''}</p>` : ''}
         </div>
@@ -3401,12 +3419,12 @@ function dashboard() {
         <div>
           <p class="ans-q16">${tr('排在哪', 'Where it ranks')}</p>
           <div class="ans-big16 num">${rGlobal ? `${tr(`前 ${rGlobal.topPct}%`, `Top ${rGlobal.topPct}%`)}<small>${tr('全生态', 'All')} #${fmt(rGlobal.rank)} / ${fmt(rGlobal.total)}</small>` : '—'}</div>
-          <p class="ans-sub16">${peerDeltaTxt || tr('仅展示双源同窗可比包排位', 'Matched same-window packages only')}</p>
+          <p class="ans-sub16">${peerDeltaTxt || tr('仅展示参与排名的 npm 包', 'Ranked npm packages only')}</p>
         </div>
         <div>
           <p class="ans-q16">${tr('离下一档还差多少', 'Next reachable milestone')}</p>
           <div class="ans-big16 num">${nextRung ? `${fmt(nextRung[1] - val)}<small>${tr('次', '')}</small>` : rGlobal?.rank === 1 ? tr('已登顶', '#1') : '—'}</div>
-          <p class="ans-sub16">${nextRung ? tr(`再多这些下载，进全生态<b>${esc(nextRung[0])}</b>（#${fmt(nextRung[2])} 以内）`, `+${fmt(nextRung[1] - val)} more to reach <b>${esc(nextRung[0])}</b> (#${fmt(nextRung[2])})`) : rGlobal?.rank === 1 ? tr('当前为同窗第 1 名', 'Current #1 in cohort') : tr('补充 npm 同窗数据后可计算', 'Requires matched npm data')}</p>
+          <p class="ans-sub16">${nextRung ? tr(`再多这些下载，进全生态<b>${esc(nextRung[0])}</b>（#${fmt(nextRung[2])} 以内）`, `+${fmt(nextRung[1] - val)} more to reach <b>${esc(nextRung[0])}</b> (#${fmt(nextRung[2])})`) : rGlobal?.rank === 1 ? tr('当前为参与排名包第 1 名', 'Current #1 ranked package') : tr('补充 npm 数据后可计算', 'Requires npm download data')}</p>
         </div>
       </div>
       ${releaseSelfCheck16(p)}
@@ -3483,7 +3501,7 @@ function dashboard() {
     const el = $('tracks-studio16');
     if (!el) return;
     if (!coord.universe?.length) {
-      el.innerHTML = `<section class="card panel"><p class="loader9">${tr('正在载入 8,755 款同窗插件的赛道分布与竞品切入点…', 'Loading 8,755 same-window packages across tracks…')}</p></section>`;
+      el.innerHTML = `<section class="card panel"><p class="loader9">${tr('正在载入 8,755 款参与排名插件的赛道分布与竞品切入点…', 'Loading 8,755 ranked packages across tracks…')}</p></section>`;
       return;
     }
     const dim = state.tDim === 'cat' ? 'cat' : 'task';
@@ -3534,25 +3552,28 @@ function dashboard() {
               const chans = (p.tasks || []).filter((t) => coord.tasks[t]?.axis === 'channel').map((t) => taskName(t));
               const metricLbl = lens === 'npm3k' ? fmt(p.dlNpm) : tr(`镜像 ${fmt(p.dlMirror)}`, `Mirror ${fmt(p.dlMirror)}`);
               return `<div class="hook-card16">
-                <div class="between"><b>#${ti + 1} ${esc(named(p))}</b><span class="num">${esc(metricLbl)}</span></div>
+                <div class="between"><a class="hook-title-link17" href="${esc(safeHref(p.url))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('打开 GitHub 仓库', 'Open GitHub repo'))}">#${ti + 1} ${esc(named(p))} ↗</a><span class="num">${esc(metricLbl)}</span></div>
                 <p>${esc(quote.slice(0, 96))}${quote.length > 96 ? '…' : ''}</p>
-                <div class="between"><small>${chans.length ? esc(chans.join(' · ')) : esc(catLabel(p.cat))}</small><button type="button" class="link10" data-select-plugin="${esc(p.key)}">${tr('体检此插件', 'Inspect')} ↗</button></div>
+                <div class="between"><small>${chans.length ? esc(chans.join(' · ')) : esc(catLabel(p.cat))}</small><button type="button" class="link10" data-select-plugin="${esc(p.key)}">${tr('看数据 →', 'Inspect →')}</button></div>
               </div>`;
             }).join('')}</div>
           </div>`
         : '';
+      const leaderHtml = g.top1
+        ? `<a class="ext-owner17" href="${esc(safeHref(g.top1.url))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('打开 GitHub 仓库', 'Open GitHub repo'))}">${esc(named(g.top1))} ↗</a>`
+        : '—';
       return `<div class="tk-item16${isPinned ? ' is-mine16' : ''}${open ? ' is-open16' : ''}">
-        <button type="button" class="tk-row16 tk-row17" data-toggle-hook="${esc(g.id)}" aria-expanded="${open}">
+        <div role="button" tabindex="0" class="tk-row16 tk-row17" data-toggle-hook="${esc(g.id)}" aria-expanded="${open}">
           <span class="tk-ix16 num">${idxStr}</span>
           <span class="tk-nm16"><b>${esc(g.label)}</b>${isPinned ? `<em class="you-tag16">${tr('这款所在', 'Current')}</em>` : ''}${g.n < 30 ? `<em class="thin-tag16">${tr('样本少', 'Small n')}</em>` : ''}${g.isMono ? `<em class="mono-flag16">${tr('头部通吃', 'Top-heavy')}</em>` : ''}</span>
           <span class="tk-n16 num">${fmt(g.n)} ${tr('款', '')}</span>
           <span class="tk-rate16"><span class="tk-bar16"><i style="width:${((100 * g.rate) / maxRate).toFixed(1)}%"></i></span><b class="num">${g.rate.toFixed(1)}%</b><small class="num">${fmt(g.act)} ${tr('款', '')}</small></span>
           <span class="tk-cr316 num">${top3PctTxt}</span>
-          <span class="tk-top116">${g.top1 ? esc(named(g.top1)) : '—'}</span>
-        </button>${hooksHtml}</div>`;
+          <span class="tk-top116">${leaderHtml}</span>
+        </div>${hooksHtml}</div>`;
     };
     const totalExpandable = rankedRows.length + smallRows.length;
-    el.innerHTML = `<div class="sec-h16"><h2>${tr('哪些方向更容易跑出来', 'Which tracks break through?')}</h2><p>${tr('按供给、跑出率与活跃头部占比排错避坑；点任意行展开头部 README 卖点', 'Compare supply, viability and active top-3 share. Click any row for top README hooks.')}</p></div>
+    el.innerHTML = `<div class="sec-h16"><span class="ch-eyebrow17">${tr('02 · 选方向避坑', '02 · Track viability')}</span><h2>${tr('哪些方向更容易跑出来', 'Which tracks break through?')}</h2><p>${tr('「跑出」= 近 30 天国内镜像下载 ≥500（真正有人用）；点任意行展开头部卖点', '"Viable" = 30d npmmirror ≥500. Click any row for top README hooks.')}</p></div>
       <div class="picks16">
         ${bestOpen ? `<div class="card pick16"><span class="pick-k16 is-green"><i></i>${tr('最容易跑出来（非头部通吃）', 'Highest open viability')}</span><h4>${esc(bestOpen.label)}</h4><p>${tr(`<b>${fmt(bestOpen.n)}</b> 款里 <b>${fmt(bestOpen.act)}</b> 款跑出（<b>${bestOpen.rate.toFixed(1)}%</b>）${bestOpen.actTop3Share != null ? ` · 活跃前 3 占 <b>${Math.round(bestOpen.actTop3Share)}%</b>` : ''}`, `<b>${fmt(bestOpen.act)}/${fmt(bestOpen.n)}</b> viable (<b>${bestOpen.rate.toFixed(1)}%</b>)${bestOpen.actTop3Share != null ? ` · active top 3: <b>${Math.round(bestOpen.actTop3Share)}%</b>` : ''}`)}</p></div>` : ''}
         ${crowded ? `<div class="card pick16"><span class="pick-k16 is-amber"><i></i>${tr('最挤红海', 'Most crowded')}</span><h4>${esc(crowded.label)}</h4><p>${tr(`已有 <b>${fmt(crowded.n)}</b> 款，仅 <b>${crowded.rate.toFixed(1)}%</b> 跑出`, `<b>${fmt(crowded.n)}</b> plugins; only <b>${crowded.rate.toFixed(1)}%</b> viable`)}</p></div>` : ''}
@@ -3596,11 +3617,15 @@ function dashboard() {
       const tot = s.reduce((acc, x) => acc + x[state.metric], 0) || 1;
       topShare = Math.round((1000 * s.slice(0, topN).reduce((acc, x) => acc + x[state.metric], 0)) / tot) / 10;
     }
+    const ecoHead = $('eco-sec-h16');
+    if (ecoHead) {
+      ecoHead.innerHTML = `<span class="ch-eyebrow17">${tr('03 · 生态大盘与头部打法', '03 · Ecosystem & leaders')}</span><h2>${tr('生态现在什么样', 'How the ecosystem looks')}</h2><p>${tr('先把真实底盘看清，再拆解头部创作者到底赢在哪里', 'Read the real baseline before studying what separates top creators.')}</p>`;
+    }
     const tilesEl = $('eco-tiles16');
     if (tilesEl) {
       tilesEl.innerHTML = `<div class="tiles16">
         <div class="card tile16"><div class="tile-n16 num">${fmt(f.community_total)}<small>${tr('款', '')}</small></div><p>${tr('社区已收录插件，58 天前为 6,565 款', 'Listed plugins (6,565 two months ago)')}</p></div>
-        <div class="card tile16"><div class="tile-n16 num">${fmt(activeCount)}<small>${tr('款', '')}</small></div><p>${tr(`同窗镜像站 ≥500 次活跃包（约占 ${pct(share(activeCount, univTotal))}）`, `Same-window mirror ≥500 (${pct(share(activeCount, univTotal))})`)}</p></div>
+        <div class="card tile16"><div class="tile-n16 num">${fmt(activeCount)}<small>${tr('款', '')}</small></div><p>${tr(`近 30 天国内镜像 ≥500 次的活跃插件（约占 ${pct(share(activeCount, univTotal))}）`, `30d mirror ≥500 active plugins (${pct(share(activeCount, univTotal))})`)}</p></div>
         <div class="card tile16"><div class="tile-n16 num">${topShare}%</div><p>${tr(`前 1% 插件（${fmt(topN)} 款）拿走的下载份额`, `Share captured by Top 1% (${fmt(topN)} pkgs)`)}</p></div>
         <div class="card tile16"><div class="tile-n16 num">${pct(c31.over_threshold_pct)}</div><p>${tr('新插件上架 31–60 天跑出率', '31–60d newcomer viability')}</p></div>
       </div>`;
@@ -3624,7 +3649,7 @@ function dashboard() {
       const rNon = cNon.length ? (100 * cNon.filter((p) => p.dlMirror >= 500).length) / cNon.length : 0;
       const mult03 = rNon > 0 ? (r03 / rNon).toFixed(1) : '—';
       winEl.innerHTML = `<section class="winners-sec16">
-        <div class="sec-h16"><h2>${tr('头部创作者到底赢在哪里？', 'What separates top creators?')}</h2><p>${tr(`基于 ${fmt(a.length)} 款同窗包的实证观察（相关性，非平台流量加权保证）`, `Empirical correlations across ${fmt(a.length)} same-window packages`)}</p></div>
+        <div class="sec-h16"><h2>${tr('头部创作者到底赢在哪里？', 'What separates top creators?')}</h2><p>${tr(`基于 ${fmt(a.length)} 款参与排名插件的实证观察（相关性，非平台流量加权保证）`, `Empirical correlations across ${fmt(a.length)} ranked packages`)}</p></div>
         <div class="winners-grid16">
           <div class="card win-card16"><span class="win-num16 num">${late100}%</span><strong>${tr('Top 100 里仍有后发黑马', 'Latecomers still reach Top 100')}</strong><p>${tr(`近 50 天内新收录的插件占 Top 100 的 <b>${late100} 款</b>——早进场有先发红利，但绝非铁壁。`, `<b>${late100}</b> of the Top 100 entered within the past 50 days.`)}</p></div>
           <div class="card win-card16"><span class="win-num16 num">${multUpd}×</span><strong>${tr(`更新勤的插件，跑出率高 ${multUpd} 倍`, `Active updates correlate ${multUpd}× higher`)}</strong><p>${tr(`12 月前老包中，近 14 天更新的跑出率 <b>${preUpdRate.toFixed(1)}%</b> vs 未更新 <b>${preStaleRate.toFixed(1)}%</b>（相关性：有人用的插件也更会被持续维护）；Top 100 有 <b>${upd14Top}%</b> 近 14 天在发版。`, `Pre-Dec plugins updated in 14d hit <b>${preUpdRate.toFixed(1)}%</b> viability vs <b>${preStaleRate.toFixed(1)}%</b> stale (correlation: popular plugins also get maintained more).`)}</p></div>
@@ -3670,12 +3695,12 @@ function dashboard() {
         <div class="late-grid16">${cand.map((p) => {
           const pt = p.primary ?? p.tasks?.find((t) => coord.tasks[t]?.axis !== 'channel');
           const pitch = cleanText16(stripBullet(p.ai?.reason || desc9(p)));
-          return `<button type="button" class="card late-card16" data-select-plugin="${esc(p.key)}">
+          return `<div role="button" tabindex="0" class="card late-card16" data-select-plugin="${esc(p.key)}">
             <div class="between"><span class="late-date16">${fmtDay(p.added)} ${tr('入场', 'added')}</span><b class="num">${fmt(p.dlNpm)}</b></div>
-            <strong>${esc(named(p))}</strong>
+            <div class="late-title17"><strong>${esc(named(p))}</strong>${extIconLink(p.url, tr('打开 GitHub 仓库', 'Open GitHub repo'))}</div>
             <p>${esc(pitch.slice(0, 64))}${pitch.length > 64 ? '…' : ''}</p>
-            <div class="between"><small>${pt ? esc(taskName(pt)) : esc(p.cat)}</small><small>★ ${fmt(p.stars)}</small></div>
-          </button>`;
+            <div class="between"><small>${pt ? esc(taskName(pt)) : esc(p.cat)} · <a class="ext-owner17" href="${esc(ghUserUrl(p.owner))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('打开作者 GitHub 主页', 'Open author GitHub profile'))}">@${esc(p.owner)}</a></small><small>★ ${fmt(p.stars)}</small></div>
+          </div>`;
         }).join('') || `<p class="note">${tr('当前筛选下暂无符合条件的新晋黑马。', 'No matching breakout newcomers.')}</p>`}</div>
       </section>`;
     }
@@ -3709,20 +3734,23 @@ function dashboard() {
     const snapMs = Date.parse(meta.snapshot_date + 'T00:00:00Z');
     const upd14 = list.filter((p) => p.pubDate && (snapMs - Date.parse(p.pubDate + 'T00:00:00Z')) / 86400000 <= 15).length;
     const c03 = list.filter((p) => p.compat === 'explicit_03x').length;
+    const balanceLabel = compList.length > 1
+      ? (gini >= 0.55 ? tr('较集中', 'Concentrated') : gini >= 0.3 ? tr('中等', 'Moderate') : tr('较均衡', 'Balanced')) + ` (${(1 - gini).toFixed(2)})`
+      : '—';
     const body = `<div class="auth-stats16">
         <div><small>${tr('打法结构', 'Archetype')}</small><b>${esc(strat)}</b></div>
-        <div><small>${tr('可比 / 总包', 'Pkgs')}</small><b class="num">${fmt(compList.length)} / ${fmt(list.length)}</b></div>
-        <div><small>${tr('CR1 单品占比', 'Top pkg share')}</small><b class="num">${compList.length ? cr1.toFixed(0) + '%' : '—'}</b></div>
-        <div><small>${tr('组合 Gini', 'Portfolio Gini')}</small><b class="num">${compList.length > 1 ? gini.toFixed(2) : '—'}</b></div>
+        <div><small>${tr('参与排名 / 总包', 'Pkgs')}</small><b class="num">${fmt(compList.length)} / ${fmt(list.length)}</b></div>
+        <div><small>${tr('头号作品占比', 'Top pkg share')}</small><b class="num">${compList.length ? cr1.toFixed(0) + '%' : '—'}</b></div>
+        <div><small>${tr('多品均衡度', 'Balance')}</small><b class="num">${esc(balanceLabel)}</b></div>
         <div><small>${tr('14 天更新率', '14d update')}</small><b class="num">${Math.round((100 * upd14) / list.length)}%</b></div>
         <div><small>${tr('0.3.x 声明率', '0.3.x declared')}</small><b class="num">${Math.round((100 * c03) / list.length)}%</b></div>
       </div>
-      <div class="auth-list16">${showList.slice(0, 20).map((p) => `<button type="button" class="auth-row16" data-auth-pick="${esc(p.key)}">
-        <div><b>${esc(named(p))}</b><small>${esc(p.primary ? taskName(p.primary) : p.cat)}${p.version ? ' · v' + esc(p.version) : ''}${p.pubDate ? ' · ' + fmtDay(p.pubDate) : ''}</small></div>
+      <div class="auth-list16">${showList.slice(0, 20).map((p) => `<div role="button" tabindex="0" class="auth-row16" data-auth-pick="${esc(p.key)}">
+        <div><b>${esc(named(p))}${extIconLink(p.url, tr('打开 GitHub 仓库', 'Open GitHub repo'))}</b><small>${esc(p.primary ? taskName(p.primary) : p.cat)}${p.version ? ' · v' + esc(p.version) : ''}${p.pubDate ? ' · ' + fmtDay(p.pubDate) : ''}</small></div>
         <span class="num">${comparable(p) ? fmt(p[k]) : '★ ' + fmt(p.stars)}</span>
-      </button>`).join('')}</div>`;
+      </div>`).join('')}</div>`;
     const foot = `<button type="button" class="btn-secondary" id="auth-watch-all16">${icon('bookmarkFill')} ${tr('关注该作者作品', 'Watch owner')}</button><button type="button" class="btn-primary" id="auth-filter-dir16">${tr('在全量榜筛选 @' + display, 'Filter in directory')} ${icon('arrow')}</button>`;
-    const d = openPanel10(`@${esc(display)} · ${tr('创作者组合档案', 'Creator portfolio')}`, body, foot, {
+    const d = openPanel10(`<a class="modal-owner-link17" href="${esc(ghUserUrl(display))}" target="_blank" rel="noopener noreferrer">@${esc(display)} ↗</a> · ${tr('创作者组合档案', 'Creator portfolio')}`, body, foot, {
       wide: true,
       onClose: () => {
         if (state.ownerModal) {
@@ -3734,7 +3762,8 @@ function dashboard() {
     state.ownerModal = ownerLower;
     remember();
     d.querySelectorAll('[data-auth-pick]').forEach((b) => {
-      b.onclick = () => {
+      b.onclick = (e) => {
+        if (e.target.closest('a')) return;
         d.onclose = null;
         d.close();
         state.ownerModal = null;
@@ -3796,7 +3825,7 @@ function dashboard() {
       execEl.innerHTML = `<div class="exec-kpi13">
         <span class="exec-kpi-label13">${tr(`30 天总下载量 · ${m}`, `30d total pulls · ${m}`)}</span>
         <div class="exec-kpi-val13"><strong>${fmt(sum30d)}</strong><span>${tr('次请求', 'requests')}</span></div>
-        <small>${tr(`${fmt(univCount)} 个双源同窗可比包累计下载，含版本更新与自动化拉取`, `Across ${fmt(univCount)} matched packages, including updates & CI`)}${esc(notice)}</small>
+        <small>${tr(`${fmt(univCount)} 款参与排名 npm 包累计下载，含版本更新与自动化拉取`, `Across ${fmt(univCount)} ranked packages, including updates & CI`)}${esc(notice)}</small>
       </div>
       <div class="exec-kpi13">
         <span class="exec-kpi-label13">${tr('新插件被看见率（上架 31–60 天）', '31–60d new plugin visibility')}</span>
@@ -3843,16 +3872,16 @@ function dashboard() {
         f.market_index_count,
         tr(`占社区 ${pct(share(f.market_index_count, f.community_total))}`, `${pct(share(f.market_index_count, f.community_total))} of catalog`),
         track(share(f.market_index_count, f.community_total), teal),
-        tr(`index.json 标准可装包（plugins.json 含 npm 字段 ${fmt(f.has_npm_count)} 条；双源同窗可比 ${fmt(univCount)} 包）`, `Installable index.json packages (${fmt(f.has_npm_count)} plugins.json rows with npm; ${fmt(univCount)} matched across both feeds)`),
+        tr(`index.json 标准可装包（plugins.json 含 npm 字段 ${fmt(f.has_npm_count)} 条；参与排名 ${fmt(univCount)} 款）`, `Installable index.json packages (${fmt(f.has_npm_count)} plugins.json rows with npm; ${fmt(univCount)} ranked)`),
         'tier',
         teal,
       ],
       [
-        tr('④ 同窗镜像 ≥500 活跃包', '4 · Active same-window pkgs'),
+        tr('④ 镜像 ≥500 活跃插件', '4 · Active ranked pkgs'),
         activeCount,
-        tr(`占可比包 ${pct(share(activeCount, univCount))}`, `${pct(share(activeCount, univCount))} of comparable`),
+        tr(`占参与排名包 ${pct(share(activeCount, univCount))}`, `${pct(share(activeCount, univCount))} of ranked`),
         track(share(activeCount, univCount), green),
-        tr(`同窗包中 30 天国内镜像下载 ≥ ${fmt(vis.threshold)} 次`, `≥ ${fmt(vis.threshold)} 30d npmmirror pulls in comparable cohort`),
+        tr(`参与排名的包中 30 天国内镜像下载 ≥ ${fmt(vis.threshold)} 次`, `≥ ${fmt(vis.threshold)} 30d npmmirror pulls in ranked cohort`),
         'tier',
         green,
       ],
@@ -3881,7 +3910,7 @@ function dashboard() {
         creators,
       });
     } else if ($('macro9') && !$('macro9').innerHTML.trim()) {
-      $('macro9').innerHTML = `<section class="card mx-loading13">${tr(`正在载入 ${fmt(univCount)} 个可比包的集中度与完整榜单…`, `Loading rankings for ${fmt(univCount)} packages…`)}</section>`;
+      $('macro9').innerHTML = `<section class="card mx-loading13">${tr(`正在载入 ${fmt(univCount)} 款插件的集中度与完整榜单…`, `Loading rankings for ${fmt(univCount)} packages…`)}</section>`;
     }
     renderTracksStudio16();
     renderEcoTab16();
@@ -4142,7 +4171,11 @@ function dashboard() {
 
   async function fetchGzJson(url) {
     const res = await fetch(url);
-    if (!res.ok) throw Error(`HTTP ${res.status} loading ${url}`);
+    if (!res.ok) {
+      const err = Error(`HTTP ${res.status} loading ${url}`);
+      err.status = res.status;
+      throw err;
+    }
     return decompressStreamJson(res.body);
   }
 
@@ -4444,6 +4477,20 @@ function dashboard() {
     } catch (error) {
       console.error(error);
       coord.status = 'error';
+      const isStale = error?.status === 404 || error?.message === 'Snapshot mismatch';
+      if (isStale && /^https?:$/.test(location.protocol)) {
+        try {
+          const guardKey = 'dsh_obs_reload_snap';
+          if (sessionStorage.getItem(guardKey) !== meta.snapshot_date) {
+            sessionStorage.setItem(guardKey, meta.snapshot_date);
+            location.reload();
+            return;
+          }
+        } catch {}
+      }
+      const errHtml = `<section class="card mx-loading13 is-err17"><p>${tr('全量数据载入失败（可能是站点刚更新了最新快照，或当前网络波动）。', 'Full index could not load (the site may have just published a new snapshot, or network hiccupped).')}</p><button type="button" class="btn-secondary" data-reload-page17>${tr('刷新获取最新快照', 'Reload latest snapshot')}</button></section>`;
+      if ($('macro9')) $('macro9').innerHTML = errHtml;
+      if ($('tracks-studio16')) $('tracks-studio16').innerHTML = errHtml;
       if (!getItem()) {
         $('plugin-workbench').innerHTML =
           `<p class="loader9">${tr('无法完整载入，请重新打开页面。', 'Unable to load the complete dashboard.')} ${esc(error.message)}</p>`;
@@ -4457,7 +4504,7 @@ function dashboard() {
       max = Math.max(...s.buckets.map((b) => b.count), 1);
     const sumEl = $('star-summary');
     if (sumEl) {
-      sumEl.innerHTML = `<b>${tr('GitHub 星标分档与单仓多包去重', 'GitHub star distribution & monorepo deduplication')}</b><small>${tr(
+      sumEl.innerHTML = `<b>${tr('GitHub 星标分布（同一仓库拆多包只算 1 次）', 'GitHub star distribution (unique repos)')}</b><small>${tr(
         `${fmt(f.unique_github_repos)} 个独立仓库 · 中位数 ${fmt(q.median)} 星 · P90 ${fmt(q.p90)} 星 · 零星标 ${pct(s.buckets[0].pct)}`,
         `${fmt(f.unique_github_repos)} unique repos · Median ${fmt(q.median)}★ · P90 ${fmt(q.p90)}★ · Zero-star ${pct(s.buckets[0].pct)}`,
       )}</small>`;
@@ -4881,15 +4928,15 @@ function dashboard() {
           `${count} of ${total} entries (${pct(caps.scanned_pct)}) declare host permissions. File I/O, environment variables, and networking are the core baseline capabilities.`,
         )
       : tr(
-          `静态规则检出 ${fmt(s.denoised_flagged_entries)} 款（占全量 ${flaggedPctStr}）含高权限组合信号。命中仅提示核查权限边界，不代表风险或恶意判定。`,
-          `${fmt(s.denoised_flagged_entries)} entries (${flaggedPctStr}) match static high-privilege patterns. Signals indicate review boundaries, not malicious verdicts.`,
+          `静态扫描检出 ${fmt(s.denoised_flagged_entries)} 款（占全量 ${flaggedPctStr}）含常见高权限组合（仅提醒核对权限边界，不代表恶意或风险）。`,
+          `${fmt(s.denoised_flagged_entries)} entries (${flaggedPctStr}) match common high-privilege patterns (review boundary reminder only, not a risk verdict).`,
         );
     const heading = head(
-      tr('插件宿主权限分布与安全静态体检', 'Host permissions & static privilege audit'),
+      tr('插件权限分布与敏感权限提醒', 'Host permissions & privilege reminders'),
       deck,
       seg('security', {
         caps: tr('常用宿主权限', 'Host Permissions'),
-        flags: tr(`高权限体检 (${flaggedPctStr})`, `Static Signals (${flaggedPctStr})`),
+        flags: tr(`敏感权限提醒 (${flaggedPctStr})`, `Privilege Reminders (${flaggedPctStr})`),
       }),
     );
     if (declared) {
@@ -5039,8 +5086,15 @@ function dashboard() {
     } catch {}
   }
 
+  function renderValueBar17() {
+    const el = $('value-bar17');
+    if (!el) return;
+    const univFmt = fmt(coord.universe?.length || BOOT.macro.universeTotal);
+    el.innerHTML = `<span>${tr(`<b>为什么用这个站：</b>单包数据你的 Agent 自己就能拉；这里补齐全网 ${univFmt} 款参照、同类对手与每周变化，并开放 <code>/v1/</code> JSON 给 Agent 直读。`, `<b>Why this benchmark:</b> Your Agent can pull one package on its own; this site adds the ${univFmt}-plugin baseline, real peers, weekly diffs, and a live <code>/v1/</code> JSON API.`)}</span><button type="button" class="link10" id="btn-jump-agent17">${tr('直达 Agent 接口 →', 'Jump to Agent API →')}</button>`;
+  }
   function renderAll() {
     header();
+    renderValueBar17();
     renderPluginWorkbench();
     paintOverview();
     renderTracksStudio16();
@@ -5060,6 +5114,7 @@ function dashboard() {
   document.addEventListener('click', (e) => {
     const creatorRow = e.target.closest('#creators [data-mx-owner]');
     if (creatorRow) {
+      if (e.target.closest('a')) return;
       e.preventDefault();
       e.stopPropagation();
       openAuthorModal16(creatorRow.dataset.mxOwner);
@@ -5128,8 +5183,21 @@ function dashboard() {
       renderTracksStudio16();
       return;
     }
+    if (e.target.closest('[data-reload-page17]')) {
+      location.reload();
+      return;
+    }
+    if (e.target.closest('#btn-jump-agent17')) {
+      const ag = $('agent17');
+      if (ag) {
+        const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+        window.scrollTo({ top: Math.max(0, window.scrollY + ag.getBoundingClientRect().top - stickyOffset17()), behavior });
+      }
+      return;
+    }
     const hookBtn = e.target.closest('[data-toggle-hook]');
     if (hookBtn) {
+      if (e.target.closest('a')) return;
       const id = hookBtn.dataset.toggleHook;
       state.tOpenHook = state.tOpenHook === id ? null : id;
       renderTracksStudio16();
@@ -5491,6 +5559,11 @@ function dashboard() {
         if (chosen) selectPlugin(chosen.key, { scroll: true });
         return;
       }
+    }
+    if (e.target.matches('[role="button"][data-open-coord],[role="button"][data-select-plugin],[role="button"][data-toggle-hook],[role="button"][data-mx-owner],[role="button"][data-auth-pick]') && !e.target.closest('a,button,input,select') && ['Enter', ' '].includes(e.key)) {
+      e.preventDefault();
+      e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return;
     }
     if (e.target.matches('.watch-tile,.peer-row[data-select-plugin]') && ['Enter', ' '].includes(e.key)) {
       e.preventDefault();
