@@ -2734,3 +2734,12 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
   .ag-act17 > button { width: 100%; justify-content: center; }
   .tk-divider17 { padding-inline: 14px; }
 }
+
+.value-bar17 a { color: var(--signal-blue); text-decoration: underline; text-underline-offset: 3px; }
+.value-bar17 .delay20 { color: var(--ink); text-decoration: underline 2px #cc7923; text-underline-offset: 3px; }
+@media (min-width: 981px) {
+  .chg-g17:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (min-width: 681px) and (max-width: 980px) {
+  .chg-g17 > :nth-child(3):last-child { grid-column: 1/-1; }
+}

@@ -1,3 +1,4 @@
+import { withheld } from './lib/review-state.mjs';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -9,7 +10,7 @@ import { PROJECT_ROOT, assertCleanBranding, assertPublicText, daysBetween, getAr
 import { observations, makeUniverse } from './lib/universe.mjs';
 import { featurePolicy, projectFeatures, required } from './lib/features.mjs';
 import { adjudicate, auditPolicy } from './lib/focus.mjs';
-import { models, policy } from './lib/llm-tracks.mjs';
+import { models, policy, priority } from './lib/llm-tracks.mjs';
 import { publicDescription } from './lib/public-description.mjs';
 
 const count = (value) => Number.isSafeInteger(value) && value >= 0;
@@ -109,7 +110,19 @@ function validTasks(ids, definitions) {
 }
 
 // Validate the published representation alone. Raw README bodies and model
-// credentials stay outside the checkout. Pending rows are never publishable.
+// credentials stay outside the checkout. Preliminary labels are never publishable.
+function validCoverage(research) {
+  const r=research.review;
+  if (!r) return !research.counts.pending;
+  const fields=['document','flash','pro','audit','facts'];
+  const entries=Object.entries(r.missing || {});
+  return entries.every(([k,v])=>fields.includes(k) && Number.isSafeInteger(v) && v>0)
+    && entries.reduce((n,[,v])=>n+v,0)===research.counts.pending
+    && (research.counts.pending ? r.mode==='partial' : r.mode==='complete')
+    && isIsoDate(r.last_complete) && r.last_complete<=research.date
+    && (research.counts.pending ? /^[a-f0-9]{40}$/.test(r.last_complete_revision)
+      : r.last_complete===research.date && !r.last_complete_revision);
+}
 export function validateTrackIndex(research, { labels, rows, archive, allowPending = false }) {
   check(research.taxonomy === sha(JSON.stringify(labels)), 'Track taxonomy mismatch');
   check(research.model === 'deepseek-flash', 'Track model mismatch');
@@ -122,6 +135,7 @@ export function validateTrackIndex(research, { labels, rows, archive, allowPendi
     (!rows || research.extra.length === rows.length) && (!archive || research.extra.length === archive.length),
     'Mismatched track index size');
   const stats = { total: research.extra.length, classified: 0, flash: 0, pro: 0, readmes: 0, versioned: 0, pending: 0 };
+  const threshold=research.extra.map(row=>row?.[0]??-1).sort((a,b)=>b-a)[Math.min(299,research.extra.length-1)];
   const fallbackHashes = new Set(), fallbackUrls = new Set();
   for (const [i, row] of research.extra.entries()) {
     const expect = (pass, field) => check(pass, 'Invalid track ' + field + ' in row ' + i);
@@ -158,6 +172,7 @@ export function validateTrackIndex(research, { labels, rows, archive, allowPendi
     }
     if (ai.method === 'pending') {
       expect(ai.tasks.length === 0, 'pending assignment');
+      if (!allowPending && research.review) expect(isDeepStrictEqual(ai,withheld(ai.id)), 'withheld');
       stats.pending++;
     } else {
       stats.flash++;
@@ -179,11 +194,15 @@ export function validateTrackIndex(research, { labels, rows, archive, allowPendi
     const aligned = list => Array.isArray(list) && list.length === ai.tasks.length;
     expect(aligned(ai.scores) && ai.scores.every(s => s === null), 'scores');
     expect(aligned(ai.evidence) && ai.evidence.every(text), 'evidence text');
+    if (!allowPending && research.review && ai.method==='flash') {
+      expect(!priority({downloadsNpm:row[0]}, {a:ai.tasks.map(t=>[t]),c:ai.confidence}, threshold)
+        && ai.source!=='catalog' && ai.tasks.length>0 && ai.evidence.every(t=>t.length>=6), 'missing priority review');
+    }
     expect(aligned(ai.evidenceLines) &&
       ai.evidenceLines.every(n => n === 0 || (n === 1 && ai.source !== 'catalog')), 'evidence source');
   }
   check(isDeepStrictEqual(research.counts, stats), 'Incorrect model coverage');
-  check(allowPending || !stats.pending, 'Cannot publish with ' + stats.pending + ' pending analyses');
+  check(allowPending || validCoverage(research), 'Cannot publish with ' + stats.pending + ' pending analyses');
   return stats;
 }
 
@@ -203,6 +222,10 @@ export function validateDecisionCache(cache, research) {
   for (const [i, row] of research.extra.entries()) {
     const ai = row[4], output = decisions[ai.id];
     const expect = (ok, field) => check(ok, 'Invalid decision ' + field + ' in row ' + i);
+    if (ai.method === 'pending') {
+      expect(research.review?.mode==='partial' && !output && isDeepStrictEqual(ai,withheld(ai.id)), 'withheld');
+      continue;
+    }
     referenced.add(ai.id);
     const pro = ai.method === 'pro';
     const stages = pro ? ['flash', 'pro', 'audit'] : ['flash'];
@@ -440,6 +463,8 @@ async function main() {
       );
       const bootParsed = JSON.parse(embedded['obs-boot']);
       check(bootParsed.date === data.meta.snapshot_date && Object.keys(bootParsed.items || {}).length >= 5, 'Invalid obs-boot seed in ' + rel);
+      check(isDeepStrictEqual(bootParsed.counts,research.counts) && isDeepStrictEqual(bootParsed.review,research.review),
+        'Outdated review coverage in '+rel);
       if (rel === 'dashboard-standalone.html') {
         check(
           embedded['obs-coord-gz'] === coordGz.toString('base64') &&
@@ -471,6 +496,13 @@ async function main() {
             evObj.rows?.length === data.funnel.community_total,
           'Streamed docs/assets payload count mismatch',
         );
+        check(isDeepStrictEqual(coreObj.counts,research.counts), 'Wrong streamed coverage');
+        for (const [i,row] of research.extra.entries()) {
+          if (row[4].method!=='pending') continue;
+          const c=coreObj.coreExtra[i], e=evObj.rows[i];
+          check(c[2]===0 && c[3].length===0 && !c[4]?.p && !c[4]?.f && e.length===6 && e[2]===row[4].reason
+            && e[3].length===0 && e[4].length===0 && !e[5], 'Premature streamed decision at '+i);
+        }
         checked += 2;
       }
       assertCleanBranding(chromeOnly, `${rel} (UI chrome)`);

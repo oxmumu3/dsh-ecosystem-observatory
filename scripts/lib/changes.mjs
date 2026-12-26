@@ -1,5 +1,6 @@
+import { weeklyEvidence, downloadVerification } from './evidence.mjs';
 // Self-contained pure helpers serialized into the static dashboard via Function#toString.
-// Do NOT reference module-level variables outside each exported function.
+// Keep weeklyEvidence and downloadVerification in the dashboard serialization list.
 
 export function computeSnapshotDiff(p, ctx = {}, pre = null) {
   const universe = ctx.universe || [];
@@ -38,12 +39,21 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
     }
   }
 
-  const prevDate = prevIdx >= 0 ? dates[prevIdx] : null;
+  // A full baseline is always supplied by the site and API, including an explicit
+  // null when unavailable. Legacy callers with only delta histories are kept separate.
+  const aligned = Object.hasOwn(ctx, 'rankBase');
+  const base = ctx.rankBase;
+  const prevDate = aligned ? base?.date || null : prevIdx >= 0 ? dates[prevIdx] : null;
   const spanDays =
     prevDate && snapshotDate ? Math.max(1, Math.round((parseDay(snapshotDate) - parseDay(prevDate)) / dayMs)) : null;
 
   const prevPointOf = (item) => {
     if (pre?.prevByKey) return pre.prevByKey.get(item.key) || null;
+    if (aligned) {
+      if (!base || !Array.isArray(item?.rankPoint)) return null;
+      const [dlNpm, dlMirror, stars] = item.rankPoint;
+      return { dlNpm, dlMirror, dlRaw: dlNpm + dlMirror, stars };
+    }
     if (!prevDate || !Array.isArray(item?.hist) || !item.hist.length) return null;
     let chosen = null;
     for (const pt of item.hist) {
@@ -66,19 +76,13 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
     return tid && tasks[tid] ? { id: tid, label: tasks[tid].zh || tid } : { id: '', label: item.cat || '' };
   };
 
-  let downloads7d = null;
-  let releases7d = null;
-  if (v?.series?.length >= 14) {
-    const last7 = v.series.slice(-7).reduce((s, d) => s + (d.n || 0), 0);
-    const prev7 = v.series.slice(-14, -7).reduce((s, d) => s + (d.n || 0), 0);
-    const diffPct = prev7 > 0 ? Math.round(((last7 - prev7) / prev7) * 100) : null;
-    downloads7d = { last7, prev7, diffPct };
-    if (v.series.every((d) => Number.isFinite(d.versions))) {
-      const rel7 = v.series.slice(-7).reduce((s, d) => s + (d.versions || 0), 0);
-      const relPrev7 = v.series.slice(-14, -7).reduce((s, d) => s + (d.versions || 0), 0);
-      releases7d = { last7: rel7, prev7: relPrev7 };
-    }
-  }
+  const weekly = weeklyEvidence(v, ctx.windowEnd || undefined);
+  const downloads7d = weekly
+    ? { last7: weekly.current, prev7: weekly.prior, diffPct: weekly.pct_change }
+    : null;
+  const releases7d = weekly?.releases
+    ? { last7: weekly.releases.current, prev7: weekly.releases.prior }
+    : null;
 
   let spike = null;
   if (v?.series?.length && Number.isFinite(v.npm) && v.npm >= 1000) {
@@ -133,6 +137,7 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
     let prevRank = pre?.prevRankByKey ? pre.prevRankByKey.get(p.key) : null;
     let curGreater = 0;
     let prevGreater = 0;
+    let pairedCurGreater = 0;
     let prevTotal = 0;
 
     const list = pre?.paired || universe;
@@ -144,6 +149,7 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
       if (!qp) continue;
       const qPrev = valOfPrev(qp);
       prevTotal++;
+      if (qCur > pCur) pairedCurGreater++;
       if (!pre?.prevRankByKey && qPrev > pPrev) prevGreater++;
       if (q.key === p.key) continue;
       if (qPrev <= pPrev && qCur > pCur) {
@@ -174,17 +180,28 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
     }
     if (!curRank) curRank = curGreater + 1;
     if (!prevRank) prevRank = prevGreater + 1;
-    passedMe.sort((a, b) => b.cur - a.cur || a.name.localeCompare(b.name));
-    iPassed.sort((a, b) => b.cur - a.cur || a.name.localeCompare(b.name));
+    passedMe.sort((a, b) => b.cur - a.cur || a.npm.localeCompare(b.npm));
+    iPassed.sort((a, b) => b.cur - a.cur || a.npm.localeCompare(b.npm));
+    const pairedPrev = prevRank;
+    const pairedCur = pre?.pairedCurRankByKey?.get(p.key) ?? pairedCurGreater + 1;
+    const fullPrev = aligned ? p.rankPoint[{ dlNpm: 3, dlMirror: 4, dlRaw: 5 }[metric]] : pairedPrev;
+    const pairedDelta = pairedPrev - pairedCur;
     rank = {
-      prev: prevRank,
-      cur: curRank,
-      delta: prevRank - curRank,
-      prevTotal: pre?.prevTotal ?? prevTotal,
+      prev: fullPrev, cur: curRank, delta: fullPrev - curRank,
+      prevTotal: base?.total ?? pre?.prevTotal ?? prevTotal,
       curTotal: universe.length,
+      pairedPrev, pairedCur, pairedDelta, pairedTotal: pre?.prevTotal ?? prevTotal,
+      exitedAhead: fullPrev - pairedPrev,
+      enteredAhead: curRank - pairedCur,
+      compositionDelta: fullPrev - curRank - pairedDelta,
     };
   }
 
+  const entryKind = (q) => {
+    if (!prevDate) return 'no_baseline';
+    if (!aligned) return 'new'; // Schema-1 callers supply only history points.
+    return ['new', 'recovered'].includes(q.rankPoint) ? q.rankPoint : 'unknown';
+  };
   let track = null;
   const tid = sample?.id || p.primary || p.tasks?.[0] || null;
   if (comparable(p) && tid && tasks[tid] && universe.length) {
@@ -205,13 +222,15 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
         if (curTrackPeers[i].key === p.key) curTrackRank = rk;
       }
       const prevTrackPeers = [];
-      const newIn = [];
+      const entrants = { new: [], recovered: [], unknown: [], no_baseline: [] };
+      let pairedTrackRank = prevPt ? 1 : null;
       for (const q of curTrackPeers) {
         const qp = prevPointOf(q);
         if (qp) {
           prevTrackPeers.push({ q, v: valOfPrev(qp) });
-        } else if (q.key !== p.key) {
-          newIn.push({
+          if (prevPt && q[metric] > p[metric]) pairedTrackRank++;
+        } else if (q.key !== p.key && prevDate) {
+          entrants[entryKind(q)].push({
             key: q.key,
             name: q.name,
             npm: q.npm,
@@ -232,7 +251,7 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
       let gapAhead = null;
       if (curTrackRank === 1 && curTrackPeers.length >= 2) {
         const curSecond = curTrackPeers.find((q) => q.key !== p.key && q.npmLower !== p.npmLower);
-        const prevSecond = prevTrackPeers.find((x) => x.q.key !== p.key && x.q.npmLower !== p.npmLower);
+        const prevSecond = prevTrackPeers.find((x) => x.q.key === curSecond?.key);
         if (curSecond) {
           const curLead = p[metric] - curSecond[metric];
           const prevLead =
@@ -240,13 +259,12 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
           lead = [prevLead, curLead, curSecond.npm || curSecond.name];
         }
       } else if (curTrackRank && curTrackRank > 1) {
-        const curAhead = curTrackPeers.find((q) => q[metric] > p[metric] && q.key !== p.key);
-        const curIdx = curTrackPeers.findIndex((q) => q.key === p.key);
-        const directAhead = curIdx > 0 ? curTrackPeers[curIdx - 1] : curAhead;
+        const directAhead = curTrackPeers.findLast((q) => q[metric] > p[metric] && q.key !== p.key);
         if (directAhead) {
           const curGap = directAhead[metric] - p[metric];
           const prevDirect = prevPointOf(directAhead);
-          const prevGap = prevPt && prevDirect ? valOfPrev(prevDirect) - valOfPrev(prevPt) : null;
+          const prevGap = prevPt && prevDirect && valOfPrev(prevDirect) > valOfPrev(prevPt)
+            ? valOfPrev(prevDirect) - valOfPrev(prevPt) : null;
           gapAhead = [prevGap, curGap, directAhead.npm || directAhead.name];
         }
       }
@@ -261,7 +279,13 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
         curCount: curTrackPeers.length,
         lead,
         gapAhead,
-        newIn: newIn.sort((a, b) => b.cur - a.cur).slice(0, 6),
+        pairedRank: pairedTrackRank,
+        newIn: entrants.new.slice(0, 6),
+        newCount: prevDate ? entrants.new.length : null,
+        recovered: entrants.recovered.slice(0, 6),
+        recoveredCount: prevDate ? entrants.recovered.length : null,
+        unknown: entrants.unknown.slice(0, 6),
+        unknownCount: prevDate ? entrants.unknown.length : null,
         noteClean: stripNote(p.ai?.reason || ''),
       };
     }
@@ -269,9 +293,14 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
 
   return {
     since: prevDate,
+    baselineWindow: base?.window ?? null,
+    baselineCatalogDate: base?.catalogDate ?? null,
+    currentCatalogDate: base?.currentCatalogDate ?? null,
+    rankStatus: prevPt ? 'paired' : entryKind(p),
     spanDays,
     metric,
     downloads7d,
+    weekly,
     releases7d,
     stars: prevPt ? [prevPt.stars, p.stars] : null,
     mirror: prevPt ? [prevPt.dlMirror, p.dlMirror] : null,
@@ -314,13 +343,33 @@ export function buildAgentPayload(p, ctx = {}) {
         since: diff.since,
         span_days: diff.spanDays,
         rank: diff.rank ? [diff.rank.prev, diff.rank.cur] : null,
-        track_rank: diff.track ? [diff.track.prevRank, diff.track.curRank] : null,
+        baseline_window: diff.baselineWindow,
+        rank_metric: diff.metric,
+        rank_status: diff.rankStatus,
+        rank_totals: diff.rank ? [diff.rank.prevTotal, diff.rank.curTotal] : null,
+        paired_rank: diff.rank ? [diff.rank.pairedPrev, diff.rank.pairedCur] : null,
+        paired_total: diff.rank?.pairedTotal ?? null,
+        paired_delta: diff.rank?.pairedDelta ?? null,
+        composition_delta: diff.rank?.compositionDelta ?? null,
+        exited_ahead: diff.rank?.exitedAhead ?? null,
+        entered_ahead: diff.rank?.enteredAhead ?? null,
+        track_rank: diff.track?.prevRank ? [diff.track.prevRank, diff.track.pairedRank] : null,
+        track_rank_basis: 'paired_current_track',
+        track_paired_total: diff.track?.prevCount ?? null,
         lead_over_next: diff.track?.lead ? [diff.track.lead[0], diff.track.lead[1]] : null,
         gap_to_ahead: diff.track?.gapAhead ? [diff.track.gapAhead[0], diff.track.gapAhead[1]] : null,
         releases_7d: diff.releases7d ? [diff.releases7d.prev7, diff.releases7d.last7] : null,
         stars: diff.stars,
         mirror_30d: diff.mirror,
         new_in_track: (diff.track?.newIn || []).map((x) => x.npm || x.name),
+        catalog_dates: diff.baselineCatalogDate ? [diff.baselineCatalogDate, diff.currentCatalogDate] : null,
+        new_in_track_count: diff.track?.newCount ?? null,
+        recovered_in_track: (diff.track?.recovered || []).map((x) => x.npm || x.name),
+        recovered_in_track_count: diff.track?.recoveredCount ?? null,
+        unknown_in_track: (diff.track?.unknown || []).map((x) => x.npm || x.name),
+        unknown_in_track_count: diff.track?.unknownCount ?? null,
+        overtaken_by_count: diff.rank ? diff.passedMe.length : null,
+        overtook_count: diff.rank ? diff.iPassed.length : null,
         overtaken_by: (diff.passedMe || []).slice(0, 15).map((x) => x.npm || x.name),
         overtook: (diff.iPassed || []).slice(0, 15).map((x) => x.npm || x.name),
       }
@@ -334,6 +383,8 @@ export function buildAgentPayload(p, ctx = {}) {
     version: p.version || null,
     compat: p.compat || 'undeclared',
     snapshot: snapshotDate,
+    delivery: ctx.delivery,
+    track_review: p.ai?.method,
     window: windowStart && windowEnd ? `${windowStart}/${windowEnd}` : null,
     status: p.status || 'none',
     changes,
@@ -344,6 +395,8 @@ export function buildAgentPayload(p, ctx = {}) {
       typical_plugin_npm_30d: typicalMedian,
       cross_source_divergence: Boolean(diff?.crossSourceDivergence),
       spike: diff?.spike || null,
+      verification: downloadVerification(p, v, windowStart, windowEnd),
+      weekly: diff?.weekly ?? null,
       last_7d: diff?.downloads7d?.last7 ?? null,
       prev_7d: diff?.downloads7d?.prev7 ?? null,
     },
@@ -376,7 +429,7 @@ export function buildAgentPayload(p, ctx = {}) {
       summary: stripNote(item.summary || ''),
     })),
     daily: v?.series?.length
-      ? v.series.map((d) => ({ date: d.date, n: d.n, releases: d.versions ?? 0 }))
+      ? v.series.map((d) => ({ date: d.date, n: d.n, releases: d.versions ?? null }))
       : null,
     endpoints: {
       self: p.npm ? `${baseUrl}/plugin/${p.npm}.json` : null,

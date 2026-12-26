@@ -1,6 +1,6 @@
 // Background only. No credentials, raw documents or provider response IDs in public files.
-import { gunzipSync } from 'node:zlib';
-import { PROJECT_ROOT } from './lib/utils.mjs';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { PROJECT_ROOT, atomicWriteBuffer } from './lib/utils.mjs';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { mkdir, open, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -9,6 +9,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { catalog, cached, save, folder, sha } from './track-docs.mjs';
 import { input, models, request, decode, priority, policy, snippet, tasks } from './lib/llm-tracks.mjs';
 
+import { validationReason } from './lib/review-state.mjs';
 import { auditPolicy, auditDecode, auditRequest } from './lib/focus.mjs';
 import { featurePolicy, featureRequest, featureDecode, required } from './lib/features.mjs';
 const modelFor = (phase) => (['facts', 'audit'].includes(phase) ? models.pro : models[phase]);
@@ -22,24 +23,50 @@ export const answerPath = (phase, id) =>
       id +
       '.json',
   );
+// Keep prior, already-public decisions available during a partial publish. If a
+// README temporarily disappears its hash cannot be recomputed until it returns.
+const recovery = join(answers,'previous.json.gz');
 let stored;
 function publicCache() {
   if (stored) return stored;
   const path = join(PROJECT_ROOT, 'data/track-cache.json.gz');
-  const cache = existsSync(path) ? JSON.parse(gunzipSync(readFileSync(path))) : {};
-  stored = cache.policy === policy ? { ...cache.decisions, declined: cache.declined } : {};
+  const current = existsSync(path) ? JSON.parse(gunzipSync(readFileSync(path))) : {};
+  let last = {};
+  if (existsSync(recovery)) {
+    try { last = JSON.parse(gunzipSync(readFileSync(recovery))); }
+    catch { console.warn('Ignoring unreadable decision checkpoint'); }
+  }
+  stored = mergeCheckpoints(last,current);
   return stored;
 }
+export function mergeCheckpoints(...sources) {
+  const valid = sources.filter(x=>x?.policy === policy && Array.isArray(x.declined) && x.decisions);
+  return { policy, declined: [...new Set(valid.flatMap(x=>x.declined))],
+    decisions: Object.assign({}, ...valid.map(x=>x.decisions)) };
+}
+export async function checkpointDecisions(pending) {
+  if (!pending) return; // prune only after a successful publication
+  await mkdir(answers, { recursive: true });
+  await atomicWriteBuffer(recovery, gzipSync(JSON.stringify(publicCache())));
+}
+const warned = new Set();
 export const readAnswer = (phase, packet) => {
   const path = answerPath(phase, packet.id);
-  const r = existsSync(path) ? JSON.parse(readFileSync(path)) : publicCache()[packet.id]?.[phase];
-  if (phase === 'audit' && r?.policy !== auditPolicy) return null;
-  if (phase === 'facts' && r?.policy !== featurePolicy) return null;
-  if (!r) return null;
-  if (r.id !== packet.id || r.phase !== phase || r.model !== modelFor(phase))
-    throw Error('Invalid cached provenance');
-  (phase === 'facts' ? featureDecode : phase === 'audit' ? auditDecode : decode)(JSON.stringify(r), packet);
-  return r;
+  const decodeStage = phase === 'facts' ? featureDecode : phase === 'audit' ? auditDecode : decode;
+  for (const source of ['file','published']) {
+    try {
+      const r = source === 'file' ? (existsSync(path) ? JSON.parse(readFileSync(path)) : null)
+        : publicCache().decisions[packet.id]?.[phase];
+      if (!r || (phase === 'audit' && r.policy !== auditPolicy) || (phase === 'facts' && r.policy !== featurePolicy)) continue;
+      if (r.id !== packet.id || r.phase !== phase || r.model !== modelFor(phase)) throw Error('Invalid cached provenance');
+      return { ...decodeStage(JSON.stringify(r), packet), id:r.id, phase, model:r.model };
+    } catch (e) {
+      if (source === 'published' && !stored) throw e; // a broken published archive is a structural failure
+      if (!warned.has(path)) console.warn('Ignored invalid stage', phase, packet.id.slice(0,12), validationReason(e));
+      warned.add(path);
+    }
+  }
+  return null;
 };
 // If the provider declined a README, set that source aside. Classify only the public directory field.
 export function permittedInput(p, doc) {
@@ -160,12 +187,16 @@ export async function run(phase) {
     const previous = existsSync(diagnostic);
     const body = JSON.stringify(prepare(packet, phase));
     const estimate =
-      ((Buffer.byteLength(body) + 1500) * (phase === 'flash' ? 1 : 4.5) * 2) / 1e6 +
+      ((Buffer.byteLength(body) + 2300) * (phase === 'flash' ? 1 : 4.5) * 2) / 1e6 +
       (240 * (phase === 'flash' ? 8 : 27)) / 1e6;
     for (let attempt = 0; attempt < 3; attempt++) {
       while (!stop && (waiting > Date.now() || (reserve > 0 && total + reserve + estimate > budget)))
         await pause(180);
       if (stop) return false;
+      if (rate(Date.now())>1 && process.env.OBS_ALLOW_PEAK!=='1') {
+        stop='peak';
+        return false;
+      }
       if (total + reserve + estimate > budget) {
         stop = 'budget';
         return false;
@@ -185,6 +216,8 @@ export async function run(phase) {
           '，对应每行开头的编号，简介为第0行。找不到适合的类别请输出空数组。';
         payload.messages[0].content +=
           '\n有效分类id：' + Object.keys(tasks).join(',') + '。无法匹配时可少选，不要输出不存在的id。';
+        if (phase === 'audit') payload.messages[0].content +=
+          '\n若选择 personal，ab 必须是两个均能引用有效原文的整数行号。证据不全则不选 personal，ab 返回空数组。不要引用空行或代码。';
         payload.temperature = 0.15 * (1 + attempt);
       }
       if (phase === 'facts' && (previous || attempt)) {
@@ -230,6 +263,7 @@ export async function run(phase) {
               answer = parse(rj.choices[0].message.content, packet);
             } catch (e) {
               error = 'invalid-answer';
+              console.warn('Rejected', phase, packet.id.slice(0,12), validationReason(e), 'attempt', attempt+1);
               await save(diagnostic, {
                 type: e.message.slice(0, 40),
                 reply: rj.choices[0].message.content?.slice(0, 900),
@@ -325,7 +359,9 @@ export async function run(phase) {
     const all = await Promise.allSettled(Array.from({ length: concurrency }, worker));
     snapshot();
     for (const r of all) if (r.status === 'rejected') throw r.reason;
-    if (stop || stats.failed || stats.missing) throw Error('Incomplete batch. Resume with the same command.');
+    if (stats.failed || stats.missing)
+      console.warn('::warning::Review incomplete, phase='+phase+' failed='+stats.failed+' missing='+stats.missing);
+    if (stop || ((stats.failed || stats.missing) && !process.argv.includes('--checkpoint'))) throw Error('Incomplete batch. Resume with the same command.');
   } finally {
     clearInterval(timer);
     await unlink(lock);

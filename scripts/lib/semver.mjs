@@ -5,7 +5,8 @@ export function parseSemver(input) {
   if (typeof input !== 'string') return null;
   const s = input.trim();
   const m = s.match(FULL_VERSION_RE);
-  if (!m) return null;
+  if (!m || m.slice(1, 4).some(n => n && /^\d+$/.test(n) && (/^0\d/.test(n) || !Number.isSafeInteger(Number(n)))) ||
+      m[4]?.split('.').some(id => !id || /^0\d+$/.test(id)) || s.split('+')[1]?.split('.').includes('')) return null;
   return {
     major: Number(m[1]),
     minor: Number(m[2]),
@@ -19,7 +20,8 @@ function parsePartial(input) {
   const s = input.trim();
   if (!s) return null;
   const m = s.match(PARTIAL_VERSION_RE);
-  if (!m) return null;
+  if (!m || m.slice(1, 4).some(n => n && /^\d+$/.test(n) && (/^0\d/.test(n) || !Number.isSafeInteger(Number(n)))) ||
+      m[4]?.split('.').some(id => !id || /^0\d+$/.test(id)) || s.split('+')[1]?.split('.').includes('')) return null;
   const isWild = (tok) => tok === undefined || tok === '*' || tok === 'x' || tok === 'X';
   const major = isWild(m[1]) ? null : Number(m[1]);
   const minor = isWild(m[2]) ? null : Number(m[2]);
@@ -65,7 +67,7 @@ function makeCmp(op, major, minor, patch, prerelease = []) {
 
 function expandToken(token) {
   const t = token.trim();
-  if (!t || t === '*' || t === 'x' || t === 'X' || t === 'latest') return [];
+  if (!t || t === '*' || t === 'x' || t === 'X') return [];
 
   if (t.startsWith('^')) {
     const p = parsePartial(t.slice(1));
@@ -73,7 +75,7 @@ function expandToken(token) {
     const maj = p.major;
     const min = p.minor ?? 0;
     const pat = p.patch ?? 0;
-    const lower = makeCmp('>=', maj, min, pat, p.prerelease);
+    const lower = makeCmp('>=', maj, min, pat, p.patch === null ? [0] : p.prerelease);
     if (maj > 0) return [lower, makeCmp('<', maj + 1, 0, 0, [0])];
     if (min > 0) return [lower, makeCmp('<', 0, min + 1, 0, [0])];
     if (p.minor === null) return [lower, makeCmp('<', 1, 0, 0, [0])];
@@ -88,7 +90,7 @@ function expandToken(token) {
     const maj = p.major;
     const min = p.minor ?? 0;
     const pat = p.patch ?? 0;
-    const lower = makeCmp('>=', maj, min, pat, p.prerelease);
+    const lower = makeCmp('>=', maj, min, pat, p.patch === null ? [0] : p.prerelease);
     if (p.minor === null) return [lower, makeCmp('<', maj + 1, 0, 0, [0])];
     return [lower, makeCmp('<', maj, min + 1, 0, [0])];
   }
@@ -98,28 +100,28 @@ function expandToken(token) {
     const op = opMatch[1];
     const p = parsePartial(opMatch[2]);
     if (!p) return null;
-    if (p.major === null) return [];
+    if (p.major === null) return op === '<' || op === '>' ? [makeCmp('<', 0, 0, 0, [0])] : [];
     const maj = p.major;
     const min = p.minor ?? 0;
     const pat = p.patch ?? 0;
     if (p.minor === null) {
       if (op === '>' || op === '<=') return [makeCmp(op === '>' ? '>=' : '<', maj + 1, 0, 0, [0])];
-      if (op === '=') return [makeCmp('>=', maj, 0, 0), makeCmp('<', maj + 1, 0, 0, [0])];
+      if (op === '=') return [makeCmp('>=', maj, 0, 0, [0]), makeCmp('<', maj + 1, 0, 0, [0])];
     } else if (p.patch === null) {
       if (op === '>' || op === '<=') return [makeCmp(op === '>' ? '>=' : '<', maj, min + 1, 0, [0])];
-      if (op === '=') return [makeCmp('>=', maj, min, 0), makeCmp('<', maj, min + 1, 0, [0])];
+      if (op === '=') return [makeCmp('>=', maj, min, 0, [0]), makeCmp('<', maj, min + 1, 0, [0])];
     }
-    return [makeCmp(op, maj, min, pat, p.prerelease)];
+    return [makeCmp(op, maj, min, pat, p.patch === null ? [0] : p.prerelease)];
   }
 
   const p = parsePartial(t);
   if (!p) return null;
   if (p.major === null) return [];
   if (p.minor === null) {
-    return [makeCmp('>=', p.major, 0, 0), makeCmp('<', p.major + 1, 0, 0, [0])];
+    return [makeCmp('>=', p.major, 0, 0, [0]), makeCmp('<', p.major + 1, 0, 0, [0])];
   }
   if (p.patch === null) {
-    return [makeCmp('>=', p.major, p.minor, 0), makeCmp('<', p.major, p.minor + 1, 0, [0])];
+    return [makeCmp('>=', p.major, p.minor, 0, [0]), makeCmp('<', p.major, p.minor + 1, 0, [0])];
   }
   return [makeCmp('=', p.major, p.minor, p.patch, p.prerelease)];
 }
@@ -136,10 +138,11 @@ function parseComparatorSet(setStr) {
     const low = parsePartial(hyphen[1]);
     const high = parsePartial(hyphen[2]);
     if (!low || !high || low.major === null || high.major === null) return null;
-    const cmps = [makeCmp('>=', low.major, low.minor ?? 0, low.patch ?? 0, low.prerelease)];
+    const cmps = [makeCmp('>=', low.major, low.minor ?? 0, low.patch ?? 0, low.prerelease.length ? low.prerelease : [0])];
     if (high.minor === null) cmps.push(makeCmp('<', high.major + 1, 0, 0, [0]));
     else if (high.patch === null) cmps.push(makeCmp('<', high.major, high.minor + 1, 0, [0]));
-    else cmps.push(makeCmp('<=', high.major, high.minor, high.patch, high.prerelease));
+    else if (high.prerelease.length) cmps.push(makeCmp('<=', high.major, high.minor, high.patch, high.prerelease));
+    else cmps.push(makeCmp('<', high.major, high.minor, high.patch + 1, [0]));
     return cmps;
   }
 
@@ -212,7 +215,7 @@ export function satisfiesRange(version, rangeStr, { includePrerelease = true } =
  *   - 'capped_below_03'  : rejects 0.3.0 (e.g. <0.3.0, <0.3.0-0, ^0.2.x, <=0.2.x)
  *   - 'other_or_unparsed': unparseable or unusual range
  */
-export function classifyDshEngine(rangeStr, targetRc = '0.3.0-rc.4', targetStable = '0.3.0') {
+export function classifyDshEngine(rangeStr, targetRc = null, targetStable = '0.3.0') {
   if (typeof rangeStr !== 'string' || !rangeStr.trim()) return 'undeclared';
   const s = rangeStr.trim();
   const parsed = parseRange(s);
@@ -220,6 +223,10 @@ export function classifyDshEngine(rangeStr, targetRc = '0.3.0-rc.4', targetStabl
 
   const matchesStable = satisfiesRange(targetStable, parsed, { includePrerelease: true });
 
+  // Keep the historical 0.3 family buckets distinct from the per-host
+  // declaration matrix. Explicit RC-only ranges count only for that RC.
+  if (targetRc && /^0\.3\./.test(targetRc) && /0\.3\.\d+-rc/.test(s) &&
+      satisfiesRange(targetRc, parsed, { includePrerelease: true })) return 'explicit_03x';
   if (!matchesStable) {
     // Check if it targets 0.4+ (future) vs capped below 0.3
     const matches02 = satisfiesRange('0.2.2', parsed, { includePrerelease: true }) ||

@@ -1,0 +1,24 @@
+name: Observatory source checks
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'test/**', '.github/workflows/**', 'package.json']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild and test with the published data, without inference
+        run: |
+          npm run build
+          npm run build:api
+          npm run validate
+          npm test

@@ -1,3 +1,5 @@
+import { compareOwners, hostTargets, priorEntries, repeatPublishers, summarizeHosts, updateContinuity, rankedVisibility } from './lib/continuity.mjs';
+import { makeUniverse, observations } from './lib/universe.mjs';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -330,8 +332,7 @@ async function main() {
   const repoCount = new Map();
   const repoStars = new Map();
   const ownerCounts = new Map();
-  const currentKeySet = new Set();
-  const currentNpmVersion = new Map();
+  const conflictingOwners = new Set();
   const npmToPlugin = new Map();
 
   for (const p of plugins) {
@@ -344,21 +345,22 @@ async function main() {
       if (prev === undefined || p.stars > prev) repoStars.set(repoBase, p.stars);
     }
     ownerCounts.set(owner, (ownerCounts.get(owner) || 0) + 1);
-    currentKeySet.add(`${owner}/${name}`.toLowerCase());
     if (typeof p.npm === 'string' && p.npm.trim()) {
       const pkg = p.npm.trim();
-      currentNpmVersion.set(pkg, typeof p.version === 'string' ? p.version : null);
+      if (npmToPlugin.has(pkg) && String(npmToPlugin.get(pkg)?.owner || '').trim().toLowerCase() !== owner) conflictingOwners.add(pkg);
       if (!npmToPlugin.has(pkg)) npmToPlugin.set(pkg, p);
     }
   }
 
   // index.json SemVer compatibility metadata (built ahead of primary pass for exemplar compat enrichment)
-  const nowMs = Date.now();
+  const nowMs = Date.parse(githubRaw?.fetched_at) || Date.parse(latestDay + 'T23:59:59Z');
   const releases = Array.isArray(githubRaw?.releases) ? githubRaw.releases : [];
-  const latestRelTag = releases[0]?.tag_name || 'dsh-v0.3.0-rc.4';
+  const targets = hostTargets(releases);
+  const latestRC = targets.find(t => t.channel === 'rc');
+  const latestRelTag = releases[0]?.tag_name || '';
   const rc1Rel = releases.find((r) => /0\.3\.0-rc\.1\b/i.test(r.tag_name));
-  const rcWaveStartIso = rc1Rel?.published_at || releases.at(-1)?.published_at || '2026-12-12T12:06:13Z';
-  const latestRcIso = releases[0]?.published_at || null;
+  const rcWaveStartIso = rc1Rel?.published_at || null;
+  const latestRcIso = latestRC?.published_at || null;
 
   const indexEnriched = [];
   const indexMetaByNpm = new Map();
@@ -370,14 +372,14 @@ async function main() {
     const pkgName = String(item?.name || '').trim();
     const v0 = Array.isArray(item?.versions) && item.versions[0] ? item.versions[0] : {};
     const engRaw = typeof v0?.engines?.dsh === 'string' && v0.engines.dsh.trim() ? v0.engines.dsh.trim() : '';
-    const compat = classifyDshEngine(engRaw, '0.3.0-rc.4', '0.3.0');
+    const compat = classifyDshEngine(engRaw, latestRC?.version, '0.3.0');
     const pubTs = typeof v0?.publishTimestamp === 'number' && Number.isFinite(v0.publishTimestamp)
       ? v0.publishTimestamp * 1000
       : null;
 
     if (engRaw) topEngineRanges.set(engRaw, (topEngineRanges.get(engRaw) || 0) + 1);
 
-    if (pubTs) {
+    if (pubTs && pubTs <= nowMs) {
       const ageDays = (nowMs - pubTs) / 86400000;
       if (ageDays <= 1) freshness.h24 += 1;
       else if (ageDays <= 7) freshness.d7 += 1;
@@ -398,7 +400,9 @@ async function main() {
       version: v0?.version || null,
       engine: engRaw || null,
       compat,
-      publishMs: pubTs,
+      publishMs: pubTs && pubTs <= nowMs ? pubTs : null,
+      owner: conflictingOwners.has(pkgName) ? '' : matched?.owner || '',
+      pubDate: pubTs && pubTs <= nowMs ? new Date(pubTs).toISOString().slice(0, 10) : '',
       category: item?.metadata?.category || matched?.category || 'other',
       downloads: dl,
       downloads_mirror: dlM,
@@ -449,12 +453,6 @@ async function main() {
   const dailyAddedNpmMap = new Map();
   const monthlyAddedMap = new Map();
   const ownerAddedDates = new Map();
-  const visibilityBuckets = {
-    '0-7d': [],
-    '8-30d': [],
-    '31-60d': [],
-    '60d+': [],
-  };
   const snapshotAnchorMs = Date.parse(`${latestDay}T00:00:00Z`);
   const capabilityCounts = new Map();
   let entriesWithCapabilities = 0;
@@ -617,11 +615,6 @@ async function main() {
         if (hasNpm) mObj.has_npm += 1;
         else mObj.github_only += 1;
       }
-      if (dlM !== null) {
-        const ageDays = (snapshotAnchorMs - Date.parse(`${added}T00:00:00Z`)) / 86400000;
-        const vb = ageDays <= 7 ? '0-7d' : ageDays <= 30 ? '8-30d' : ageDays <= 60 ? '31-60d' : '60d+';
-        visibilityBuckets[vb].push(dlM);
-      }
     }
 
     if (Array.isArray(p.capabilities) && p.capabilities.length > 0) {
@@ -761,35 +754,16 @@ async function main() {
   }));
   const top5StarSharePct = Math.round((top5StarRepos.reduce((a, b) => a + b.stars, 0) / totalUniqueStarSum) * 1000) / 10;
 
-  // Visibility & Effective Plugins (>=500 npmmirror 30d downloads)
-  const VIS_THRESHOLD = 500;
-  const effectivePluginsCount = dlMirrorVals.filter((v) => v >= VIS_THRESHOLD).length;
-  const effectivePluginsPct = Math.round((effectivePluginsCount / totalMirrorTracked) * 1000) / 10;
-  const visCohortDefs = [
-    ['0-7d', '新上架 0–7 天', '0–7d old'],
-    ['8-30d', '上架 8–30 天', '8–30d old'],
-    ['31-60d', '上架 31–60 天', '31–60d old'],
-    ['60d+', '上架满 60 天+', '60d+ old'],
-  ];
-  const visibilitySummary = {
-    threshold: VIS_THRESHOLD,
-    tracked_npm: dlMirrorVals.length,
-    effective_plugins_count: effectivePluginsCount,
-    effective_plugins_pct: effectivePluginsPct,
-    cohorts: visCohortDefs.map(([id, label_zh, label_en]) => {
-      const arr = visibilityBuckets[id];
-      const over = arr.filter((v) => v >= VIS_THRESHOLD).length;
-      return {
-        id,
-        label_zh,
-        label_en,
-        total: arr.length,
-        median_mirror: computeQuantiles(arr).median,
-        over_threshold: over,
-        over_threshold_pct: arr.length ? Math.round((over / arr.length) * 1000) / 10 : 0,
-      };
-    }),
-  };
+  // Apply exactly the same date, source and duplicate checks as the published rankings.
+  const window = { start: getMode(dlStarts), end: getMode(dlEnds) };
+  const byKey = observations(plugins, window);
+  const comparable = makeUniverse(plugins.map(p => {
+    const key = ((p.owner?.trim() || 'unknown') + '/' + p.name.trim()).toLowerCase();
+    const [dlNpm, status] = byKey.get(key);
+    return { npmLower: (p.npm || '').trim().toLowerCase(), cat: p.category, added: p.added?.slice(0, 10),
+      dlNpm, dlMirror: p.downloadsNpmmirror, status };
+  }));
+  const visibilitySummary = rankedVisibility(comparable, window.end);
 
   // Creator tenure cohorts (controlling for right-censoring of recent entrants)
   let new30Owners = 0;
@@ -844,54 +818,19 @@ async function main() {
 
   // 2-Month Cohort Retention (Oct 22 -> latest)
   const cohortOwners = cohortIndex?.owners || {};
-  const oct22OwnersTotal = Object.keys(cohortOwners).length;
-  let oct22PluginsTotal = 0;
-  let oct22PluginsSurvived = 0;
-  let stillPresentOwners = 0;
-  let shippedNewOwners = 0;
-  let bumpedVersionOwners = 0;
-  let activeRetainedOwners = 0;
-
-  for (const [owner, list] of Object.entries(cohortOwners)) {
-    oct22PluginsTotal += list.length;
-    const currCount = ownerCounts.get(owner) || 0;
-    const anySurvived = list.some(([key]) => currentKeySet.has(key));
-    for (const [key] of list) {
-      if (currentKeySet.has(key)) oct22PluginsSurvived += 1;
+  const cohortRetention = compareOwners(cohortIndex, plugins, pluginsUpdated);
+  const continuityPath = join(PROJECT_ROOT, 'data/continuity-history.json.gz');
+  let history = existsSync(continuityPath) ? await readGzJson(continuityPath) : null;
+  const previousCoordPath = join(PROJECT_ROOT, 'data/coord-index.json.gz');
+  if (!history && existsSync(previousCoordPath)) {
+    const previous = await readGzJson(previousCoordPath);
+    if (previous.latest_date < latestDay) {
+      history = updateContinuity(null, previous.latest_date, priorEntries(previous), 'directory_with_index_metadata');
     }
-    if (currCount > 0 || anySurvived) stillPresentOwners += 1;
-    const shippedNew = currCount > list.length;
-    let bumped = false;
-    for (const [, npm, oldVer] of list) {
-      if (npm && oldVer) {
-        const curVer = currentNpmVersion.get(npm);
-        if (curVer && curVer !== oldVer) {
-          bumped = true;
-          break;
-        }
-      }
-    }
-    if (shippedNew) shippedNewOwners += 1;
-    if (bumped) bumpedVersionOwners += 1;
-    if (shippedNew || bumped) activeRetainedOwners += 1;
   }
-
-  const cohortRetention = {
-    baseline_date: cohortIndex?.date || '2026-10-22',
-    current_date: pluginsUpdated,
-    oct22_owners_total: oct22OwnersTotal,
-    still_present_owners: stillPresentOwners,
-    still_present_pct: Math.round((stillPresentOwners / (oct22OwnersTotal || 1)) * 10000) / 100,
-    shipped_new_plugin_owners: shippedNewOwners,
-    shipped_new_plugin_pct: Math.round((shippedNewOwners / (oct22OwnersTotal || 1)) * 10000) / 100,
-    bumped_version_owners: bumpedVersionOwners,
-    bumped_version_pct: Math.round((bumpedVersionOwners / (oct22OwnersTotal || 1)) * 10000) / 100,
-    active_retained_owners: activeRetainedOwners,
-    active_retained_pct: Math.round((activeRetainedOwners / (oct22OwnersTotal || 1)) * 10000) / 100,
-    oct22_plugins_total: oct22PluginsTotal,
-    oct22_plugins_survived: oct22PluginsSurvived,
-    plugin_survival_pct: Math.round((oct22PluginsSurvived / (oct22PluginsTotal || 1)) * 10000) / 100,
-  };
+  history = updateContinuity(history, latestDay, indexEnriched);
+  const historyJson = JSON.stringify(history);
+  assertPublicText(historyJson, 'data/continuity-history.json.gz');
 
   // index.json freshness, RC follow-up liveness & short-name collisions (indexMetaByNpm built above)
   const top200Mirror = [...indexEnriched].sort((a, b) => b.downloads_mirror - a.downloads_mirror).slice(0, 200);
@@ -904,7 +843,9 @@ async function main() {
   }
 
   const compatSummary = {
-    target_rc: latestRelTag,
+    target_rc: latestRC?.tag || null,
+    hosts: summarizeHosts(history, releases),
+    missing_index: [...npmToPlugin.keys()].filter(name => !indexMetaByNpm.has(name)).map(name => name.toLowerCase()),
     all_installable: analyzeEngineBuckets(indexEnriched),
     top_200_mirror: analyzeEngineBuckets(top200Mirror),
     top_200_raw: analyzeEngineBuckets(top200Raw),
@@ -1298,6 +1239,7 @@ async function main() {
       oct22_unique_owners: oct22 ? oct22.unique_owners : null,
       top_prolific: topProlificEnriched,
       cohort_retention: cohortRetention,
+      repeat_publishers: repeatPublishers(history),
       tenure_cohorts: tenureCohorts,
     },
     compatibility: compatSummary,
@@ -1380,6 +1322,7 @@ async function main() {
     historyRing: nextRing,
     latestDay,
   });
+  await atomicWriteBuffer(continuityPath, gzipSync(Buffer.from(historyJson, 'utf8'), { level: 9 }));
   const coordJson = JSON.stringify(coordIndex);
   assertPublicText(coordJson, 'data/coord-index.json.gz');
   const coordGz = gzipSync(Buffer.from(coordJson, 'utf8'), { level: 9 });

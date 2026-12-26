@@ -7,18 +7,20 @@
 
 This independent community observatory benchmarks DeepSeek Harness plugins using public catalog, npm, mirror, and repository documentation. It has no affiliation with DeepSeek. Search your own plugin by name, `@scope/package`, task, or `@owner`, or explore cross-track live samples starting with [DSH Dot](https://oxmumu3.github.io/dsh-ecosystem-observatory/?plugin=oxmumu3%2Fdsh-project-companion).
 
-## V17 (Benchmark Changelog & Static Agent API)
+## V20 · 变化、方向与生态
 
-- **Real Snapshot-Diff Changelog (`这周变了什么`)**: Compares each plugin against the daily archive baseline (`2026-12-19` onward, automatically widening to a full 7-day window) alongside verified 7d download and release counts, showing exact rank shifts, expandable `看是谁` overtaken/overtook lists, and track lead/gap + new entrants.
-- **Live Static Agent JSON API (`/v1/...`)**: Generates auth-free, CORS-friendly static JSON endpoints updated with every daily snapshot (`docs/.nojekyll` committed, `docs/v1/` built during deploy so Git history stays lean):
-  - `GET /v1/baseline.json` — ecosystem totals, npm/mirror percentiles, tier thresholds, and active-only track concentration across 55 job tracks.
-  - `GET /v1/track/{id}.json` — full ranked peer list and viability stats for any task/channel track.
-  - `GET /v1/plugin/{npm}.json` — single-plugin downloads, spike/divergence flags, rank, peers, daily series (when verified), and `changes`.
-- **Continue with your Agent (`接着问你的 Agent`)**: 4 dynamic questions linked to the plugin's real `/v1/plugin/{npm}.json` URL, compact JSON preview, and an offline inline-JSON copy fallback.
-- **Cross-Source Spike Guard & Active-Only Track Concentration**: Pairs headline npm counts with each plugin's own `npmmirror` count and active-500 status, replacing misleading median multiples with burst/divergence warnings when traffic spikes or diverges. Track concentration (`活跃前 3 占` and drawer `等效活跃玩家`) is computed strictly within viable plugins (`mirror ≥500` or `npm ≥3,000`), and `<30`-plugin tracks sit below a `仅参考，不参与排序` divider with consistent ranking numbers.
-- **Continuous Scroll + Scroll-Spy Sticky Nav (Mobile 38px Bar)**: Flows all four chapters (`我的数据 → 02 · 选方向避坑 → 03 · 生态大盘与头部打法 → 04 · 全量检索与生态体检`) in one continuous scrollable page with automatic Scroll-Spy chapter highlighting and smooth jump links. On mobile (`≤680px`), the brand/search masthead scrolls away cleanly so only the compact `~38px` chapter bar with a search-jump button stays sticky at `top: 0`.
-- **Unified External Links, Plain-Language Copy & Stale-Cache Recovery**: Every plugin name and `@owner` across workbench, peer list, track cards, newcomers, creator leaderboard, modal, and full explorer opens GitHub/npm directly via `↗` (while row clicks inspect in-app via `→`). Plain-language copy replaces internal jargon (`Pro 已复核`, `同窗`, `CR1`, `Gini`), a compact orientation strip highlights the benchmark-plus-Agent value upfront, and `404` / snapshot-mismatch loads auto-recover once before showing an explicit reload card.
-- **Localized Categories, Auto-Verify Trends & Neutral Footer Toolkit**: Chinese/English labels for all 23 directory categories, clean dropdown close on search selection, visible inline button + quiet HTTP/HTTPS auto-verify for uncached daily curves, accurate peer expand counts, correlation-honest leader headlines, and a single isolated `站长开源工具 · MIT` card in `#site-footer`.
+- **V18 · 为什么名次变了**　按完整 npm 包名对齐两期榜单，分开展示全榜、同批和样本进出造成的变化。首次收录、以前收录但本期才可比、恢复可比和身份待核各有口径。变化总数独立于示例名单。
+- **V19 · 这个方向还有机会吗**　同时读全组和达标组的前三份额。切换镜像 ≥500 或 npm ≥3,000，收录年龄、达标数、分母和例子随之变化。近两周只有在 npm 逐日记录完整时才比较。发版与异常日期可供排查，因果关系仍需额外证据。
+- **V20 · 谁还在维护**　同账号同 npm 包对比版本，按月跟踪首次观察后的再发布，拆分两个来源达到半数请求所需账号数。按实际抓到的宿主版本分别检查声明。符合声明的替代包仍需运行实测。空白期不补零。
+- **刷新状态**　下载截止日期使用 UTC。按上海日历，快照满两天、目录或下载截止日满四天就提示延迟。赛道分析暂缺时保留原始统计和上一次完整快照入口。离线版同样会按打开日期判断延迟。
+
+### Static Agent API
+
+The public website and standalone HTML use the same data. For a single package open `/v1/plugin/{npm}.json`, including the scope. The API also exposes `/v1/baseline.json`, `/v1/catalog.json.gz`, `/v1/track/{id}.json` and `/v1/ecosystem.json`. All URLs are relative to the dashboard root. Existing v1 fields remain available.
+
+- [Refresh status](https://oxmumu3.github.io/dsh-ecosystem-observatory/v1/status.json) reports `pending`, missing stages, `last_complete` and `stale_from`. Compare the Shanghai calendar date to `stale_from` at read time. The API's `stale` flag reflects build time only.
+- Read `track_review` before interpreting a missing classification, `downloads.weekly` and `downloads.verification` for measurement windows, and the two `lenses` in each track for denominators. Download totals include automated requests.
+- For version checks read `compatibility.hosts` by exact target. A release marked alpha may be newer than the non-experimental target. Runtime verification is unknown unless evidence exists. See `creators.repeat_publishers` and `concentration.half_by_owner` for coverage and attribution.
 
 ## Measurement
 
@@ -48,7 +50,7 @@ The reading experience is offline. Updating model judgments sends public documen
 - `npm run research:refresh` fetches documents, runs the four paid steps, and exports new research data. `npm run research` exports from a complete local archive and cache without making network requests. Run `npm run build` followed by `npm run validate` before sharing.
 - `classify:flash` processes full public descriptions and available README text. Equivalent normalized inputs share one result. Cache keys include the task definitions, instructions, model aliases, and document content. A registry counter update alone does not invalidate a classification. Changes in head rank may promote an item to Pro. Bump the policy version for a new model release behind a stable alias.
 - `classify:pro` independently reads the 300 highest npm observations including ties, priority task and channel matches, low-confidence or missing evidence, and selected relevant descriptions. `classify:audit` reviews this same pool against delegation and follow-up requirements. `classify:facts` checks work-assistant and phone capabilities separately for any potential personal, remote, or mobile match across passes. No reviewer receives previous labels, rankings, or browser edits in its prompt. Each pair of evidence references is verified against actual source lines. This checks the existence of the text, not the correctness of its interpretation.
-- The public compressed cache stores only structured decisions. A provider-declined document is set aside and the public description is evaluated separately. Missing model results prevent publish. Budget accounting estimates from API token usage and published CNY rates, with reservations for outstanding requests. The private ledger is per snapshot and policy within the same local environment. A new CI runner starts a fresh ledger. For a rate change check [provider pricing](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) and adjust the estimator in `scripts/batch.mjs`.
+- The public compressed cache stores only structured decisions. A provider-declined document is set aside and the public description is evaluated separately. By default, `node scripts/research.mjs` rejects incomplete analysis. The refresh job uses `--publish-reviewed` to withhold every preliminary label, explanation and citation until its required stages pass. The directory can refresh independently. Accounted pending rows must pass exact validation. The job retries missing stages from content-addressed checkpoints. Budget accounting estimates from API token usage and published CNY rates, with reservations for outstanding requests. The private ledger is per snapshot and policy within the same local environment. A new CI runner starts a fresh ledger. For a rate change check [provider pricing](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) and adjust the estimator in `scripts/batch.mjs`.
 - If interrupted, rerun the same phase. Successful results checkpoint into the ignored local cache. A fresh clone can reuse the committed decision cache. Credentials, response IDs, billing logs, and full third-party documents stay outside Git.
 
 ## Outputs
@@ -67,9 +69,14 @@ The reading experience is offline. Updating model judgments sends public documen
 ## Public Content & Automation Readiness
 
 - `scripts/validate.mjs` enforces `assertPublicText()` and `assertCleanBranding()` across generated datasets, reports, HTML builds, and docs to prevent accidental leakage of local paths or private metadata.
-- `.github/workflows/daily-observatory.yml` refreshes snapshots twice daily during off-peak hours (`07:30` & `21:30 CST`, guarded by `assertOffPeak()`), runs validation and tests, updates `docs/og-card.png`, and deploys `docs/` to GitHub Pages.
+- `.github/workflows/daily-observatory.yml` schedules two off-peak refreshes per day (`04:15` & `20:15 CST`, guarded by `assertOffPeak()`), runs validation and tests, updates `docs/og-card.png`, and deploys `docs/` to GitHub Pages.
+
+- Source-only pushes run a credential-free rebuild on Node 22. Publish with the scheduled or manually dispatched refresh on main. A direct update of the public HTML also triggers checked deployment. Failed structural checks, builds or tests block publication. Model budget is capped by the existing per-run estimate. Cache recovery is best effort.
+- `data/rank-history/` retains 21 observed ranking dates. `data/continuity-history.json.gz` records observed package and version changes. A missed refresh cannot be reconstructed as a day of zero activity.
 
 ## Acknowledgments & Design Inspiration
+
+For V18–V20 we studied [DSH Plugin Atlas](https://github.com/vicfei/dsh-plugin-atlas), [DSH Plugin Radar](https://github.com/AdamPlatin123/dsh-plugin-radar), [npmcharts](https://github.com/cheapsteak/npmcharts.com), [DevStats](https://github.com/cncf/devstats), [OpenDigger](https://github.com/X-lab2017/open-digger), [uPlot](https://github.com/leeoniya/uPlot) and [OSSInsight](https://github.com/pingcap/ossinsight) for handling gaps, evidence, time alignment and account-level aggregation. Independent implementation with no upstream source copied. 零源码复制，独立洁净室实现。
 
 The dashboard draws on Edward Tufte’s data-ink principles, the Financial Times Visual Vocabulary, the single-page clarity of Plausible and Umami, Observable Framework’s approach to interactive charts, and the architectural precision of Vercel Geist, Linear, and Tremor. This is a clean-room implementation. No upstream source code was copied.
 

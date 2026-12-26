@@ -28,16 +28,20 @@ async function main() {
     if (!skipCollect) await runStep('verify-packages', 'scripts/verify-packages.mjs');
   }
   if (!skipCollect) {
-    await runStep('public-documents', 'scripts/track-docs.mjs');
-    await runStep('flash', 'scripts/batch.mjs', 'flash');
-    await runStep('pro', 'scripts/batch.mjs', 'pro');
-    await runStep('evidence-audit', 'scripts/batch.mjs', 'audit');
-    await runStep('feature-check', 'scripts/batch.mjs', 'facts');
+    await runStep('public-documents', 'scripts/track-docs.mjs').catch(() => console.warn('Some documents unavailable'));
+    try {
+      await runStep('flash', 'scripts/batch.mjs', 'flash', '--checkpoint');
+      await runStep('pro', 'scripts/batch.mjs', 'pro', '--checkpoint');
+      await runStep('evidence-audit', 'scripts/batch.mjs', 'audit', '--checkpoint');
+      await runStep('feature-check', 'scripts/batch.mjs', 'facts', '--checkpoint');
+    } catch { console.warn('Classification stopped. Only completed decisions will be published.'); }
   }
-  await runStep('research', 'scripts/research.mjs');
+  await runStep('research', 'scripts/research.mjs', '--publish-reviewed');
   if (researchOnly) return;
+  await runStep('ranks', 'scripts/snapshot-ranks.mjs');
   await runStep('report', 'scripts/render-report.mjs');
   await runStep('build', 'scripts/build-dashboard.mjs');
+  await runStep('api', 'scripts/build-agent-api.mjs');
   await runStep('validate', 'scripts/validate.mjs');
 }
 

@@ -1,0 +1,99 @@
+/* Weekly records and the two concentration denominators use the site's theme tokens. */
+.week19, .cohort19 {
+  margin-top: 10px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.week19 summary, .cohort19 summary {
+  cursor: pointer;
+  padding: 6px 0;
+  color: var(--signal-blue);
+  font-weight: 600;
+}
+.week19 p, .week19 .row { margin-top: 8px; }
+.week19 .row { gap: 8px 18px; }
+.week19 a { color: var(--signal-blue); }
+.week19 table {
+  table-layout: fixed;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.week19 th, .week19 td { position: static; padding: 7px; white-space: normal; line-height: 1.45; }
+.week19 th:first-child { width: 14%; text-align: left; }
+.week19 th:last-child { width: 20%; }
+.week19 th[scope="row"] { background: inherit; color: var(--ink-2); }
+.week19 td span, .week19 td small { font-size: 11.5px; color: var(--muted); }
+.week19 td b { display: inline-block; min-width: 5em; font-weight: 600; color: var(--ink); }
+.week19 .driver19 { background: var(--tint-blue); color: var(--signal-blue); font-weight: 600; }
+.week19 .driver19 b, .week19 .driver19 th { color: var(--signal-blue); }
+.week19 td small { display: block; }
+.line19.tk-row16 {
+  grid-template-columns: 24px minmax(135px, 1.55fr) minmax(145px, 1.2fr)
+    minmax(122px, 1fr) minmax(95px, .85fr) minmax(105px, .9fr) 16px;
+  gap: 10px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  line-height: 1.45;
+}
+.line19 > span { min-width: 0; overflow-wrap: anywhere; }
+.line19 > span:nth-child(n+3) { text-align: right; }
+.line19 b { font-weight: 600; color: var(--ink); }
+.line19 small { display: none; }
+.line19 .count19 > span { display: inline-block; min-width: 4.6em; color: var(--signal-blue); font-weight: 600; }
+.line19 .age19 em { font-size: 11px; font-style: normal; color: var(--signal-amber); }
+.line19 .arrow19 { color: var(--signal-blue); font-size: 17px; }
+.tk-card16 .tk-note16 { line-height: 1.55; color: var(--ink-2); }
+.tk-card16 .tk-chk16 { white-space: normal; }
+.tk-card16 .tk-ctl16 > .row { min-width: 0; }
+.tk-card16 .hook-card16 { min-width: 0; overflow-wrap: anywhere; }
+.tk-card16 .hook-card16 .num { font-size: 12px; color: var(--ink-2); }
+.cross19 { font-size: 12.5px; line-height: 1.55; color: var(--ink-2); margin-bottom: 10px; }
+.cohort19 > div { max-height: 280px; overflow: auto; }
+.cohort19 > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px 16px;
+  padding: 7px 0;
+  border-bottom: var(--rule-soft);
+  font-variant-numeric: tabular-nums;
+}
+.cohort19 button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+@media (max-width: 860px) {
+  .line19.tk-row16 {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "nm nm nm nm" "ct age all met";
+    gap: 8px;
+    position: relative;
+  }
+  .line19 .tk-nm16 { padding-inline: 23px; }
+  .line19 .tk-ix16, .line19 .arrow19 { grid-area: auto; position: absolute; top: 11px; }
+  .line19 .tk-ix16 { left: 12px; }
+  .line19 .arrow19 { right: 14px; line-height: 1; }
+  .line19 .count19 { grid-area: ct; }
+  .line19 .age19 { grid-area: age; }
+  .line19 .all19 { grid-area: all; }
+  .line19 .met19 { grid-area: met; }
+  .line19 .count19 > span { min-width: 0; }
+  .line19 > span:nth-child(n+3) { text-align: left; }
+  .line19 small { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 2px; }
+}
+@media (max-width: 590px) {
+  .line19.tk-row16 {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas: "nm nm" "ct age" "all met";
+  }
+  .tk-card16 .seg { width: 100%; }
+  .tk-card16 .seg button { min-height: 34px; padding-inline: 5px; white-space: normal; }
+  .tk-card16 .tk-ctl16 > .row { width: 100%; }
+  .week19 th, .week19 td { padding: 6px 3px; font-size: 12px; }
+  .week19 td b { min-width: 0; display: block; }
+  .week19 td small, .week19 td span { font-size: 11px; }
+}

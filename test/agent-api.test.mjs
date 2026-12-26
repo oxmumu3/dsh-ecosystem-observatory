@@ -57,7 +57,7 @@ test('computeSnapshotDiff computes exact rank, track lead, new entrant, 7d delta
   const universe = makeUniverse(items);
   const leader = universe.find((p) => p.npm === 'pkg-leader');
   const series = [
-    ...Array.from({ length: 7 }, (_, i) => ({ date: `2026-12-0${i + 6}`, n: 100, versions: i < 2 ? 1 : 0 })),
+    ...Array.from({ length: 7 }, (_, i) => ({ date: `2026-12-${String(i + 6).padStart(2, '0')}`, n: 100, versions: i < 2 ? 1 : 0 })),
     ...Array.from({ length: 7 }, (_, i) => ({ date: `2026-12-${String(i + 13).padStart(2, '0')}`, n: 50, versions: i === 6 ? 1 : 0 })),
   ];
   const diff = computeSnapshotDiff(leader, {
@@ -147,7 +147,17 @@ test('generated /v1 static Agent API files satisfy schema, invariant, and leak c
   assert.ok(eco.compatibility?.all_installable?.total >= 5000);
   assert.ok(eco.security?.groups && typeof eco.security.groups === 'object');
   assert.ok(Array.isArray(eco.supply?.categories) && eco.supply.categories.length >= 15);
-  assert.ok(Array.isArray(eco.supply?.tracks) && eco.supply.tracks.length >= 40);
+  const delivery=JSON.parse(await readFile(join(PROJECT_ROOT,'docs/v1/status.json'),'utf8'));
+  assert.equal(delivery.reviewed+delivery.pending,eco.funnel.community_total);
+  assert.equal(delivery.snapshot_date,base.snapshot);
+  assert.equal(delivery.mode,delivery.pending?'partial':'complete');
+  assert.equal(delivery.pending,base.delivery.pending);
+  assert.equal(eco.delivery.download_end,base.delivery.download_end);
+  assert.ok(Array.isArray(eco.supply?.tracks));
+  // Include exactly the observed primary tasks, even when documents are unavailable.
+  assert.deepEqual(Object.fromEntries(eco.supply.tracks.map(t=>[t.id,t.n])),
+    Object.fromEntries(base.tracks.filter(t=>t.plugins>0).map(t=>[t.id,t.plugins])));
+  if(!delivery.pending) assert.ok(eco.supply.tracks.length >= 40);
   assert.ok(eco.concentration?.dlNpm?.gini > 0.5 && eco.concentration.dlNpm.lorenz.length >= 25);
   assert.ok(eco.concentration?.dlMirror?.gini > 0.5 && eco.concentration.dlMirror.lorenz.length >= 25);
   assert.ok(Array.isArray(eco.creators?.top_by_downloads) && eco.creators.top_by_downloads.length >= 10);

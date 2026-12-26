@@ -15,15 +15,16 @@ async function comparisonPacks(meta) {
       coord.rows.length !== research.extra.length) {
     throw new Error('Report requires matching dashboard indexes. Run npm run research after analysis.');
   }
-  return makeUniverse(coord.rows.map(([name, , pkg, category, , dlMirror, dlRaw], i) => {
+  const packs = makeUniverse(coord.rows.map(([name, , pkg, category, , dlMirror, dlRaw], i) => {
     const [dlNpm, status] = research.extra[i];
     const npm = pkg === '=' ? name : pkg;
     if (status === 'ok' && (!npm || dlRaw !== dlNpm + dlMirror)) throw new Error(`Invalid report row ${i}`);
     return {npmLower: npm?.toLowerCase(), cat: coord.cats[category], dlNpm, dlMirror, dlRaw, status};
   }));
+  return {packs,counts:research.counts,review:research.review};
 }
 
-function buildMarkdown(d, packs) {
+function buildMarkdown(d, {packs,counts,review}) {
   const {funnel: f, security: sec, daily_diff: diff, meta} = d;
   const dw = meta.downloads_window;
   const stars = d.stars.unique_repos;
@@ -48,6 +49,8 @@ function buildMarkdown(d, packs) {
     `# DSH 插件生态日报 · ${meta.snapshot_date}`,
     '',
     `> 本站独立整理社区目录 \`awesome-dsh-plugin.com\`、npm 与 GitHub 公开数据。目录快照为 ${meta.snapshot_date}，下载统计覆盖 **${dw.start} 至 ${dw.end}**，共 ${dw.days} 天。`,
+    '',
+    counts.pending ? `> 赛道分析尚有 ${fmtNum(counts.pending)} 条待核，未纳入赛道。上次完整分析为 ${review?.last_complete || '未知'}。下载榜仍按同窗完整数据计算。` : `> ${fmtNum(counts.total)} 条目录记录均完成赛道分析。未能确定用途的条目不强行归类。`,
     '',
     '## 下载量怎么比',
     '',
@@ -85,7 +88,7 @@ function buildMarkdown(d, packs) {
     '## 版本声明与作者变化',
     '',
     `- 市场索引的 ${fmtNum(compat.total)} 条记录中，\`engines.dsh\` 明示 \`0.3.x\` 的有 ${fmtNum(compat.explicit_03x)} 条，旧版开放区间 ${fmtNum(compat.open_legacy)} 条，上限低于 0.3 的 ${fmtNum(compat.capped_below_03)} 条，未声明 ${fmtNum(compat.undeclared)} 条，其他或无法解析 ${fmtNum(compat.other_or_unparsed)} 条。实际兼容性仍需在对应宿主上验证。`,
-    `- 从 ${coh.baseline_date} 到 ${coh.current_date}，基期 ${fmtNum(coh.oct22_owners_total)} 个作者账号中，${fmtPct(coh.still_present_pct)} 仍在目录，${fmtNum(coh.shipped_new_plugin_owners)} 个有新增插件，${fmtNum(coh.bumped_version_owners)} 个有旧包版本变化。两类变化可重叠。`,
+    `- 从 ${coh.baseline_date} 到 ${coh.current_date}，基期 ${fmtNum(coh.oct22_owners_total)} 个作者账号中，${fmtPct(coh.still_present_pct)} 仍在目录，${fmtNum(coh.shipped_new_plugin_owners)} 个有条目净增，${coh.comparable_version_owners == null ? '' : '版本可比较的 '+fmtNum(coh.comparable_version_owners)+' 个账号中，'}${fmtNum(coh.bumped_version_owners)} 个有旧包版本变化。两类变化可重叠。`,
     '',
     '## 声明能力与待复核信号',
     '',

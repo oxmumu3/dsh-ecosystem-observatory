@@ -1,4 +1,6 @@
 // Project privately cached decisions to a deterministic public, offline build.
+import { execFileSync } from 'node:child_process';
+import { incompleteStage, withheld } from './lib/review-state.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -8,8 +10,8 @@ import { publicDescription } from './lib/public-description.mjs';
 import { projectFeatures, required } from './lib/features.mjs';
 import { adjudicate } from './lib/focus.mjs';
 import { taxonomy, tasks, policy, snippet, models } from './lib/llm-tracks.mjs';
-import { catalog, cached } from './track-docs.mjs';
-import { readAnswer, selected, permittedInput } from './batch.mjs';
+import { catalog, cached, sha } from './track-docs.mjs';
+import { checkpointDecisions, readAnswer, selected, permittedInput } from './batch.mjs';
 
 const data = join(PROJECT_ROOT, 'data');
 const { plugins, meta } = await catalog();
@@ -20,6 +22,9 @@ if (index.rows.length !== plugins.length || index.latest_date !== meta.snapshot_
 const threshold =
   plugins.map((p) => p.downloadsNpm ?? -1).sort((a, b) => b - a)[Math.min(299, plugins.length - 1)] ?? Infinity;
 const partial = process.argv.includes('--preview');
+const publish = process.argv.includes('--publish-reviewed');
+if (publish && partial) throw Error('Choose a single export mode.');
+const missing = {};
 const counts = { total: plugins.length, classified: 0, flash: 0, pro: 0, readmes: 0, versioned: 0, pending: 0 };
 const titles = new Map([
   ['@oxmumu3/dsh-project-companion', 'DSH Dot · 随身参谋'],
@@ -56,6 +61,15 @@ async function worker() {
     const needsFacts = required(f, pro, audit);
     const facts = needsFacts && readAnswer('facts', packet);
     if (needsFacts && !facts) needPro++;
+    if (publish) {
+      const stage = incompleteStage({ doc, flash:f, selected:f && selected(p,f,threshold,packet), pro, audit, facts });
+      if (stage) {
+        missing[stage] = (missing[stage] || 0) + 1;
+        counts.pending++;
+        extra[i] = [...obs.get(key), profile, withheld(sha('withheld:'+key+':'+packet.id))];
+        continue;
+      }
+    }
     if (f)
       decisions[packet.id] = {
         flash: compact(f),
@@ -114,9 +128,22 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 16 }, worker));
 console.log({ counts, needPro, suppressed, docsMissing });
-if (!partial && (needPro || docsMissing || counts.pending))
+if (!partial && !publish && (needPro || docsMissing || counts.pending))
   throw Error('Analysis incomplete. Resume before export.');
+const review = {mode:counts.pending ? 'partial' : 'complete', missing, last_complete:index.latest_date};
+if (publish && counts.pending) {
+  const prior = JSON.parse(gunzipSync(await readFile(join(data,'research-index.json.gz'))));
+  if (prior.counts.pending === 0) {
+    review.last_complete = prior.date;
+    review.last_complete_revision = execFileSync('git', ['rev-parse','HEAD'],{cwd:PROJECT_ROOT,encoding:'utf8'}).trim();
+  } else {
+    review.last_complete = prior.review?.last_complete || null;
+    review.last_complete_revision = prior.review?.last_complete_revision || null;
+  }
+  console.warn('::warning::Unpublished track decisions '+JSON.stringify(missing));
+}
 const output = {
+  ...(!partial && {review}),
   date: index.latest_date,
   window: meta.downloads_window,
   taxonomy,
@@ -130,6 +157,7 @@ async function write(name, obj) {
   assertPublicText(json, name);
   await atomicWriteBuffer(join(data, name), gzipSync(json, { level: name === 'research-index.json.gz' ? 6 : 9 }));
 }
+if (publish) await checkpointDecisions(counts.pending);
 if (!partial)
   await write('track-cache.json.gz', {
     policy,

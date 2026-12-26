@@ -198,7 +198,7 @@ export function renderMacro({
     const col = (text, v, cls = '') => `<span class="mx-value ${cls}"><small>${text}</small>${v}</span>`;
     const top3 = tr('前三占比', 'Top 3 share'),
       mean = tr('单包均值', 'Mean');
-    const colLabel = isTask ? tr('AI 真实任务赛道', 'Task track') : tr('目录类目', 'Category');
+    const colLabel = isTask ? tr('主任务', 'Task track') : tr('目录类目', 'Category');
     return `<div class="mx-cat-grid mx-labels"><span>${colLabel}</span><span>${headings.n}</span><span>${headings.value}</span>
       <span class="mx-key">${tr('下载占比 / 包数占比', 'Download / package share')}</span><span>${headings.median}</span><span>${top3}</span><span>${mean}</span><span>${headings.tail}</span></div>
       ${shown
@@ -219,11 +219,13 @@ export function renderMacro({
       taskGroups.length >= 2
         ? `<div class="seg mx-dim-seg15" id="mx-dim-seg" role="group" aria-label="${tr('供需分组维度', 'Grouping dimension')}">
             <button type="button" data-mx-dim="cat" aria-pressed="${activeDim === 'cat'}" class="${activeDim === 'cat' ? 'active' : ''}">${tr('目录类目', 'Categories')}</button>
-            <button type="button" data-mx-dim="task" aria-pressed="${activeDim === 'task'}" class="${activeDim === 'task' ? 'active' : ''}">${tr('AI 真实任务赛道', 'Task tracks')}</button>
+            <button type="button" data-mx-dim="task" aria-pressed="${activeDim === 'task'}" class="${activeDim === 'task' ? 'active' : ''}">${tr('主任务', 'Task tracks')}</button>
           </div>`
         : '';
     return `<section class="card panel" id="supply">
-      <div class="head"><div><h2>${tr('目录类目与供需明细', 'Category supply vs. demand')}</h2>${meta}${active ? `<p class="mx-anchor"><b>${esc(titleOf(active))}</b> <span>${tr('在本次快照中计入', 'contributes')} <strong>${fmt(active[metric])}</strong> ${tr('次下载', 'downloads')}</span></p>` : ''}</div>${sourceSwitcher()}</div>
+      <div class="head"><div><h2>${tr('各组包数与下载分布', 'Package and request distributions')}</h2>${meta}${active ? `<p class="mx-anchor"><b>${esc(titleOf(active))}</b> <span>${tr('在本次快照中计入', 'contributes')} <strong>${fmt(active[metric])}</strong> ${tr('次下载', 'downloads')}</span></p>` : ''}</div>${sourceSwitcher()}</div>
+      <p class="mx-note">${tr(`两列占比都以全榜 ${fmt(count)} 款的对应总量为分母。主任务表包含 ${fmt(taskGroups.reduce((s, g) => s + g.n, 0))} 款已归类插件。`,
+      `Shares use all ${fmt(count)} ranked packages. The primary-task table includes ${fmt(taskGroups.reduce((s, g) => s + g.n, 0))} classified packages.`)}</p>
       <div class="mx-toolbar"><div class="row">${dimSeg}<span class="mx-legend"><span class="mx-dl">${tr('下载占比', 'Download share')}</span><span class="mx-pkg">${tr('包数占比', 'Package share')}</span></span></div>
         <label>${tr('排序', 'Sort')} <select id="mx-cat-sort">${options(Object.entries(headings), state.sort || 'value')}</select></label>
       </div>
@@ -300,8 +302,7 @@ export function renderMacro({
       ${rankedOwners.length > 6 ? `<button type="button" data-mx-action="authors" class="mx-more" aria-expanded="${!!state.moreAuthors}">${state.moreAuthors ? tr('收起 ↑', 'Show fewer ↑') : tr(`查看前 ${Math.min(15, rankedOwners.length)} 位 ↓`, `Top ${Math.min(15, rankedOwners.length)} ↓`)}</button>` : ''}`;
   }
   function authorPanel() {
-    const c = creators?.cohort_retention;
-    return `<div id="creators"><div class="head"><h2>${tr('头部创作者与打法画像', 'Creator rankings & archetypes')}</h2>
+    return `<div id="creators"><div class="head"><h2>${tr('作者账号与作品分布', 'Accounts and packages')}</h2>
       <label>${tr('按', 'By')} <select id="mx-owner-sort">${options(
         [
           ['value', headings.value],
@@ -310,14 +311,8 @@ export function renderMacro({
         state.authors || 'value',
       )}</select></label></div>
       <div class="mx-context"><strong>${label}</strong>${period}<span>${tr(`${fmt(owners.length)} 个作者账号`, `${fmt(owners.length)} owner accounts`)}</span></div>
-      <p class="mx-note">${tr('点任意作者打开组合档案：看他是「单爆旗舰」还是「矩阵连发」、更新频率与 0.3.x 跟进率。', 'Click any creator to inspect their portfolio archetype (flagship vs. serial shipper), update cadence, and 0.3.x readiness.')}</p>
+      <p class="mx-note">${tr('点作者可看各包的下载分布、近 14 天发版数量与版本声明。', 'Select an account for its package breakdown, releases in the last 14 days and version ranges.')}</p>
       <div id="mx-owner-rows">${authorRows()}</div>
-      ${
-        c?.oct22_owners_total
-          ? `<details><summary><b>${tr('全目录作者留存', 'Catalog owner retention')}</b><small>${esc(c.baseline_date)} – ${esc(c.current_date)}</small></summary>
-        <p class="mx-note">${tr(`这个观察使用整个目录。原有 ${fmt(c.oct22_owners_total)} 个账号中，${fmt(c.still_present_owners)} 个仍在目录，${fmt(c.active_retained_owners)} 个新增了插件或更新了版本，与下载口径无关。`, `Of ${fmt(c.oct22_owners_total)} original catalog accounts, ${fmt(c.still_present_owners)} remained and ${fmt(c.active_retained_owners)} added a plugin or updated one. This uses the whole catalog independently of downloads.`)}</p></details>`
-          : ''
-      }
     </div>`;
   }
   const pageSize = 10;

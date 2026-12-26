@@ -355,3 +355,19 @@ test('a targeted feature check restores a crowded-out channel and rejects stale 
   delete ai.phoneProof;
   assert.throws(() => run(cache), /proof/);
 });
+
+import { withheld } from '../scripts/lib/review-state.mjs';
+test('partial refresh requires an exact stage breakdown and cannot leak preliminary classification', () => {
+  const f = mock();
+  f.research.extra[0][4]=withheld(f.ai.id);
+  Object.assign(f.counts,{classified:0,flash:0,pro:0,pending:1,readmes:0,versioned:0});
+  f.research.review={mode:'partial',missing:{audit:1},last_complete:'2026-12-18',last_complete_revision:'a'.repeat(40)};
+  assert.deepEqual(f.run(),f.counts);
+  for(const missing of [{},{audit:2},{audit:-1,pro:2},{bad:1}]){
+    f.research.review.missing=missing;
+    assert.throws(f.run,/pending/);
+  }
+  f.research.review.missing={audit:1};
+  f.research.extra[0][4].reason='preliminary';
+  assert.throws(f.run,/withheld/);
+});

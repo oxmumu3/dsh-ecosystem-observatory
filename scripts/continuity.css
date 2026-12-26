@@ -1,0 +1,22 @@
+.e20 { display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.e20-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.e20-box { padding: 16px 18px; min-width: 0; display: grid; gap: 6px; }
+.e20-box h3, .e20 h4 { margin: 0; font-size: 14px; color: var(--ink); line-height: 1.5; }
+.e20-box > strong { font-size: clamp(20px, 2.15vw, 27px); color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.e20-box > strong span { color: var(--muted); }
+.e20 p { margin: 0 0 6px; font-size: 13px; line-height: 1.6; }
+.e20 summary { display: flex; cursor: pointer; padding: 9px 0; color: var(--signal-blue); font-weight: 550; line-height: 1.5; }
+.e20 details { min-width: 0; border-top: var(--rule-soft); }
+.e20 .e20-grid { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 10px; color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.e20 .e20-grid th, .e20 .e20-grid td { text-align: right; font-weight: 500; white-space: normal; overflow-wrap: anywhere; vertical-align: top; padding: 7px 3px; border-bottom: var(--rule-soft); }
+.e20 .e20-grid th { position: static; background: transparent; }
+.e20 .e20-grid th:first-child { width: 41%; text-align: left; }
+.e20 .e20-grid thead th { font-weight: 650; color: var(--ink); }
+.e20 .e20-task th:first-child { width: 30%; }
+.e20 .e20-task th:nth-child(2) { width: 18%; }
+.e20 .e20-task button { color: var(--signal-blue); font: inherit; background: none; text-align: right; border: 0; padding: 2px 0; cursor: pointer; overflow-wrap: anywhere; width: 100%; min-height: 28px; }
+.e20 .e20-task button:hover { text-decoration: underline; }
+.e20 .e20-note { font-size: 12px; color: var(--ink-2); }
+.e20-host { gap: 2px; margin: 12px 0; }
+.e20-host summary b { margin-left: 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 940px) { .e20-columns { grid-template-columns: minmax(0,1fr); } .e20-box { padding: 13px 14px; } }

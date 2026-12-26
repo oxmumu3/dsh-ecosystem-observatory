@@ -6,9 +6,6 @@ on:
     paths:
       - 'docs/**'
       - 'dashboard-standalone.html'
-      - '.github/workflows/daily-observatory.yml'
-      - 'scripts/build-agent-api.mjs'
-      - 'scripts/lib/changes.mjs'
   schedule:
     - cron: '15 20 * * *' # 04:15 CST (off-peak 50% discount, wide queue buffer before 09:00 CST)
     - cron: '15 12 * * *' # 20:15 CST (off-peak 50% discount)
@@ -22,6 +19,8 @@ jobs:
   refresh:
     if: github.event_name != 'push' && github.ref == 'refs/heads/main'
     environment: observatory-inference
+    outputs:
+      revision: ${{ steps.publish.outputs.revision }}
     env:
       DSH_OBS_ARCHIVE_DIR: ${{ github.workspace }}/.local/archive
     runs-on: ubuntu-latest
@@ -64,6 +63,8 @@ jobs:
 
       - name: Fetch new or changed documents
         id: documents
+        continue-on-error: true
+        timeout-minutes: 12
         run: npm run docs:fetch
 
       - name: Save public documents even after interrupted collection
@@ -83,19 +84,22 @@ jobs:
 
       - name: Classify changes and review priority candidates
         id: classify
+        continue-on-error: true
+        timeout-minutes: 25
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           OBS_MAX_CNY: '10'
           OBS_CONCURRENCY: '12'
         run: |
-          node scripts/batch.mjs flash
-          node scripts/batch.mjs pro
-          node scripts/batch.mjs audit
-          node scripts/batch.mjs facts
+          node scripts/batch.mjs flash --checkpoint
+          node scripts/batch.mjs pro --checkpoint
+          node scripts/batch.mjs audit --checkpoint
+          node scripts/batch.mjs facts --checkpoint
 
       - name: Build and verify before updating the website
         run: |
-          node scripts/research.mjs
+          node scripts/research.mjs --publish-reviewed
+          node scripts/snapshot-ranks.mjs
           npm run report
           npm run build
           npm run build:api
@@ -110,19 +114,27 @@ jobs:
           key: dsh-obs-raw-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Commit updated public snapshots and dashboard
+        id: publish
         run: |
           git config user.name "牛村木木山"
           git config user.email "157776623+oxmumu3@users.noreply.github.com"
           git add data/ reports/ docs/ dashboard-standalone.html
           if git diff --cached --quiet; then
             echo "No data changes to commit."
-            exit 0
+          else
+            git commit -m "data: refresh observatory snapshot $(TZ=Asia/Shanghai date +%Y-%m-%d)"
+            git push origin main
           fi
-          git commit -m "data: refresh observatory snapshot $(TZ=Asia/Shanghai date +%Y-%m-%d)"
-          git push origin main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          node --input-type=module <<'JS'
+          import {readFileSync,rmSync,appendFileSync} from 'node:fs';
+          const x=JSON.parse(readFileSync('docs/v1/status.json'));
+          if(!x.pending) rmSync('.local/v11/answers/previous.json.gz',{force:true});
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Downloads through ${x.download_end} UTC, ${x.reviewed}/${x.total} reviewed, ${x.pending} pending.\n`);
+          JS
 
-      - name: Keep only completed structured decisions on failure
-        if: failure() && (steps.classify.outcome == 'failure' || steps.classify.outcome == 'success')
+      - name: Keep completed structured stages for partial retries
+        if: always() && (steps.classify.outcome == 'failure' || steps.classify.outcome == 'success')
         uses: actions/cache/save@v4
         with:
           path: .local/v11/answers
@@ -142,14 +154,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.refresh.outputs.revision || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Check embedded catalog before publishing
         run: npm run validate
       - name: Build static Agent JSON API (/v1)
-        run: npm run build:api
+        run: |
+          npm run build:api
+          npm test
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
