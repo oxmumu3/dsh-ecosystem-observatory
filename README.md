@@ -71,7 +71,7 @@ The reading experience is offline. Updating model judgments sends public documen
 - `scripts/validate.mjs` enforces `assertPublicText()` and `assertCleanBranding()` across generated datasets, reports, HTML builds, and docs to prevent accidental leakage of local paths or private metadata.
 - `.github/workflows/daily-observatory.yml` schedules two off-peak refreshes per day (`04:15` & `20:15 CST`, guarded by `assertOffPeak()`), runs validation and tests, updates `docs/og-card.png`, and deploys `docs/` to GitHub Pages.
 
-- Source-only pushes run a credential-free rebuild on Node 22. Publish with the scheduled or manually dispatched refresh on main. A direct update of the public HTML also triggers checked deployment. Failed structural checks, builds or tests block publication. Model budget is capped by the existing per-run estimate. Cache recovery is best effort.
+- Source-only pushes run a credential-free rebuild on Node 22. Publish with the scheduled or manually dispatched refresh on main. A direct update of the public HTML also triggers checked deployment. If only Pages delivery needs a retry, select `deploy_only` to validate and republish the committed snapshot without running any inference. Failed structural checks, builds or tests block publication. Model budget is capped by the existing per-run estimate. Cache recovery is best effort.
 - `data/rank-history/` retains 21 observed ranking dates. `data/continuity-history.json.gz` records observed package and version changes. A missed refresh cannot be reconstructed as a day of zero activity.
 
 ## Acknowledgments & Design Inspiration

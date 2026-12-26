@@ -9,7 +9,12 @@ on:
   schedule:
     - cron: '15 20 * * *' # 04:15 CST (off-peak 50% discount, wide queue buffer before 09:00 CST)
     - cron: '15 12 * * *' # 20:15 CST (off-peak 50% discount)
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      deploy_only:
+        description: Validate and publish the committed snapshot without collection or inference
+        type: boolean
+        default: false
 
 concurrency:
   group: observatory-pages
@@ -17,7 +22,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main' && inputs.deploy_only != true
     environment: observatory-inference
     outputs:
       revision: ${{ steps.publish.outputs.revision }}
@@ -146,6 +151,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -167,6 +173,26 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: docs
+      - name: Wait for the Pages archive to appear in the current run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          # Upload finalization can precede visibility to the deployment API.
+          for delay in 3 5 8 13 21 34; do
+            sleep "$delay"
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$NAME" \
+              --jq '[.artifacts[] | select(.expired == false and .size_in_bytes > 0) | .name] | join(",")') || continue
+            if [[ "$found" == "$NAME" ]]; then
+              echo "Pages archive is available."
+              exit 0
+            fi
+          done
+          echo "::error::Pages archive was not visible after upload."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

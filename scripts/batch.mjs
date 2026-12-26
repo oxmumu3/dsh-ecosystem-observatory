@@ -10,7 +10,7 @@ import { catalog, cached, save, folder, sha } from './track-docs.mjs';
 import { input, models, request, decode, priority, policy, snippet, tasks } from './lib/llm-tracks.mjs';
 
 import { validationReason } from './lib/review-state.mjs';
-import { auditPolicy, auditDecode, auditRequest } from './lib/focus.mjs';
+import { auditPolicy, auditDecode, auditRequest, clarifyAuditEvidence } from './lib/focus.mjs';
 import { featurePolicy, featureRequest, featureDecode, required } from './lib/features.mjs';
 const modelFor = (phase) => (['facts', 'audit'].includes(phase) ? models.pro : models[phase]);
 const answers = join(folder, 'answers');
@@ -185,6 +185,7 @@ export async function run(phase) {
   async function call(packet) {
     const diagnostic = join(rejects, phase + '-' + packet.id + '.json');
     const previous = existsSync(diagnostic);
+    let proofRejected = false;
     const body = JSON.stringify(prepare(packet, phase));
     const estimate =
       ((Buffer.byteLength(body) + 2300) * (phase === 'flash' ? 1 : 4.5) * 2) / 1e6 +
@@ -218,6 +219,7 @@ export async function run(phase) {
           '\n有效分类id：' + Object.keys(tasks).join(',') + '。无法匹配时可少选，不要输出不存在的id。';
         if (phase === 'audit') payload.messages[0].content +=
           '\n仅返回一个对象，四个字段 a、ab、c、r 都必填。c 严格为 high、medium 或 low，r 必须是字符串。a 最多三项，多余标签舍弃。若选择 personal，ab 必须是两个均能引用有效原文的整数行号。证据不全则不选 personal，ab 返回空数组。不要引用空行或代码。';
+        if (phase === 'audit' && proofRejected) clarifyAuditEvidence(payload,packet);
         payload.temperature = 0.15 * (1 + attempt);
       }
       if (phase === 'facts' && (previous || attempt)) {
@@ -263,6 +265,7 @@ export async function run(phase) {
               answer = parse(rj.choices[0].message.content, packet);
             } catch (e) {
               error = 'invalid-answer';
+              proofRejected ||= e.message === 'unsupported personal track';
               console.warn('Rejected', phase, packet.id.slice(0,12), validationReason(e), 'attempt', attempt+1);
               await save(diagnostic, {
                 type: e.message.slice(0, 40),

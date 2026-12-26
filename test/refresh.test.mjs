@@ -45,3 +45,20 @@ test('after several partial exports, prior approved ids return only under the sa
   assert.deepEqual(merged.declined,['old']);
   assert.deepEqual(mergeCheckpoints({...prior,policy:'obsolete'},next),next);
 });
+
+test('a personal-task retry asks for evidence first, without inventing a label or weakening validation',async()=>{
+  const {auditRequest,auditDecode,clarifyAuditEvidence}=await import('../scripts/lib/focus.mjs');
+  const packet={content:'[0] 标题\n[1] 学习训练\n[2] 本地提醒',lines:['标题','学习训练','本地提醒']};
+  const payload=auditRequest(packet);
+  const before=JSON.stringify(payload);
+  const invalid=JSON.stringify({a:[['personal',1]],ab:[],c:'low',r:'信息不足'});
+  assert.throws(()=>auditDecode(invalid,packet),/unsupported personal/);
+  clarifyAuditEvidence(payload,packet);
+  assert.notEqual(before,JSON.stringify(payload));
+  assert.match(payload.messages.at(-1).content,/先.*ab/);
+  assert.ok(payload.messages.at(-1).content.includes(packet.content));
+  assert.doesNotMatch(payload.messages.at(-1).content,/信息不足/);
+  assert.throws(()=>auditDecode(invalid,packet),/unsupported personal/);
+  const job=JSON.stringify({ab:[],a:[['education',1]],c:'medium',r:'学习训练'});
+  assert.deepEqual(auditDecode(job,packet).a,[['education',1]]);
+});
