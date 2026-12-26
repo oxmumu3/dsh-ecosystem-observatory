@@ -3,8 +3,8 @@
   "meta": {
     "name": "DSH Ecosystem Observatory",
     "name_zh": "DSH 插件生态日常观测台",
-    "snapshot_date": "2026-12-26",
-    "generated_at": "2026-12-26T21:51:47+08:00",
+    "snapshot_date": "2026-12-27",
+    "generated_at": "2026-12-27T01:38:30+08:00",
     "plugins_updated": "2026-12-25",
     "downloads_window": {
       "start": "2026-11-26",
@@ -33,7 +33,7 @@
     "disclaimer_en": "Independent community observatory · Not affiliated with DeepSeek · 30d rolling downloads (npmmirror low-noise proxy) · Monorepos deduped · Gaps dashed, zero interpolation"
   },
   "funnel": {
-    "github_topic_raw": 42883,
+    "github_topic_raw": 42939,
     "community_total": 17549,
     "has_npm_count": 9195,
     "has_npm_pct": 52.4,
@@ -46,11 +46,27 @@
     "unique_github_repos": 16911,
     "host": {
       "repo": "deepseek-ai/deepseek-harness",
-      "stars": 300585,
-      "forks": 37901,
-      "pushed_at": "2026-12-26T07:13:52Z",
-      "latest_release": "dsh-v0.4.0-alpha.2",
+      "stars": 300664,
+      "forks": 37911,
+      "pushed_at": "2026-12-26T16:13:33Z",
+      "latest_release": "dsh-v0.4.0-rc.1",
       "releases": [
+        {
+          "tag_name": "dsh-v0.4.0-rc.1",
+          "name": "v0.4.0-rc.1",
+          "published_at": "2026-12-26T16:14:27Z",
+          "prerelease": true,
+          "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1",
+          "summary": "[中文](cn-v0.4.0-rc.1) | [English](en-v0.4.0-rc.1) 作为 0.4.0 系列的首个候选版本，本版本汇总了自 v0.3.0-rc.5 以来的主要用户和开发者相关变更。 <h3 id=\"cn-v0.4.0-rc.1\"新增功能</h3 -…"
+        },
+        {
+          "tag_name": "dsh-v0.4.0-alpha.3",
+          "name": "v0.4.0-alpha.3",
+          "published_at": "2026-12-26T16:13:57Z",
+          "prerelease": true,
+          "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.3",
+          "summary": "[中文](cn-v0.4.0-alpha.3) | [English](en-v0.4.0-alpha.3) <h3 id=\"cn-v0.4.0-alpha.3\"体验优化</h3 - 改善长会话界面在输入、加载、切换侧栏时的流畅度。 @imccyu 问题修复 - 修复上下文压缩…"
+        },
         {
           "tag_name": "dsh-v0.4.0-alpha.2",
           "name": "v0.4.0-alpha.2",
@@ -98,22 +114,6 @@
           "prerelease": true,
           "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2",
           "summary": "[中文](cn-v0.3.0-rc.2) | [English](en-v0.3.0-rc.2) <h3 id=\"cn-v0.3.0-rc.2\"新增功能</h3 - 自动电脑操作（Computer Use）功能可在插件页的「内置插件配置」中开启。 @CreatixChu, @T…"
-        },
-        {
-          "tag_name": "dsh-v0.3.0-rc.1",
-          "name": "v0.3.0-rc.1",
-          "published_at": "2026-12-12T12:06:13Z",
-          "prerelease": true,
-          "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.1",
-          "summary": "[中文](cn-v0.3.0-rc.1) | [English](en-v0.3.0-rc.1) 作为 0.3.0 系列的首个候选版本，本版本汇总了自 v0.2.2-rc.5 以来的主要用户和开发者相关变更。 <h3 id=\"cn-v0.3.0-rc.1\"新增功能</h3 -…"
-        },
-        {
-          "tag_name": "dsh-v0.3.0-alpha.1",
-          "name": "v0.3.0-alpha.1",
-          "published_at": "2026-12-11T13:42:33Z",
-          "prerelease": true,
-          "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-alpha.1",
-          "summary": "[中文](cn-v0.3.0-alpha.1) | [English](en-v0.3.0-alpha.1) <h3 id=\"cn-v0.3.0-alpha.1\"新增功能</h3 - 支持导入已登录的 DeepSeek 账号的 DeepSeek 会话，并提供 \"聊天模式\" 对话…"
         }
       ]
     }
@@ -2644,7 +2644,7 @@
           "raw_name": "fnos-dsh#dsh-semi-ui-showcase-plugin",
           "name": "@tnnevol/dsh-semi-ui-showcase",
           "npm": "@tnnevol/dsh-semi-ui-showcase",
-          "compat": "explicit_03x",
+          "compat": "other_or_unparsed",
           "owner": "FNOSP",
           "stars": 141,
           "downloads_mirror": 6031,
@@ -5069,24 +5069,24 @@
     },
     "repeat_publishers": {
       "start": "2026-12-26",
-      "as_of": "2026-12-26",
-      "observation_days": 1,
+      "as_of": "2026-12-27",
+      "observation_days": 2,
       "basis": "First observed npm publication per catalog owner since tracking began (D0). Another observed publication on D8–30. Daily snapshots can miss intervening releases.",
       "months": [
         {
           "month": "2026-12",
           "eligible": 0,
           "repeated": 0,
-          "pending": 39,
+          "pending": 40,
           "incomplete": 0,
           "repeated_pct": null
         }
       ]
     },
     "tenure_cohorts": {
-      "new_30d_owners": 2564,
-      "new_30d_pct": 23.2,
-      "mature_60d_owners": 4715,
+      "new_30d_owners": 2459,
+      "new_30d_pct": 22.2,
+      "mature_60d_owners": 4819,
       "mature_60d_single_pct": 70,
       "aug_cohort_owners": 319,
       "aug_return_after_7d_owners": 101,
@@ -5094,17 +5094,17 @@
     }
   },
   "compatibility": {
-    "target_rc": "dsh-v0.3.0-rc.5",
+    "target_rc": "dsh-v0.4.0-rc.1",
     "hosts": [
       {
         "channel": "rc",
-        "version": "0.3.0-rc.5",
-        "tag": "dsh-v0.3.0-rc.5",
-        "published_at": "2026-12-23T08:32:45Z",
+        "version": "0.4.0-rc.1",
+        "tag": "dsh-v0.4.0-rc.1",
+        "published_at": "2026-12-26T16:14:27Z",
         "now": {
           "total": 9195,
-          "matches": 4722,
-          "excludes": 1412,
+          "matches": 2673,
+          "excludes": 3461,
           "undeclared": 3061,
           "unparsed": 0,
           "missing": 0,
@@ -5116,8 +5116,8 @@
           {
             "date": "2026-12-21",
             "total": 8781,
-            "matches": 3617,
-            "excludes": 713,
+            "matches": 1714,
+            "excludes": 2616,
             "undeclared": 4451,
             "unparsed": 0,
             "missing": 0,
@@ -5126,8 +5126,18 @@
           {
             "date": "2026-12-26",
             "total": 8781,
-            "matches": 4341,
-            "excludes": 1396,
+            "matches": 2481,
+            "excludes": 3256,
+            "undeclared": 2979,
+            "unparsed": 0,
+            "missing": 65,
+            "runtime_passed": null
+          },
+          {
+            "date": "2026-12-27",
+            "total": 8781,
+            "matches": 2481,
+            "excludes": 3256,
             "undeclared": 2979,
             "unparsed": 0,
             "missing": 65,
@@ -5138,9 +5148,9 @@
       },
       {
         "channel": "alpha",
-        "version": "0.4.0-alpha.2",
-        "tag": "dsh-v0.4.0-alpha.2",
-        "published_at": "2026-12-26T07:14:45Z",
+        "version": "0.4.0-alpha.3",
+        "tag": "dsh-v0.4.0-alpha.3",
+        "published_at": "2026-12-26T16:13:57Z",
         "now": {
           "total": 9195,
           "matches": 2672,
@@ -5172,6 +5182,16 @@
             "unparsed": 0,
             "missing": 65,
             "runtime_passed": null
+          },
+          {
+            "date": "2026-12-27",
+            "total": 8781,
+            "matches": 2480,
+            "excludes": 3257,
+            "undeclared": 2979,
+            "unparsed": 0,
+            "missing": 65,
+            "runtime_passed": null
           }
         ],
         "runtime_evidence": "unknown"
@@ -5180,60 +5200,60 @@
     "missing_index": [],
     "all_installable": {
       "total": 9195,
-      "explicit_03x": 2252,
-      "open_legacy": 1858,
-      "capped_below_03": 1762,
+      "explicit_03x": 2216,
+      "open_legacy": 1859,
+      "capped_below_03": 1780,
       "undeclared": 3061,
-      "other_or_unparsed": 262,
+      "other_or_unparsed": 279,
       "pcts": {
-        "explicit_03x": 24.49,
-        "open_legacy": 20.21,
-        "capped_below_03": 19.16,
+        "explicit_03x": 24.1,
+        "open_legacy": 20.22,
+        "capped_below_03": 19.36,
         "undeclared": 33.29,
-        "other_or_unparsed": 2.85
+        "other_or_unparsed": 3.03
       }
     },
     "top_200_mirror": {
       "total": 200,
-      "explicit_03x": 67,
+      "explicit_03x": 64,
       "open_legacy": 64,
-      "capped_below_03": 7,
+      "capped_below_03": 8,
       "undeclared": 61,
-      "other_or_unparsed": 1,
+      "other_or_unparsed": 3,
       "pcts": {
-        "explicit_03x": 33.5,
+        "explicit_03x": 32,
         "open_legacy": 32,
-        "capped_below_03": 3.5,
+        "capped_below_03": 4,
         "undeclared": 30.5,
-        "other_or_unparsed": 0.5
+        "other_or_unparsed": 1.5
       }
     },
     "top_200_raw": {
       "total": 200,
-      "explicit_03x": 64,
+      "explicit_03x": 61,
       "open_legacy": 69,
-      "capped_below_03": 11,
+      "capped_below_03": 13,
       "undeclared": 55,
-      "other_or_unparsed": 1,
+      "other_or_unparsed": 2,
       "pcts": {
-        "explicit_03x": 32,
+        "explicit_03x": 30.5,
         "open_legacy": 34.5,
-        "capped_below_03": 5.5,
+        "capped_below_03": 6.5,
         "undeclared": 27.5,
-        "other_or_unparsed": 0.5
+        "other_or_unparsed": 1
       }
     },
     "freshness": {
-      "h24": 266,
-      "d7": 1996,
-      "d30": 2811,
-      "d60": 2240,
-      "over60": 1882,
+      "h24": 126,
+      "d7": 2102,
+      "d30": 2826,
+      "d60": 2252,
+      "over60": 1889,
       "unknown": 0
     },
     "rc_wave_liveness_all": {
       "anchor_at": "2026-12-12T12:06:13Z",
-      "actual_window_days": 13.6,
+      "actual_window_days": 13.7,
       "total_tracked": 9195,
       "published_within_48h": 567,
       "published_within_48h_pct": 6.17,
@@ -5265,7 +5285,7 @@
       "existing_published_since_anchor_pct": 76.68,
       "new_added_since_anchor": 6
     },
-    "latest_rc_published_at": "2026-12-23T08:32:45Z",
+    "latest_rc_published_at": "2026-12-26T16:14:27Z",
     "top_engine_declarations": [
       [
         ">=0.2.0-rc.2",
@@ -5310,82 +5330,82 @@
     ]
   },
   "capabilities_spectrum": {
-    "entries_with_capabilities": 13675,
-    "scanned_pct": 77.92,
+    "entries_with_capabilities": 3241,
+    "scanned_pct": 18.47,
     "items": [
       {
         "capability": "fs-read",
-        "count": 12040,
-        "pct_of_total": 68.61,
-        "pct_of_scanned": 88.04
+        "count": 2779,
+        "pct_of_total": 15.84,
+        "pct_of_scanned": 85.75
       },
       {
         "capability": "fs-write",
-        "count": 9930,
-        "pct_of_total": 56.58,
-        "pct_of_scanned": 72.61
+        "count": 2175,
+        "pct_of_total": 12.39,
+        "pct_of_scanned": 67.11
       },
       {
         "capability": "env",
-        "count": 9836,
-        "pct_of_total": 56.05,
-        "pct_of_scanned": 71.93
+        "count": 2124,
+        "pct_of_total": 12.1,
+        "pct_of_scanned": 65.54
       },
       {
         "capability": "network",
-        "count": 9825,
-        "pct_of_total": 55.99,
-        "pct_of_scanned": 71.85
+        "count": 2099,
+        "pct_of_total": 11.96,
+        "pct_of_scanned": 64.76
       },
       {
         "capability": "shell",
-        "count": 6245,
-        "pct_of_total": 35.59,
-        "pct_of_scanned": 45.67
+        "count": 1572,
+        "pct_of_total": 8.96,
+        "pct_of_scanned": 48.5
       },
       {
         "capability": "credentials",
-        "count": 1592,
-        "pct_of_total": 9.07,
-        "pct_of_scanned": 11.64
+        "count": 444,
+        "pct_of_total": 2.53,
+        "pct_of_scanned": 13.7
       },
       {
         "capability": "llm",
-        "count": 1542,
-        "pct_of_total": 8.79,
-        "pct_of_scanned": 11.28
+        "count": 337,
+        "pct_of_total": 1.92,
+        "pct_of_scanned": 10.4
       },
       {
         "capability": "dynamic-code",
-        "count": 908,
-        "pct_of_total": 5.17,
-        "pct_of_scanned": 6.64
+        "count": 330,
+        "pct_of_total": 1.88,
+        "pct_of_scanned": 10.18
       },
       {
         "capability": "host-runtime",
-        "count": 641,
-        "pct_of_total": 3.65,
-        "pct_of_scanned": 4.69
+        "count": 289,
+        "pct_of_total": 1.65,
+        "pct_of_scanned": 8.92
       },
       {
         "capability": "subagent",
-        "count": 314,
-        "pct_of_total": 1.79,
-        "pct_of_scanned": 2.3
+        "count": 85,
+        "pct_of_total": 0.48,
+        "pct_of_scanned": 2.62
       }
     ]
   },
   "security": {
-    "raw_flagged_entries": 1790,
-    "denoised_flagged_entries": 1669,
-    "denoised_flagged_pct": 9.51,
-    "excluded_schema_only_entries": 121,
-    "excluded_schema_flag_instances": 150,
+    "raw_flagged_entries": 434,
+    "denoised_flagged_entries": 421,
+    "denoised_flagged_pct": 2.4,
+    "excluded_schema_only_entries": 13,
+    "excluded_schema_flag_instances": 15,
     "groups": {
-      "postinstall": 31,
-      "cloud_metadata_ssrf": 19,
-      "cred_plus_network": 1334,
-      "literal_ip_or_plaintext": 381
+      "postinstall": 22,
+      "cloud_metadata_ssrf": 6,
+      "cred_plus_network": 342,
+      "literal_ip_or_plaintext": 68
     },
     "details": {
       "postinstall": [
@@ -5398,10 +5418,49 @@
           "downloads": 17323,
           "downloads_mirror": 2612,
           "flags": [
-            "runs code at install time (postinstall)",
-            "reads credentials/secrets AND has network access"
+            "runs code at install time (postinstall)"
           ],
           "url": "https://github.com/huaweicloud/huaweicloud-devkit"
+        },
+        {
+          "name": "dsh-subagent-registry",
+          "npm": "@aiwayds/dsh-subagent-registry",
+          "owner": "fan56",
+          "category": "tools",
+          "stars": 15,
+          "downloads": 10543,
+          "downloads_mirror": 1425,
+          "flags": [
+            "runs code at install time (postinstall)"
+          ],
+          "url": "https://github.com/fan56/dsh-subagent-registry"
+        },
+        {
+          "name": "dsh-tui-pi",
+          "npm": "@aiwayds/dsh-tui-pi",
+          "owner": "fan56",
+          "category": "ui",
+          "stars": 20,
+          "downloads": 14506,
+          "downloads_mirror": 1376,
+          "flags": [
+            "runs code at install time (postinstall)"
+          ],
+          "url": "https://github.com/fan56/dsh-tui-pi"
+        },
+        {
+          "name": "GraphFlow",
+          "npm": "@roarpeng/graphflow",
+          "owner": "Roarpeng",
+          "category": "tools",
+          "stars": 34,
+          "downloads": 11462,
+          "downloads_mirror": 1258,
+          "flags": [
+            "runs code at install time (postinstall)",
+            "uses plaintext http:// to graphify.team.internal:8080"
+          ],
+          "url": "https://github.com/Roarpeng/GraphFlow"
         },
         {
           "name": "dsh-vision-proxy",
@@ -5416,6 +5475,19 @@
             "reads credentials/secrets AND has network access"
           ],
           "url": "https://github.com/Flyvhidbwo/dsh-vision-proxy"
+        },
+        {
+          "name": "universal-plugin-hub",
+          "npm": "universal-plugin-hub",
+          "owner": "Ultmebius",
+          "category": "market",
+          "stars": 17,
+          "downloads": 3426,
+          "downloads_mirror": 621,
+          "flags": [
+            "runs code at install time (postinstall)"
+          ],
+          "url": "https://github.com/Ultmebius/universal-plugin-hub"
         },
         {
           "name": "dsh-free-vision",
@@ -5457,6 +5529,19 @@
           "url": "https://github.com/xmutfyh/dsh-plugin-writing-guard"
         },
         {
+          "name": "dsh-QQbot",
+          "npm": "@sunjuntao/dsh-qqbot",
+          "owner": "master1Sun",
+          "category": "tools",
+          "stars": 2,
+          "downloads": 2248,
+          "downloads_mirror": 231,
+          "flags": [
+            "runs code at install time (postinstall)"
+          ],
+          "url": "https://github.com/master1Sun/dsh-QQbot"
+        },
+        {
           "name": "dsh-doctor",
           "npm": "@jorinyang/dsh-doctor",
           "owner": "jorinyang",
@@ -5470,59 +5555,6 @@
           "url": "https://github.com/jorinyang/dsh-doctor"
         },
         {
-          "name": "reminder-dsh",
-          "npm": "@kesike/reminder-dsh",
-          "owner": "KeS1Ke",
-          "category": "notify",
-          "stars": 1,
-          "downloads": 1615,
-          "downloads_mirror": 136,
-          "flags": [
-            "runs code at install time (postinstall)"
-          ],
-          "url": "https://github.com/KeS1Ke/reminder-dsh"
-        },
-        {
-          "name": "dsh-vhcu",
-          "npm": "dsh-vhcu",
-          "owner": "qiaozy-16",
-          "category": "vision",
-          "stars": 2,
-          "downloads": 1475,
-          "downloads_mirror": 111,
-          "flags": [
-            "runs code at install time (postinstall)"
-          ],
-          "url": "https://github.com/qiaozy-16/dsh-vhcu"
-        },
-        {
-          "name": "dsh-delete-archived-session",
-          "npm": "dsh-delete-archived-session",
-          "owner": "Cnily03",
-          "category": "session",
-          "stars": 3,
-          "downloads": 1083,
-          "downloads_mirror": 96,
-          "flags": [
-            "runs code at install time (postinstall)"
-          ],
-          "url": "https://github.com/Cnily03/dsh-delete-archived-session"
-        },
-        {
-          "name": "hermes-dsh-bridge",
-          "npm": "hermes-dsh-bridge",
-          "owner": "Emilia-awa",
-          "category": "tools",
-          "stars": 9,
-          "downloads": 1038,
-          "downloads_mirror": 94,
-          "flags": [
-            "runs code at install time (postinstall)",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/Emilia-awa/hermes-dsh-bridge"
-        },
-        {
           "name": "dsh-harmony",
           "npm": "dsh-harmony",
           "owner": "memorax-ai",
@@ -5534,19 +5566,6 @@
             "runs code at install time (postinstall)"
           ],
           "url": "https://github.com/memorax-ai/dsh-harmony"
-        },
-        {
-          "name": "dsh-im-bubble",
-          "npm": "dsh-im-bubble",
-          "owner": "ZHUBAI0528",
-          "category": "identity",
-          "stars": 0,
-          "downloads": 1242,
-          "downloads_mirror": 82,
-          "flags": [
-            "runs code at install time (postinstall)"
-          ],
-          "url": "https://github.com/ZHUBAI0528/dsh-im-bubble"
         },
         {
           "name": "dsh-browser4",
@@ -5588,32 +5607,6 @@
           "url": "https://github.com/YUEEEEY/dsh-desktop-tools"
         },
         {
-          "name": "dsh-experimental-computer-use-linux-nde-mcp",
-          "npm": "@ashtonsun/dsh-experimental-computer-use-linux-nde-mcp",
-          "owner": "EvilJoker",
-          "category": "dev",
-          "stars": 0,
-          "downloads": 677,
-          "downloads_mirror": 54,
-          "flags": [
-            "runs code at install time (postinstall)"
-          ],
-          "url": "https://github.com/EvilJoker/dsh-experimental-computer-use-linux-nde-mcp"
-        },
-        {
-          "name": "gitnexus-plus",
-          "npm": "dsh-gitnexus-plus",
-          "owner": "Moowningstar",
-          "category": "git",
-          "stars": 2,
-          "downloads": 1100,
-          "downloads_mirror": 51,
-          "flags": [
-            "runs code at install time (postinstall)"
-          ],
-          "url": "https://github.com/Moowningstar/gitnexus-plus"
-        },
-        {
           "name": "dsh-graft-plugin",
           "npm": "dsh-graft-plugin",
           "owner": "adithyanraj03",
@@ -5627,99 +5620,87 @@
           "url": "https://github.com/adithyanraj03/dsh-graft-plugin"
         },
         {
-          "name": "dsh-phone-drop",
-          "npm": "dsh-phone-drop",
-          "owner": "SongZijianlove",
-          "category": "tools",
-          "stars": 0,
-          "downloads": 827,
-          "downloads_mirror": 45,
+          "name": "dsh-outline",
+          "npm": null,
+          "owner": "huangfuren",
+          "category": "docs",
+          "stars": 1,
+          "downloads": 0,
+          "downloads_mirror": 0,
           "flags": [
             "runs code at install time (postinstall)"
           ],
-          "url": "https://github.com/SongZijianlove/dsh-phone-drop"
+          "url": "https://github.com/huangfuren/dsh-outline"
         },
         {
-          "name": "dsh-session-tags",
-          "npm": "dsh-session-tags",
-          "owner": "Cnily03",
-          "category": "session",
-          "stars": 0,
-          "downloads": 879,
-          "downloads_mirror": 37,
+          "name": "SumSec-Skills",
+          "npm": null,
+          "owner": "SummerSec",
+          "category": "skill",
+          "stars": 8,
+          "downloads": 0,
+          "downloads_mirror": 0,
           "flags": [
             "runs code at install time (postinstall)"
           ],
-          "url": "https://github.com/Cnily03/dsh-session-tags"
+          "url": "https://github.com/SummerSec/SumSec-Skills"
+        },
+        {
+          "name": "dsh-frontier-repro",
+          "npm": null,
+          "owner": "JimChen-g",
+          "category": "workflow",
+          "stars": 1,
+          "downloads": 0,
+          "downloads_mirror": 0,
+          "flags": [
+            "runs code at install time (postinstall)",
+            "reads credentials/secrets AND has network access"
+          ],
+          "url": "https://github.com/JimChen-g/dsh-frontier-repro"
+        },
+        {
+          "name": "dsh-teams-x",
+          "npm": null,
+          "owner": "Mlte0907",
+          "category": "workflow",
+          "stars": 3,
+          "downloads": 0,
+          "downloads_mirror": 0,
+          "flags": [
+            "runs code at install time (postinstall)"
+          ],
+          "url": "https://github.com/Mlte0907/dsh-teams-x"
         }
       ],
       "cloud_metadata_ssrf": [
         {
-          "name": "dsh-mcp-connector",
-          "npm": "dsh-mcp-connector",
-          "owner": "duhu2000",
+          "name": "dsh-tiddlywiki",
+          "npm": "dsh-tiddlywiki",
+          "owner": "bbqisbbq",
+          "category": "memory",
+          "stars": 9,
+          "downloads": 7787,
+          "downloads_mirror": 898,
+          "flags": [
+            "uses plaintext http:// to 93.184.216.34",
+            "uses literal IP 169.254.169.254 for network access"
+          ],
+          "url": "https://github.com/bbqisbbq/dsh-tiddlywiki"
+        },
+        {
+          "name": "dsh-literature",
+          "npm": "@a9i5k4/dsh-literature",
+          "owner": "Aik358",
           "category": "tools",
-          "stars": 171,
-          "downloads": 366888,
-          "downloads_mirror": 121214,
+          "stars": 8,
+          "downloads": 2160,
+          "downloads_mirror": 255,
           "flags": [
+            "uses plaintext http:// to www.xfa.org",
             "uses literal IP 169.254.169.254 for network access"
           ],
-          "url": "https://github.com/duhu2000/dsh-mcp-connector"
-        },
-        {
-          "name": "dsh-image-gen",
-          "npm": "@goodandready/dsh-image-gen",
-          "owner": "GooDAnDReaDY",
-          "category": "tools",
-          "stars": 18,
-          "downloads": 10532,
-          "downloads_mirror": 1427,
-          "flags": [
-            "reads credentials/secrets AND has network access",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/GooDAnDReaDY/dsh-image-gen"
-        },
-        {
-          "name": "local-browser-mcp",
-          "npm": "local-browser-mcp",
-          "owner": "yangdw2024",
-          "category": "browser",
-          "stars": 2,
-          "downloads": 7976,
-          "downloads_mirror": 734,
-          "flags": [
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/yangdw2024/local-browser-mcp"
-        },
-        {
-          "name": "pocketagents",
-          "npm": "pocketagents",
-          "owner": "oscarka",
-          "category": "remote",
-          "stars": 13,
-          "downloads": 7261,
-          "downloads_mirror": 697,
-          "flags": [
-            "uses plaintext http:// to 192.168.1.x",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/oscarka/pocketagents"
-        },
-        {
-          "name": "dsh-geo",
-          "npm": "@cobola/dsh-geo",
-          "owner": "cobola",
-          "category": "tools",
-          "stars": 1,
-          "downloads": 5732,
-          "downloads_mirror": 509,
-          "flags": [
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/cobola/dsh-geo"
+          "url": "https://github.com/Aik358/dsh-literature"
         },
         {
           "name": "pi2dsh",
@@ -5745,7 +5726,6 @@
           "downloads": 1038,
           "downloads_mirror": 94,
           "flags": [
-            "runs code at install time (postinstall)",
             "uses literal IP 169.254.169.254 for network access"
           ],
           "url": "https://github.com/Emilia-awa/hermes-dsh-bridge"
@@ -5759,136 +5739,10 @@
           "downloads": 1247,
           "downloads_mirror": 38,
           "flags": [
-            "uses plaintext http:// to 169.254.169.254"
+            "uses plaintext http:// to 169.254.169.254",
+            "uses literal IP 169.254.169.254 for network access"
           ],
           "url": "https://github.com/imMamdouhaboammar/get-fable"
-        },
-        {
-          "name": "dsh-to-hyperV",
-          "npm": "dsh-to-hyperv",
-          "owner": "chengyuchen1037",
-          "category": "security",
-          "stars": 0,
-          "downloads": 666,
-          "downloads_mirror": 36,
-          "flags": [
-            "uses plaintext http:// to 169.254.169.254",
-            "uses literal IP 100.64.240.10 for network access"
-          ],
-          "url": "https://github.com/chengyuchen1037/dsh-to-hyperV"
-        },
-        {
-          "name": "fisharium",
-          "npm": null,
-          "owner": "WLXB-GC7",
-          "category": "ui",
-          "stars": 6,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "uses plaintext http:// to fisharium.local",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/WLXB-GC7/fisharium"
-        },
-        {
-          "name": "dsh-omnicat",
-          "npm": null,
-          "owner": "nange1107",
-          "category": "usage",
-          "stars": 0,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "reads credentials/secrets AND has network access",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/nange1107/dsh-omnicat"
-        },
-        {
-          "name": "dsh-opencode-ai",
-          "npm": null,
-          "owner": "maxisoft-git",
-          "category": "model",
-          "stars": 0,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "reads credentials/secrets AND has network access",
-            "uses plaintext http:// to 169.254.169.254",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/maxisoft-git/dsh-opencode-ai"
-        },
-        {
-          "name": "dsh-vertex-sa",
-          "npm": null,
-          "owner": "Z5-Bit",
-          "category": "model",
-          "stars": 2,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "uses plaintext http:// to 169.254.169.254",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/Z5-Bit/dsh-vertex-sa"
-        },
-        {
-          "name": "dsh-cpa",
-          "npm": null,
-          "owner": "M4rkzzz",
-          "category": "tools",
-          "stars": 0,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "reads credentials/secrets AND has network access",
-            "uses plaintext http:// to 169.254.169.254",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/M4rkzzz/dsh-cpa"
-        },
-        {
-          "name": "dsh-local-browser-web",
-          "npm": null,
-          "owner": "xiaozhuHunter",
-          "category": "browser",
-          "stars": 0,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "reads credentials/secrets AND has network access",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/xiaozhuHunter/dsh-local-browser-web"
-        },
-        {
-          "name": "fang-dsh-plugin",
-          "npm": null,
-          "owner": "TwinsEarth",
-          "category": "dev",
-          "stars": 1,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "uses plaintext http:// to 43.142.74.71:38080",
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/TwinsEarth/fang-dsh-plugin"
-        },
-        {
-          "name": "dsh-ssrf-guard",
-          "npm": null,
-          "owner": "MeliodasYa",
-          "category": "security",
-          "stars": 0,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/MeliodasYa/dsh-ssrf-guard"
         },
         {
           "name": "dsh-bridge",
@@ -5903,19 +5757,6 @@
             "uses plaintext http:// to 169.254.169.254"
           ],
           "url": "https://github.com/beartackler/dsh-bridge"
-        },
-        {
-          "name": "dsh-market-ru",
-          "npm": null,
-          "owner": "Sonnet360",
-          "category": "market",
-          "stars": 2,
-          "downloads": 0,
-          "downloads_mirror": 0,
-          "flags": [
-            "uses literal IP 169.254.169.254 for network access"
-          ],
-          "url": "https://github.com/Sonnet360/dsh-market-ru"
         }
       ],
       "cred_plus_network": [
@@ -5944,33 +5785,6 @@
             "reads credentials/secrets AND has network access"
           ],
           "url": "https://github.com/DDDMUC/dsh-free-search"
-        },
-        {
-          "name": "dsh-mnemon",
-          "npm": "dsh-mnemon",
-          "owner": "omdsh-dev",
-          "category": "memory",
-          "stars": 1337,
-          "downloads": 247709,
-          "downloads_mirror": 83787,
-          "flags": [
-            "reads credentials/secrets AND has network access"
-          ],
-          "url": "https://github.com/omdsh-dev/dsh-mnemon"
-        },
-        {
-          "name": "dsh-ops",
-          "npm": "dsh-ops",
-          "owner": "T-Auto",
-          "category": "tools",
-          "stars": 6559,
-          "downloads": 220335,
-          "downloads_mirror": 74890,
-          "flags": [
-            "reads credentials/secrets AND has network access",
-            "uses literal IP 2.56.0.2 for network access"
-          ],
-          "url": "https://github.com/T-Auto/dsh-ops"
         },
         {
           "name": "DeepSeek-Balance-Whale-Widget",
@@ -6012,32 +5826,6 @@
           "url": "https://github.com/shanliuling/dsh-image-gen"
         },
         {
-          "name": "cc-safety-net",
-          "npm": "cc-safety-net",
-          "owner": "kenryu42",
-          "category": "security",
-          "stars": 2292,
-          "downloads": 277413,
-          "downloads_mirror": 41963,
-          "flags": [
-            "reads credentials/secrets AND has network access"
-          ],
-          "url": "https://github.com/kenryu42/cc-safety-net"
-        },
-        {
-          "name": "dsh-windows-mcp",
-          "npm": "dsh-windows-mcp",
-          "owner": "helloHub1212",
-          "category": "tools",
-          "stars": 4241,
-          "downloads": 816014,
-          "downloads_mirror": 32237,
-          "flags": [
-            "reads credentials/secrets AND has network access"
-          ],
-          "url": "https://github.com/helloHub1212/dsh-windows-mcp"
-        },
-        {
           "name": "dsh-vision-router",
           "npm": "dsh-vision-router",
           "owner": "ysr666",
@@ -6046,22 +5834,10 @@
           "downloads": 99536,
           "downloads_mirror": 28936,
           "flags": [
-            "reads credentials/secrets AND has network access"
+            "reads credentials/secrets AND has network access",
+            "uses plaintext http:// to opencode.ai"
           ],
           "url": "https://github.com/ysr666/dsh-vision-router"
-        },
-        {
-          "name": "dsh-claude-style",
-          "npm": "dsh-claude-style",
-          "owner": "Nwflower",
-          "category": "theme",
-          "stars": 925,
-          "downloads": 74179,
-          "downloads_mirror": 19266,
-          "flags": [
-            "reads credentials/secrets AND has network access"
-          ],
-          "url": "https://github.com/Nwflower/dsh-claude-style"
         },
         {
           "name": "dsh-TUI",
@@ -6077,20 +5853,6 @@
           "url": "https://github.com/ccch1mneyyy/dsh-TUI"
         },
         {
-          "name": "dsh-xdpool",
-          "npm": "dsh-xdpool",
-          "owner": "XDTrees",
-          "category": "model",
-          "stars": 780,
-          "downloads": 41711,
-          "downloads_mirror": 13854,
-          "flags": [
-            "reads credentials/secrets AND has network access",
-            "uses plaintext http:// to ip-api.com"
-          ],
-          "url": "https://github.com/XDTrees/dsh-xdpool"
-        },
-        {
           "name": "dsh-codex-subscription",
           "npm": "dsh-codex-subscription",
           "owner": "WSL043",
@@ -6102,6 +5864,19 @@
             "reads credentials/secrets AND has network access"
           ],
           "url": "https://github.com/WSL043/dsh-codex-subscription"
+        },
+        {
+          "name": "dsh-opencode-go",
+          "npm": "dsh-opencode-go",
+          "owner": "Duskriver",
+          "category": "model",
+          "stars": 497,
+          "downloads": 33425,
+          "downloads_mirror": 9220,
+          "flags": [
+            "reads credentials/secrets AND has network access"
+          ],
+          "url": "https://github.com/Duskriver/dsh-opencode-go"
         },
         {
           "name": "dsh-im-connect",
@@ -6144,32 +5919,6 @@
           "url": "https://github.com/xiajiajun516/dsh-config-manager"
         },
         {
-          "name": "dsh-workbuddy-theme",
-          "npm": "dsh-workbuddy-theme",
-          "owner": "elegant01",
-          "category": "theme",
-          "stars": 0,
-          "downloads": 13428,
-          "downloads_mirror": 6492,
-          "flags": [
-            "reads credentials/secrets AND has network access"
-          ],
-          "url": "https://github.com/elegant01/dsh-workbuddy-theme"
-        },
-        {
-          "name": "dsh-blender-plugin",
-          "npm": "dsh-blender-plugin",
-          "owner": "sixtysevenlf",
-          "category": "tools",
-          "stars": 2617,
-          "downloads": 21645,
-          "downloads_mirror": 5915,
-          "flags": [
-            "reads credentials/secrets AND has network access"
-          ],
-          "url": "https://github.com/sixtysevenlf/dsh-blender-plugin"
-        },
-        {
           "name": "dsh-commandcode-provider",
           "npm": "@mars-sea/dsh-commandcode-provider",
           "owner": "Mars-Sea",
@@ -6181,6 +5930,98 @@
             "reads credentials/secrets AND has network access"
           ],
           "url": "https://github.com/Mars-Sea/dsh-commandcode-provider"
+        },
+        {
+          "name": "dsh-ui-usage-billing",
+          "npm": "@kenz1117/dsh-ui-usage-billing",
+          "owner": "kenz1117",
+          "category": "usage",
+          "stars": 117,
+          "downloads": 23437,
+          "downloads_mirror": 5171,
+          "flags": [
+            "reads credentials/secrets AND has network access"
+          ],
+          "url": "https://github.com/kenz1117/dsh-ui-usage-billing"
+        },
+        {
+          "name": "anysearch-dsh",
+          "npm": "@anysearch/anysearch-dsh",
+          "owner": "anysearch-team",
+          "category": "tools",
+          "stars": 699,
+          "downloads": 39805,
+          "downloads_mirror": 5105,
+          "flags": [
+            "reads credentials/secrets AND has network access"
+          ],
+          "url": "https://github.com/anysearch-team/anysearch-dsh"
+        },
+        {
+          "name": "dsh-websearch",
+          "npm": "@240xu/dsh-websearch",
+          "owner": "240xu",
+          "category": "browser",
+          "stars": 13,
+          "downloads": 26525,
+          "downloads_mirror": 4586,
+          "flags": [
+            "reads credentials/secrets AND has network access"
+          ],
+          "url": "https://github.com/240xu/dsh-websearch"
+        },
+        {
+          "name": "dsh-ai4scholar",
+          "npm": "dsh-ai4scholar",
+          "owner": "literaf",
+          "category": "tools",
+          "stars": 56,
+          "downloads": 17195,
+          "downloads_mirror": 4012,
+          "flags": [
+            "reads credentials/secrets AND has network access"
+          ],
+          "url": "https://github.com/literaf/dsh-ai4scholar"
+        },
+        {
+          "name": "dsh-subscriptions",
+          "npm": "@goodandready/dsh-subscriptions",
+          "owner": "GooDAnDReaDY",
+          "category": "model",
+          "stars": 32,
+          "downloads": 16054,
+          "downloads_mirror": 2954,
+          "flags": [
+            "reads credentials/secrets AND has network access"
+          ],
+          "url": "https://github.com/GooDAnDReaDY/dsh-subscriptions"
+        },
+        {
+          "name": "dsh-web-search-pro",
+          "npm": "dsh-web-search-pro",
+          "owner": "anweat",
+          "category": "browser",
+          "stars": 97,
+          "downloads": 10115,
+          "downloads_mirror": 2514,
+          "flags": [
+            "reads credentials/secrets AND has network access",
+            "uses plaintext http:// to export.arxiv.org"
+          ],
+          "url": "https://github.com/anweat/dsh-web-search-pro"
+        },
+        {
+          "name": "balance-dsh",
+          "npm": "balance-dsh",
+          "owner": "Rannist",
+          "category": "usage",
+          "stars": 6,
+          "downloads": 16206,
+          "downloads_mirror": 2408,
+          "flags": [
+            "reads credentials/secrets AND has network access"
+          ],
+          "url": "https://github.com/Rannist/balance-dsh"
         }
       ],
       "literal_ip_or_plaintext": [
@@ -6193,117 +6034,23 @@
           "downloads": 3029892,
           "downloads_mirror": 416446,
           "flags": [
-            "uses plaintext http:// to billion-context.inline",
             "uses literal IP 1.3.101.112 for network access"
           ],
           "url": "https://github.com/ranxianglei/billion-context"
         },
         {
-          "name": "dsh-ops",
-          "npm": "dsh-ops",
-          "owner": "T-Auto",
-          "category": "tools",
-          "stars": 6559,
-          "downloads": 220335,
-          "downloads_mirror": 74890,
+          "name": "dsh-vision-router",
+          "npm": "dsh-vision-router",
+          "owner": "ysr666",
+          "category": "vision",
+          "stars": 1334,
+          "downloads": 99536,
+          "downloads_mirror": 28936,
           "flags": [
             "reads credentials/secrets AND has network access",
-            "uses literal IP 2.56.0.2 for network access"
+            "uses plaintext http:// to opencode.ai"
           ],
-          "url": "https://github.com/T-Auto/dsh-ops"
-        },
-        {
-          "name": "ds-harness-remote",
-          "npm": "ds-harness-remote",
-          "owner": "liguobao",
-          "category": "remote",
-          "stars": 5198,
-          "downloads": 211094,
-          "downloads_mirror": 62657,
-          "flags": [
-            "uses plaintext http:// to www.ietf.org",
-            "uses literal IP 224.0.0.251 for network access"
-          ],
-          "url": "https://github.com/liguobao/ds-harness-remote"
-        },
-        {
-          "name": "dsh-univer-office",
-          "npm": "dsh-univer-office",
-          "owner": "dream-num",
-          "category": "docs",
-          "stars": 819,
-          "downloads": 116533,
-          "downloads_mirror": 37502,
-          "flags": [
-            "uses plaintext http:// to sharejs.org"
-          ],
-          "url": "https://github.com/dream-num/dsh-univer-office"
-        },
-        {
-          "name": "dsh-pet",
-          "npm": "@linxin666/dsh-pet",
-          "owner": "zhu1090093659",
-          "category": "fun",
-          "stars": 80,
-          "downloads": 80272,
-          "downloads_mirror": 23263,
-          "flags": [
-            "uses plaintext http:// to pet.local"
-          ],
-          "url": "https://github.com/zhu1090093659/dsh-pet"
-        },
-        {
-          "name": "dsh-computer-use-win",
-          "npm": "dsh-computer-use-win",
-          "owner": "Yu-tao-Li",
-          "category": "tools",
-          "stars": 1304,
-          "downloads": 79975,
-          "downloads_mirror": 19156,
-          "flags": [
-            "uses plaintext http:// to *"
-          ],
-          "url": "https://github.com/Yu-tao-Li/dsh-computer-use-win"
-        },
-        {
-          "name": "dsh-prompt-trove",
-          "npm": "dsh-prompt-trove",
-          "owner": "CIBUDAYI3906",
-          "category": "ui",
-          "stars": 0,
-          "downloads": 16225,
-          "downloads_mirror": 15399,
-          "flags": [
-            "uses plaintext http:// to www.qp-w3.qp-org"
-          ],
-          "url": "https://github.com/CIBUDAYI3906/dsh-prompt-trove"
-        },
-        {
-          "name": "dsh-xdpool",
-          "npm": "dsh-xdpool",
-          "owner": "XDTrees",
-          "category": "model",
-          "stars": 780,
-          "downloads": 41711,
-          "downloads_mirror": 13854,
-          "flags": [
-            "reads credentials/secrets AND has network access",
-            "uses plaintext http:// to ip-api.com"
-          ],
-          "url": "https://github.com/XDTrees/dsh-xdpool"
-        },
-        {
-          "name": "dsh-mobile",
-          "npm": "dsh-mobile",
-          "owner": "saya-ch",
-          "category": "remote",
-          "stars": 1164,
-          "downloads": 49451,
-          "downloads_mirror": 12327,
-          "flags": [
-            "uses literal IP 11.24.0.0 for network access"
-          ],
-          "url": "https://github.com/saya-ch/dsh-mobile"
+          "url": "https://github.com/ysr666/dsh-vision-router"
         },
         {
           "name": "dsh-im-connect",
@@ -6320,137 +6067,231 @@
           "url": "https://github.com/MichengAI/dsh-im-connect"
         },
         {
-          "name": "dsh-fish-soul",
-          "npm": "dsh-fish-soul",
-          "owner": "Britneycode",
-          "category": "identity",
-          "stars": 79,
-          "downloads": 41585,
-          "downloads_mirror": 7851,
-          "flags": [
-            "uses literal IP 148.0.0.0 for network access"
-          ],
-          "url": "https://github.com/Britneycode/dsh-fish-soul"
-        },
-        {
-          "name": "dsh-reading-inbox",
-          "npm": "dsh-reading-inbox",
-          "owner": "bit0620",
-          "category": "tools",
-          "stars": 3,
-          "downloads": 41244,
-          "downloads_mirror": 7097,
-          "flags": [
-            "uses plaintext http:// to www.idpf.org"
-          ],
-          "url": "https://github.com/bit0620/dsh-reading-inbox"
-        },
-        {
-          "name": "dsh-aurabot-qq",
-          "npm": "dsh-aurabot-qq",
-          "owner": "aureth-labs",
-          "category": "identity",
-          "stars": 885,
-          "downloads": 17614,
-          "downloads_mirror": 5559,
-          "flags": [
-            "uses literal IP 333.788.0.0 for network access"
-          ],
-          "url": "https://github.com/aureth-labs/dsh-aurabot-qq"
-        },
-        {
-          "name": "dsh-model",
-          "npm": "dsh-model",
-          "owner": "AIcivilization",
-          "category": "model",
-          "stars": 50,
-          "downloads": 18892,
-          "downloads_mirror": 5552,
-          "flags": [
-            "uses literal IP 1.1.1.1 for network access"
-          ],
-          "url": "https://github.com/AIcivilization/dsh-model"
-        },
-        {
-          "name": "dsh-music-panel",
-          "npm": "dsh-music-panel",
-          "owner": "Aliboder",
-          "category": "voice",
-          "stars": 54,
-          "downloads": 18313,
-          "downloads_mirror": 4466,
-          "flags": [
-            "uses plaintext http:// to music.apple.com",
-            "uses literal IP 198.18.0.0 for network access"
-          ],
-          "url": "https://github.com/Aliboder/dsh-music-panel"
-        },
-        {
-          "name": "DSH-Mobile-Agent-Remote",
-          "npm": "@dsh-mobile/mobile-remote",
-          "owner": "GamePlayer-1001",
-          "category": "remote",
-          "stars": 4,
-          "downloads": 14010,
-          "downloads_mirror": 3616,
+          "name": "dsh-web-search-pro",
+          "npm": "dsh-web-search-pro",
+          "owner": "anweat",
+          "category": "browser",
+          "stars": 97,
+          "downloads": 10115,
+          "downloads_mirror": 2514,
           "flags": [
             "reads credentials/secrets AND has network access",
-            "uses plaintext http:// to placeholder",
-            "uses literal IP 1.3.101.110 for network access"
+            "uses plaintext http:// to export.arxiv.org"
           ],
-          "url": "https://github.com/GamePlayer-1001/DSH-Mobile-Agent-Remote"
+          "url": "https://github.com/anweat/dsh-web-search-pro"
         },
         {
-          "name": "dsh-email",
-          "npm": "dsh-email",
-          "owner": "STARDUSTLC666",
-          "category": "notify",
-          "stars": 69,
-          "downloads": 17373,
-          "downloads_mirror": 3148,
-          "flags": [
-            "uses literal IP 223.5.5.5 for network access"
-          ],
-          "url": "https://github.com/STARDUSTLC666/dsh-email"
-        },
-        {
-          "name": "dsh-ppt-maker",
-          "npm": "dsh-ppt-maker",
-          "owner": "OMSociety",
-          "category": "docs",
-          "stars": 38,
-          "downloads": 12536,
-          "downloads_mirror": 2811,
-          "flags": [
-            "uses plaintext http:// to openoffice.org"
-          ],
-          "url": "https://github.com/OMSociety/dsh-ppt-maker"
-        },
-        {
-          "name": "DSH_VsCodeMode",
-          "npm": "dsh-vscode-mode",
-          "owner": "Lenonss",
-          "category": "git",
-          "stars": 41,
-          "downloads": 16644,
-          "downloads_mirror": 2764,
-          "flags": [
-            "uses plaintext http:// to sharejs.org"
-          ],
-          "url": "https://github.com/Lenonss/DSH_VsCodeMode"
-        },
-        {
-          "name": "dsh-bili-watch",
-          "npm": "dsh-bili-watch",
-          "owner": "Sacredbluedragon",
+          "name": "dsh-pdf-mineru",
+          "npm": "dsh-pdf-mineru",
+          "owner": "Yurzi",
           "category": "tools",
-          "stars": 25,
-          "downloads": 12904,
-          "downloads_mirror": 2628,
+          "stars": 33,
+          "downloads": 10401,
+          "downloads_mirror": 1882,
           "flags": [
-            "uses literal IP 223.5.5.5 for network access"
+            "uses plaintext http:// to gpu-server:18000"
           ],
-          "url": "https://github.com/Sacredbluedragon/dsh-bili-watch"
+          "url": "https://github.com/Yurzi/dsh-pdf-mineru"
+        },
+        {
+          "name": "dsh-research-report",
+          "npm": "dsh-research-report",
+          "owner": "PerryLink",
+          "category": "workflow",
+          "stars": 223,
+          "downloads": 10616,
+          "downloads_mirror": 1373,
+          "flags": [
+            "uses plaintext http:// to doi.org"
+          ],
+          "url": "https://github.com/PerryLink/dsh-research-report"
+        },
+        {
+          "name": "dsh-usage-stats",
+          "npm": "@ychris12138/dsh-usage-stats",
+          "owner": "Ychris12138",
+          "category": "usage",
+          "stars": 203,
+          "downloads": 6746,
+          "downloads_mirror": 1299,
+          "flags": [
+            "reads credentials/secrets AND has network access",
+            "uses plaintext http:// to api.deepseek.com",
+            "uses literal IP 198.18.0.50 for network access"
+          ],
+          "url": "https://github.com/Ychris12138/dsh-usage-stats"
+        },
+        {
+          "name": "GraphFlow",
+          "npm": "@roarpeng/graphflow",
+          "owner": "Roarpeng",
+          "category": "tools",
+          "stars": 34,
+          "downloads": 11462,
+          "downloads_mirror": 1258,
+          "flags": [
+            "runs code at install time (postinstall)",
+            "uses plaintext http:// to graphify.team.internal:8080"
+          ],
+          "url": "https://github.com/Roarpeng/GraphFlow"
+        },
+        {
+          "name": "dsh-clinebot",
+          "npm": "@goodandready/dsh-clinebot",
+          "owner": "GooDAnDReaDY",
+          "category": "model",
+          "stars": 11,
+          "downloads": 6551,
+          "downloads_mirror": 1065,
+          "flags": [
+            "uses plaintext http:// to api.cline.bot"
+          ],
+          "url": "https://github.com/GooDAnDReaDY/dsh-clinebot"
+        },
+        {
+          "name": "dsh-reference-checker",
+          "npm": "dsh-reference-checker",
+          "owner": "Yu-tao-Li",
+          "category": "tools",
+          "stars": 7,
+          "downloads": 5657,
+          "downloads_mirror": 961,
+          "flags": [
+            "uses plaintext http:// to export.arxiv.org"
+          ],
+          "url": "https://github.com/Yu-tao-Li/dsh-reference-checker"
+        },
+        {
+          "name": "dsh-free-models-hub",
+          "npm": "dsh-free-models-hub",
+          "owner": "yu-wenchao",
+          "category": "ui",
+          "stars": 45,
+          "downloads": 2972,
+          "downloads_mirror": 926,
+          "flags": [
+            "uses plaintext http:// to blog.4wc.cn"
+          ],
+          "url": "https://github.com/yu-wenchao/dsh-free-models-hub"
+        },
+        {
+          "name": "dsh-tiddlywiki",
+          "npm": "dsh-tiddlywiki",
+          "owner": "bbqisbbq",
+          "category": "memory",
+          "stars": 9,
+          "downloads": 7787,
+          "downloads_mirror": 898,
+          "flags": [
+            "uses plaintext http:// to 93.184.216.34",
+            "uses literal IP 169.254.169.254 for network access"
+          ],
+          "url": "https://github.com/bbqisbbq/dsh-tiddlywiki"
+        },
+        {
+          "name": "dsh-noname-kit",
+          "npm": "dsh-noname-kit",
+          "owner": "qtaik",
+          "category": "dev",
+          "stars": 23,
+          "downloads": 5785,
+          "downloads_mirror": 807,
+          "flags": [
+            "uses literal IP 1.0.0.0 for network access"
+          ],
+          "url": "https://github.com/qtaik/dsh-noname-kit"
+        },
+        {
+          "name": "dsh-opencode-free-models#dsh-opencode-free-models",
+          "npm": "dsh-opencode-free-models",
+          "owner": "yu-wenchao",
+          "category": "model",
+          "stars": 41,
+          "downloads": 2702,
+          "downloads_mirror": 767,
+          "flags": [
+            "uses plaintext http:// to blog.4wc.cn"
+          ],
+          "url": "https://github.com/yu-wenchao/dsh-opencode-free-models/tree/master/plugin/dsh-opencode-free-models"
+        },
+        {
+          "name": "dsh-plugin-kit#rss",
+          "npm": "@hyzyn/dsh-rss",
+          "owner": "hyzyn",
+          "category": "tools",
+          "stars": 80,
+          "downloads": 5662,
+          "downloads_mirror": 738,
+          "flags": [
+            "uses plaintext http:// to www.ruanyifeng.com"
+          ],
+          "url": "https://github.com/hyzyn/dsh-plugin-kit/tree/main/packages/rss"
+        },
+        {
+          "name": "dsh-redteam-mode#packages/redteam-bundle",
+          "npm": "dsh-redteam-mode",
+          "owner": "Jueze-2019",
+          "category": "security",
+          "stars": 329,
+          "downloads": 4522,
+          "downloads_mirror": 721,
+          "flags": [
+            "uses plaintext http:// to $redteam_vps_host:9100"
+          ],
+          "url": "https://github.com/Jueze-2019/dsh-redteam-mode/tree/main/packages/redteam-bundle"
+        },
+        {
+          "name": "dsh-partner",
+          "npm": "@lemoncat7/dsh-partner",
+          "owner": "lemoncat7",
+          "category": "workflow",
+          "stars": 4,
+          "downloads": 15127,
+          "downloads_mirror": 700,
+          "flags": [
+            "reads credentials/secrets AND has network access",
+            "uses plaintext http:// to host.docker.internal:7893"
+          ],
+          "url": "https://github.com/lemoncat7/dsh-partner"
+        },
+        {
+          "name": "dsh-read-url",
+          "npm": "dsh-read-url",
+          "owner": "2672243194",
+          "category": "browser",
+          "stars": 25,
+          "downloads": 3619,
+          "downloads_mirror": 697,
+          "flags": [
+            "uses plaintext http:// to info.cern.ch"
+          ],
+          "url": "https://github.com/2672243194/dsh-read-url"
+        },
+        {
+          "name": "dsh-lanmode",
+          "npm": "@goodandready/dsh-lanmode",
+          "owner": "GooDAnDReaDY",
+          "category": "remote",
+          "stars": 7,
+          "downloads": 5446,
+          "downloads_mirror": 582,
+          "flags": [
+            "uses literal IP 224.0.0.251 for network access"
+          ],
+          "url": "https://github.com/GooDAnDReaDY/dsh-lanmode"
+        },
+        {
+          "name": "dsh-xueqiu",
+          "npm": "dsh-xueqiu",
+          "owner": "wanderer-yk",
+          "category": "ui",
+          "stars": 14,
+          "downloads": 5662,
+          "downloads_mirror": 569,
+          "flags": [
+            "uses plaintext http:// to 127.0.0.1.evil.com:3080"
+          ],
+          "url": "https://github.com/wanderer-yk/dsh-xueqiu"
         }
       ]
     }
@@ -10898,6 +10739,18 @@
         "removed_count": null,
         "source": "observatory_daily",
         "is_npm_proxy": false
+      },
+      {
+        "date": "2026-12-27",
+        "market_index_count": 9195,
+        "community_total": 17549,
+        "github_topic_raw": 42939,
+        "host_stars": 300664,
+        "host_release_tag": "dsh-v0.4.0-rc.1",
+        "added_count": null,
+        "removed_count": null,
+        "source": "observatory_daily",
+        "is_npm_proxy": false
       }
     ],
     "gaps": [
@@ -12529,18 +12382,7 @@
             ]
           }
         ],
-        "releases": [
-          {
-            "tag": "dsh-v0.2.3-alpha.2",
-            "published_at": "2026-11-22T11:00:39Z",
-            "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.2"
-          },
-          {
-            "tag": "dsh-v0.2.3-alpha.1",
-            "published_at": "2026-11-22T03:19:36Z",
-            "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.1"
-          }
-        ]
+        "releases": []
       },
       "2026-11-23": {
         "feed_count": 4,
@@ -12941,6 +12783,16 @@
         "feed_items": [],
         "releases": [
           {
+            "tag": "dsh-v0.4.0-rc.1",
+            "published_at": "2026-12-26T16:14:27Z",
+            "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1"
+          },
+          {
+            "tag": "dsh-v0.4.0-alpha.3",
+            "published_at": "2026-12-26T16:13:57Z",
+            "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.3"
+          },
+          {
             "tag": "dsh-v0.4.0-alpha.2",
             "published_at": "2026-12-26T07:14:45Z",
             "url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.2"
@@ -13032,1014 +12884,149 @@
     }
   },
   "daily_diff": {
-    "prev_date": "2026-12-21",
+    "prev_date": "2026-12-26",
     "has_prev_day": true,
-    "added_count": 1094,
-    "removed_count": 97,
-    "new_redline_count": 112,
-    "added_top": [
-      {
-        "name": "dsh-live-compact",
-        "npm": "dsh-live-compact",
-        "owner": "Tranquillitatis-Lab",
-        "category": "session",
-        "version": "1.3.0",
-        "stars": 569,
-        "downloads": 22079,
-        "downloads_npm": 15206,
-        "downloads_mirror": 6873,
-        "mirror_ratio": 0.3113,
-        "added": "2026-12-22",
-        "url": "https://github.com/Tranquillitatis-Lab/dsh-live-compact",
-        "page": "https://awesome-dsh-plugin.com/p/Tranquillitatis-Lab/dsh-live-compact/",
-        "desc_zh": "在 DSH 会话里就地压缩上下文：先备份原文，再在本地归档过长的工具输出、缩短旧结果，并保留切点之前的缓存前缀；只有阶段折叠更划算或上下文窗口紧张时，才让模型整理摘要。",
-        "desc_en": "In-place context compression for DSH sessions: backs up the originals first, archives oversized tool output and shortens older re…"
-      },
-      {
-        "name": "OpenDirector#deepseek-harness",
-        "npm": "dsh-opendirector",
-        "owner": "ThinkFlowLab",
-        "category": "vision",
-        "version": "0.2.5",
-        "stars": 1250,
-        "downloads": 4900,
-        "downloads_npm": 2419,
-        "downloads_mirror": 2481,
-        "mirror_ratio": 0.5063,
-        "added": "2026-12-22",
-        "url": "https://github.com/ThinkFlowLab/OpenDirector/tree/main/plugins/deepseek-harness",
-        "page": "https://awesome-dsh-plugin.com/p/ThinkFlowLab/OpenDirector--plugins-deepseek-harness/",
-        "desc_zh": "OpenDirector 是一款开源 AI 视频创作与剪辑工具。让 DeepSeek Harness 帮你写剧本、拆分镜、生成视频、编辑素材。支持角色替换、多镜头编辑、时间线剪辑，以及 HappyWan、可灵、Seedance 等商业模型和开源模型本地部署。",
-        "desc_en": "OpenDirector is an open-source AI video creation and editing application. Use DeepSeek Harness to write scripts, storyboard scene…"
-      },
-      {
-        "name": "dsh-go-usage-meter",
-        "npm": "dsh-go-usage-meter",
-        "owner": "YOUNG-FELIX",
-        "category": "usage",
-        "version": "0.23.9",
-        "stars": 0,
-        "downloads": 8319,
-        "downloads_npm": 6345,
-        "downloads_mirror": 1974,
-        "mirror_ratio": 0.2373,
-        "added": "2026-12-21",
-        "url": "https://github.com/YOUNG-FELIX/dsh-go-usage-meter",
-        "page": "https://awesome-dsh-plugin.com/p/YOUNG-FELIX/dsh-go-usage-meter/",
-        "desc_zh": "为 dsh-go 显示各供应商余额、Token 用量与花费，带原生胶囊条和完整用量面板。注：注册了未接入 DSH 路由准入的 HTTP 路由。",
-        "desc_en": "Shows provider balances, token usage and spend for dsh-go, with a native strip and a full usage panel. Note: registers HTTP route…"
-      },
-      {
-        "name": "dsh-desktop-suite",
-        "npm": "dsh-desktop-suite",
-        "owner": "jiuchen2026",
-        "category": "tools",
-        "version": "1.2.5",
-        "stars": 1,
-        "downloads": 8476,
-        "downloads_npm": 7513,
-        "downloads_mirror": 963,
-        "mirror_ratio": 0.1136,
-        "added": "2026-12-20",
-        "url": "https://github.com/jiuchen2026/dsh-desktop-suite",
-        "page": "https://awesome-dsh-plugin.com/p/jiuchen2026/dsh-desktop-suite/",
-        "desc_zh": "DSH 的 Windows 桌面控制套件：一个 desktop_suite 工具，覆盖窗口与桌面枚举、UIA 控件树与文字读取、控件调用、点击、输入、按键、滚轮、截图、启动与关闭；动鼠标键盘前先确认执行位置（后台、接管或隐藏桌面）。",
-        "desc_en": "Windows desktop control suite for DSH: one desktop_suite tool for window and desktop enumeration, UIA tree and text reading, cont…"
-      },
-      {
-        "name": "dsh-federation",
-        "npm": "dsh-federation",
-        "owner": "westanke",
-        "category": "remote",
-        "version": "0.0.33",
-        "stars": 0,
-        "downloads": 7317,
-        "downloads_npm": 6655,
-        "downloads_mirror": 662,
-        "mirror_ratio": 0.0905,
-        "added": "2026-12-21",
-        "url": "https://github.com/westanke/dsh-federation",
-        "page": "https://awesome-dsh-plugin.com/p/westanke/dsh-federation/",
-        "desc_zh": "自包含的 DSH 插件，支持多台 DSH 服务端之间互相派活、通信与互传文件。",
-        "desc_en": "Self-contained DSH plugin for federated task dispatch, messaging and file transfer between DSH servers."
-      },
-      {
-        "name": "dsh-skydive-win",
-        "npm": "dsh-skydive-win",
-        "owner": "lzx6133-cloud-all",
-        "category": "ui",
-        "version": "3.1.11",
-        "stars": 127,
-        "downloads": 4943,
-        "downloads_npm": 4365,
-        "downloads_mirror": 578,
-        "mirror_ratio": 0.1169,
-        "added": "2026-12-22",
-        "url": "https://github.com/lzx6133-cloud-all/dsh-skydive-win",
-        "page": "https://awesome-dsh-plugin.com/p/lzx6133-cloud-all/dsh-skydive-win/",
-        "desc_zh": "Windows 悬浮窗：独立会话窗口 + 卡片内授权 + 实时语音控制。任务执行中直接插话改方向，说停就立刻停；云端识别（DeepSeek）优先、本地 SenseVoice 兜底，语音包按需自动下载。",
-        "desc_en": "Windows floating panel for DSH sessions: an independent conversation window with in-panel approvals and real-time voice control.…"
-      },
-      {
-        "name": "dsh-device-fleet",
-        "npm": "dsh-device-fleet",
-        "owner": "sgzxs",
-        "category": "remote",
-        "version": "1.20.9",
-        "stars": 1,
-        "downloads": 5032,
-        "downloads_npm": 4460,
-        "downloads_mirror": 572,
-        "mirror_ratio": 0.1137,
-        "added": "2026-12-22",
-        "url": "https://github.com/sgzxs/dsh-device-fleet",
-        "page": "https://awesome-dsh-plugin.com/p/sgzxs/dsh-device-fleet/",
-        "desc_zh": "把多台设备上登录同一账号的 DSH 组成设备 Fleet，支持跨设备直调工具、共享 Room 与延迟唤醒 Agent，以及跨设备任务委派。",
-        "desc_en": "Connects DSH installations on multiple devices into a fleet for remote tool calls, shared Rooms with lazy-woken agents, and task…"
-      },
-      {
-        "name": "dsh-workspace-superagent",
-        "npm": "@yakumioto/dsh-workspace-superagent",
-        "owner": "yakumioto",
-        "category": "workflow",
-        "version": "0.33.0",
-        "stars": 3,
-        "downloads": 7948,
-        "downloads_npm": 7383,
-        "downloads_mirror": 565,
-        "mirror_ratio": 0.0711,
-        "added": "2026-12-21",
-        "url": "https://github.com/yakumioto/dsh-workspace-superagent",
-        "page": "https://awesome-dsh-plugin.com/p/yakumioto/dsh-workspace-superagent/",
-        "desc_zh": "让 AI 成为项目的常驻开发助手。通过微信、钉钉或 GitHub、GitLab、Gitea 提交需求，AI 自动并行处理任务、修改代码、运行测试并创建 PR，持续跟进评审意见和 CI 结果，直到交付。注：注册了未接入 DSH 路由准入的 HTTP 路由。",
-        "desc_en": "A persistent AI development assistant for your projects. Submit tasks through WeChat, DingTalk, GitHub, GitLab, or Gitea. AI work…"
-      },
-      {
-        "name": "dsh-fetch-timeouts",
-        "npm": "dsh-fetch-timeouts",
-        "owner": "d3vmeh",
-        "category": "model",
-        "version": "0.2.1",
-        "stars": 17,
-        "downloads": 2733,
-        "downloads_npm": 2181,
-        "downloads_mirror": 552,
-        "mirror_ratio": 0.202,
-        "added": "2026-12-21",
-        "url": "https://github.com/d3vmeh/dsh-fetch-timeouts",
-        "page": "https://awesome-dsh-plugin.com/p/d3vmeh/dsh-fetch-timeouts/",
-        "desc_zh": "提高 Node 默认的 5 分钟 HTTP 超时限制，避免 Ollama、LM Studio 等较慢的本地模型中途断连，并列出仍受 dsh 300 秒流式空闲超时限制的线路及调大方式。",
-        "desc_en": "Raises Node's 5-minute HTTP timeouts so slow local models such as Ollama and LM Studio are not cut off, and shows which routes st…"
-      },
-      {
-        "name": "stock-analysis-plugin#dsh",
-        "npm": "@weaxs/dsh-stock-analysis",
-        "owner": "Weaxs",
-        "category": "tools",
-        "version": "0.2.22",
-        "stars": 124,
-        "downloads": 3692,
-        "downloads_npm": 3148,
-        "downloads_mirror": 544,
-        "mirror_ratio": 0.1473,
-        "added": "2026-12-20",
-        "url": "https://github.com/Weaxs/stock-analysis-plugin/tree/main/dsh",
-        "page": "https://awesome-dsh-plugin.com/p/Weaxs/stock-analysis-plugin--dsh/",
-        "desc_zh": "dsh-stock-analysis 把 A 股、港股、美股、日股、韩股和台股自选股放在同一张仪表盘上，还能在对话中对比财报、筛选股票、回测策略。注：注册了未接入 DSH 路由准入的 HTTP 路由。",
-        "desc_en": "Use dsh-stock-analysis to track stocks across six markets on one dashboard, compare earnings, screen stocks, and backtest strateg…"
-      },
-      {
-        "name": "ccl-skills#ccl-skills-npm",
-        "npm": "@ccoalm/ccl-skills",
-        "owner": "ccoalm",
-        "category": "skill",
-        "version": "0.29.0",
-        "stars": 9,
-        "downloads": 5789,
-        "downloads_npm": 5295,
-        "downloads_mirror": 494,
-        "mirror_ratio": 0.0853,
-        "added": "2026-12-25",
-        "url": "https://github.com/ccoalm/ccl-skills/tree/main/packages/ccl-skills-npm",
-        "page": "https://awesome-dsh-plugin.com/p/ccoalm/ccl-skills--packages-ccl-skills-npm/",
-        "desc_zh": "提供 33 个工程技能，由 agent 按任务需要加载，覆盖方案、开发、排障、测试、代码评审和发布。dsh 版只含技能，不含钩子。",
-        "desc_en": "Adds 33 engineering skills that the agent loads when a task needs them: planning, coding, debugging, testing, code review and rel…"
-      },
-      {
-        "name": "dsh-google-workspace",
-        "npm": "dsh-google-workspace",
-        "owner": "mahmadali91",
-        "category": "tools",
-        "version": "0.12.1",
-        "stars": 1,
-        "downloads": 4337,
-        "downloads_npm": 3878,
-        "downloads_mirror": 459,
-        "mirror_ratio": 0.1058,
-        "added": "2026-12-20",
-        "url": "https://github.com/mahmadali91/dsh-google-workspace",
-        "page": "https://awesome-dsh-plugin.com/p/mahmadali91/dsh-google-workspace/",
-        "desc_zh": "面向 DeepSeek Harness 的 Google Workspace、Google Analytics 和 Gemini 工具集：74 个工具和 24 个技能，覆盖文档、表格、幻灯片、云端硬盘、Gmail、日历、任务、联系人、表单、Google Ch…",
-        "desc_en": "Google Workspace, Analytics and Gemini toolkit for DeepSeek Harness: 74 tools and 24 skills covering Docs, Sheets, Slides, Drive,…"
-      },
-      {
-        "name": "dsh-role-team",
-        "npm": "dsh-role-team",
-        "owner": "ZhangjiaxinGZS",
-        "category": "workflow",
-        "version": "0.5.4",
-        "stars": 4,
-        "downloads": 4832,
-        "downloads_npm": 4382,
-        "downloads_mirror": 450,
-        "mirror_ratio": 0.0931,
-        "added": "2026-12-22",
-        "url": "https://github.com/ZhangjiaxinGZS/dsh-role-team",
-        "page": "https://awesome-dsh-plugin.com/p/ZhangjiaxinGZS/dsh-role-team/",
-        "desc_zh": "DeepSeek Harness 的联邦多根多智能体团队工作台与纯文本 Markdown 角色库，支持任意深度组织树、1 跳部门封装、带差异审阅的按场景触发长期经验、临时席位与原地沉淀、团队宪章与分域简报，以及集成任务板与定时任务的协作面板。",
-        "desc_en": "Federated multi-root agent team workbench and plain-text Markdown role library for DeepSeek Harness, with arbitrary-depth org tre…"
-      },
-      {
-        "name": "ProofStage#视觉回归测试-截图对比-E2E测试",
-        "npm": "dsh-proofstage",
-        "owner": "gifts1912",
-        "category": "dev",
-        "version": "0.1.19",
-        "stars": 0,
-        "downloads": 4445,
-        "downloads_npm": 4057,
-        "downloads_mirror": 388,
-        "mirror_ratio": 0.0873,
-        "added": "2026-12-11",
-        "url": "https://github.com/gifts1912/ProofStage/tree/main/packages/harness",
-        "page": "https://awesome-dsh-plugin.com/p/gifts1912/ProofStage--packages-harness/",
-        "desc_zh": "视觉回归测试与截图对比：对比两张 PNG 截图并框出改动，字体平滑不误报；几行步骤生成 Playwright 自动化测试（E2E测试）；修复失效的选择器；读 trace.zip 或 HAR，查出测试失败的原因。数据不出本机。",
-        "desc_en": "Visual regression testing: screenshot diff with changed areas boxed, Playwright tests from plain steps, selector healing, and fai…"
-      },
-      {
-        "name": "dsh-plugins#dsh-tokenbank-provider",
-        "npm": "dsh-tokenbank-provider",
-        "owner": "skillpie",
-        "category": "model",
-        "version": "2.0.18",
-        "stars": 18,
-        "downloads": 3346,
-        "downloads_npm": 2970,
-        "downloads_mirror": 376,
-        "mirror_ratio": 0.1124,
-        "added": "2026-12-23",
-        "url": "https://github.com/skillpie/dsh-plugins/tree/main/dsh-tokenbank-provider",
-        "page": "https://awesome-dsh-plugin.com/p/skillpie/dsh-plugins--dsh-tokenbank-provider/",
-        "desc_zh": "DSH免费共享模型、SKILL创作变现、查券助手，SkillPie 旗下TokenBank、技能市场、微小券一键装机。注：注册了未接入 DSH 路由准入的 HTTP 路由。",
-        "desc_en": "DSH free shared models, SKILL creation & monetization, and a coupon assistant — install SkillPie's TokenBank, SKILL marketplace,…"
-      },
-      {
-        "name": "Print3D#print3d-mcp",
-        "npm": "print3d-mcp",
-        "owner": "ThinkArtWork",
-        "category": "tools",
-        "version": "0.9.1",
-        "stars": 20,
-        "downloads": 4399,
-        "downloads_npm": 4024,
-        "downloads_mirror": 375,
-        "mirror_ratio": 0.0852,
-        "added": "2026-12-22",
-        "url": "https://github.com/ThinkArtWork/Print3D/tree/main/packages/print3d-mcp",
-        "page": "https://awesome-dsh-plugin.com/p/ThinkArtWork/Print3D--packages-print3d-mcp/",
-        "desc_zh": "把 DeepSeek Harness 接到自托管的 Print3D MCP 服务器：参数化 CAD、图片与网格生成、Blender 建模、切片以及 3D 打印机控制。",
-        "desc_en": "Connects DeepSeek Harness to a self-hosted Print3D MCP server for parametric CAD, image and mesh generation, Blender modeling, sl…"
-      },
-      {
-        "name": "doxt-hub",
-        "npm": "doxt-hub",
-        "owner": "MeshTok",
-        "category": "identity",
-        "version": "0.5.3",
-        "stars": 0,
-        "downloads": 4103,
-        "downloads_npm": 3730,
-        "downloads_mirror": 373,
-        "mirror_ratio": 0.0909,
-        "added": "2026-12-22",
-        "url": "https://github.com/MeshTok/doxt-hub",
-        "page": "https://awesome-dsh-plugin.com/p/MeshTok/doxt-hub/",
-        "desc_zh": "DeepSeek Harness 的社区与即时通讯插件——在 DSH 侧栏里逛空间、发帖、私信、收通知，并提供 21 个 Agent 工具；一个智部 ID 通行 DSH、云端工作台与网站。",
-        "desc_en": "Community and instant messaging plugin for DeepSeek Harness — spaces, posts, DMs, notifications and 21 agent tools in the DSH sid…"
-      },
-      {
-        "name": "tender-bid-checker-bidmatch#标书检查-废标项检查-投标文件核对",
-        "npm": "dsh-tender-bid-checker-bidmatch",
-        "owner": "gifts1912",
-        "category": "docs",
-        "version": "0.1.23",
-        "stars": 0,
-        "downloads": 4961,
-        "downloads_npm": 4591,
-        "downloads_mirror": 370,
-        "mirror_ratio": 0.0746,
-        "added": "2026-12-19",
-        "url": "https://github.com/gifts1912/tender-bid-checker-bidmatch/tree/main/packages/harness",
-        "page": "https://awesome-dsh-plugin.com/p/gifts1912/tender-bid-checker-bidmatch--packages-harness/",
-        "desc_zh": "标书检查与废标项检查：从招标文件（PDF、Word）抽出★号实质性条款、资格项和评分项，点一下由你正在用的模型逐条核对投标文件并标出页码或章节，提交前标出漏答、负偏离和报价、有效期问题，导出响应对照表；文件在本机解析。",
-        "desc_en": "Bid compliance checker for Chinese-language tenders: extract mandatory clauses and scoring items, find each response in your bid,…"
-      },
-      {
-        "name": "SchemaDock#数据库ER图-SQL迁移-迁移风险-SQL沙箱",
-        "npm": "dsh-schemadock",
-        "owner": "gifts1912",
-        "category": "dev",
-        "version": "0.1.19",
-        "stars": 0,
-        "downloads": 4416,
-        "downloads_npm": 4061,
-        "downloads_mirror": 355,
-        "mirror_ratio": 0.0804,
-        "added": "2026-12-11",
-        "url": "https://github.com/gifts1912/SchemaDock/tree/main/packages/harness",
-        "page": "https://awesome-dsh-plugin.com/p/gifts1912/SchemaDock--packages-harness/",
-        "desc_zh": "数据库ER图与SQL迁移风险检查：把 SQL、Prisma、Drizzle 表结构画成ER图，数据库迁移前查出删列、锁表、外键缺索引并给出更安全的SQL，在SQL沙箱里试跑再回滚，还能生成测试数据。全部在本机运行。",
-        "desc_en": "ER diagram & SQL migration risk check: draw database ER diagrams from SQL, Prisma or Drizzle, get safer migration SQL, dry-run in…"
-      },
-      {
-        "name": "token-cost-budget-limit-tokenlid#Token费用-预算止损-成本控制",
-        "npm": "dsh-token-cost-budget-limit-tokenlid",
-        "owner": "gifts1912",
-        "category": "usage",
-        "version": "0.1.19",
-        "stars": 0,
-        "downloads": 4598,
-        "downloads_npm": 4251,
-        "downloads_mirror": 347,
-        "mirror_ratio": 0.0755,
-        "added": "2026-12-19",
-        "url": "https://github.com/gifts1912/token-cost-budget-limit-tokenlid/tree/main/packages/harness",
-        "page": "https://awesome-dsh-plugin.com/p/gifts1912/token-cost-budget-limit-tokenlid--packages-harness/",
-        "desc_zh": "Token费用预估与预算止损：开跑前按本机历史估算花费区间，按DeepSeek峰谷价和缓存价逐步累计，子代理也算在内；80%提醒，到100%拦下后续工具调用。支持DeepSeek、Claude计价，日志只在本机读取。",
-        "desc_en": "Token cost estimate and budget limit: price DeepSeek peak, off-peak and cache tokens, count subagents, warn at 80%, block tool ca…"
-      }
-    ],
-    "removed_top": [
-      {
-        "name": "dsh-cete",
-        "owner": "ZzimaR",
-        "npm": "dsh-cete",
-        "category": "agi",
-        "stars": 0
-      },
-      {
-        "name": "dsh-bookshelf",
-        "owner": "Chriszzx",
-        "npm": null,
-        "category": "ui",
-        "stars": 1
-      },
-      {
-        "name": "dsh-workspace-plugins#dsh-workspace-move-top",
-        "owner": "dongsheng123132",
-        "npm": null,
-        "category": "ui",
-        "stars": 1
-      },
-      {
-        "name": "dsh-arrowkey-nav",
-        "owner": "drscrewdriver",
-        "npm": "dsh-arrowkey-nav",
-        "category": "ui",
-        "stars": 3
-      },
-      {
-        "name": "dsh-brief-sidebar",
-        "owner": "drscrewdriver",
-        "npm": "dsh-brief-sidebar",
-        "category": "ui",
-        "stars": 6
-      },
-      {
-        "name": "dsh-canvas-tsx-sidebar",
-        "owner": "drscrewdriver",
-        "npm": "dsh-canvas-tsx-sidebar",
-        "category": "ui",
-        "stars": 3
-      },
-      {
-        "name": "dsh-input-traffic",
-        "owner": "drscrewdriver",
-        "npm": "dsh-input-traffic",
-        "category": "ui",
-        "stars": 7
-      },
-      {
-        "name": "dsh-paste-dock",
-        "owner": "drscrewdriver",
-        "npm": "dsh-paste-dock",
-        "category": "ui",
-        "stars": 4
-      },
-      {
-        "name": "dsh-sidebar-fold",
-        "owner": "drscrewdriver",
-        "npm": "dsh-sidebar-fold",
-        "category": "ui",
-        "stars": 10
-      },
-      {
-        "name": "dsh-tidy-display",
-        "owner": "drscrewdriver",
-        "npm": "dsh-tidy-display",
-        "category": "ui",
-        "stars": 6
-      },
-      {
-        "name": "sidebar-tidy",
-        "owner": "huangyu8675-oss",
-        "npm": null,
-        "category": "ui",
-        "stars": 1
-      },
-      {
-        "name": "dsh-atlas-list",
-        "owner": "miorin-chan",
-        "npm": "@miorin/dsh-atlas-list",
-        "category": "ui",
-        "stars": 0
-      },
-      {
-        "name": "dsh-atlas-visual",
-        "owner": "miorin-chan",
-        "npm": "@miorin/dsh-atlas-visual",
-        "category": "ui",
-        "stars": 0
-      },
-      {
-        "name": "dsh-atlas-workspace",
-        "owner": "miorin-chan",
-        "npm": "@miorin/dsh-atlas-workspace",
-        "category": "ui",
-        "stars": 0
-      },
-      {
-        "name": "dsh-github-console",
-        "owner": "no-Lord",
-        "npm": null,
-        "category": "ui",
-        "stars": 2
-      },
-      {
-        "name": "DSHift",
-        "owner": "SamuelChung2010",
-        "npm": null,
-        "category": "ui",
-        "stars": 11
-      },
-      {
-        "name": "dsh-prompt-optimizer",
-        "owner": "Stijnus",
-        "npm": null,
-        "category": "ui",
-        "stars": 2
-      },
-      {
-        "name": "dsh-context-control",
-        "owner": "creatjy",
-        "npm": null,
-        "category": "usage",
-        "stars": 1
-      },
-      {
-        "name": "token-cost-budget-limit-tokenlid#harness",
-        "owner": "gifts1912",
-        "npm": "dsh-token-cost-budget-limit-tokenlid",
-        "category": "usage",
-        "stars": 0
-      },
-      {
-        "name": "dsh-qianwen-status-dashboard",
-        "owner": "tobeychan",
-        "npm": "dsh-qianwen-status-dashboard",
-        "category": "usage",
-        "stars": 0
-      }
-    ],
-    "surges_top": [
-      {
-        "name": "dsh-mcp-connector",
-        "npm": "dsh-mcp-connector",
-        "owner": "duhu2000",
-        "category": "tools",
-        "version": "0.2.135",
-        "stars": 171,
-        "downloads": 366888,
-        "downloads_npm": 245674,
-        "downloads_mirror": 121214,
-        "mirror_ratio": 0.3304,
-        "added": "2026-10-21",
-        "url": "https://github.com/duhu2000/dsh-mcp-connector",
-        "page": "https://awesome-dsh-plugin.com/p/duhu2000/dsh-mcp-connector/",
-        "desc_zh": "MCP连接器：DeepSeek Harness 的专业 MCP 市场、数据市场与 MCP 管理面板，汇聚企业、金融、法律、专利、科研和地理等 Model Context Protocol（MCP）数据源。通过超百个 MCP连接器接入 MCP Server，支…",
-        "desc_en": "MCP Connector for DeepSeek Harness: a specialist MCP marketplace and MCP manager panel for Model Context Protocol data sources. C…",
-        "delta_downloads_30d": 165827,
-        "delta_mirror_30d": 92634
-      },
-      {
-        "name": "dsh-mobile-plugin",
-        "npm": "dsh-mobile-plugin",
-        "owner": "WNLUO",
-        "category": "remote",
-        "version": "0.5.223",
-        "stars": 1120,
-        "downloads": 12266760,
-        "downloads_npm": 11921386,
-        "downloads_mirror": 345374,
-        "mirror_ratio": 0.0282,
-        "added": "2026-10-21",
-        "url": "https://github.com/WNLUO/dsh-mobile-plugin",
-        "page": "https://awesome-dsh-plugin.com/p/WNLUO/dsh-mobile-plugin/",
-        "desc_zh": "DeepSeek Harness App 让你在手机上使用这台电脑或服务器上的 DeepSeek Harness。手机和平板都能用，安卓和苹果都支持。在手机上可以继续对话、查看文件、管理插件，也可以从正在用的这一台连上其他几台上的 DeepSeek Harn…",
-        "desc_en": "The DeepSeek Harness app lets you use the DeepSeek Harness on this computer or server from your phone. Phones and tablets both wo…",
-        "delta_downloads_30d": 191008,
-        "delta_mirror_30d": 22473
-      },
-      {
-        "name": "investment-workbench",
-        "npm": "@m.yang/investment-workbench",
-        "owner": "chytest1",
-        "category": "ui",
-        "version": "1.0.4",
-        "stars": 1,
-        "downloads": 19582,
-        "downloads_npm": 1154,
-        "downloads_mirror": 18428,
-        "mirror_ratio": 0.9411,
-        "added": "2026-12-07",
-        "url": "https://github.com/chytest1/investment-workbench",
-        "page": "https://awesome-dsh-plugin.com/p/chytest1/investment-workbench/",
-        "desc_zh": "Harness 主栏里的 A 股 / 港股投资工作台：市场总览、自选监控、研报追踪、公告追踪与可自定义的价值筛选，个股抽屉按巴菲特 / 格雷厄姆 / 施洛斯 / 龟龟四套规则打分。",
-        "desc_en": "A-share and Hong Kong investment workbench in the Harness main panel, with index overview, watchlist, broker-report and announcem…",
-        "delta_downloads_30d": 12589,
-        "delta_mirror_30d": 12496
-      },
-      {
-        "name": "dsh-received-ack",
-        "npm": "dsh-received-ack",
-        "owner": "bdmyd6",
-        "category": "ui",
-        "version": "0.2.5",
-        "stars": 0,
-        "downloads": 23233,
-        "downloads_npm": 1557,
-        "downloads_mirror": 21676,
-        "mirror_ratio": 0.933,
-        "added": "2026-12-10",
-        "url": "https://github.com/bdmyd6/dsh-received-ack",
-        "page": "https://awesome-dsh-plugin.com/p/bdmyd6/dsh-received-ack/",
-        "desc_zh": "为已完成的助手回复添加独立的 Get 已收到按钮和分级赞踩，在用户下次发消息时将确认和评分传给模型，不会主动启动新一轮。",
-        "desc_en": "Adds a Get button and graded thumbs-up/down ratings to finished assistant replies, then sends them to the model on the next user…",
-        "delta_downloads_30d": 12620,
-        "delta_mirror_30d": 12487
-      },
-      {
-        "name": "dsh-footer-order",
-        "npm": "@choi-p/dsh-footer-order",
-        "owner": "Choi-Peng",
-        "category": "ui",
-        "version": "0.5.2",
-        "stars": 1,
-        "downloads": 21470,
-        "downloads_npm": 863,
-        "downloads_mirror": 20607,
-        "mirror_ratio": 0.9598,
-        "added": "2026-10-21",
-        "url": "https://github.com/Choi-Peng/dsh-footer-order",
-        "page": "https://awesome-dsh-plugin.com/p/Choi-Peng/dsh-footer-order/",
-        "desc_zh": "DSH 侧边栏页脚排序：将 sidebar.footer.action 槽位改为上下堆叠，并允许用户配置各条目自上而下的排列顺序。",
-        "desc_en": "DSH sidebar footer ordering: forces the sidebar.footer.action slot into a vertical stack and lets users configure the top-to-bott…",
-        "delta_downloads_30d": 12381,
-        "delta_mirror_30d": 12485
-      },
-      {
-        "name": "dsh-content-width-ruler",
-        "npm": "dsh-content-width-ruler",
-        "owner": "Bobnemimimmi",
-        "category": "ui",
-        "version": "0.2.3",
-        "stars": 1,
-        "downloads": 22835,
-        "downloads_npm": 1243,
-        "downloads_mirror": 21592,
-        "mirror_ratio": 0.9456,
-        "added": "2026-12-10",
-        "url": "https://github.com/Bobnemimimmi/dsh-content-width-ruler",
-        "page": "https://awesome-dsh-plugin.com/p/Bobnemimimmi/dsh-content-width-ruler/",
-        "desc_zh": "拖动 DSH 原生拖拽条时，实时显示会话正文与左右侧边栏宽度相对各自默认值的偏移，正文支持可选的位置吸附步长。",
-        "desc_en": "Shows the live width offset of the conversation body and of both sidebars from their native defaults while dragging DSH's native…",
-        "delta_downloads_30d": 12628,
-        "delta_mirror_30d": 12484
-      },
-      {
-        "name": "dsh-audio-rail-macos",
-        "npm": "dsh-audio-rail-macos",
-        "owner": "Blueteemo",
-        "category": "ui",
-        "version": "1.1.0",
-        "stars": 1,
-        "downloads": 22515,
-        "downloads_npm": 922,
-        "downloads_mirror": 21593,
-        "mirror_ratio": 0.959,
-        "added": "2026-11-03",
-        "url": "https://github.com/Blueteemo/dsh-audio-rail-macos",
-        "page": "https://awesome-dsh-plugin.com/p/Blueteemo/dsh-audio-rail-macos/",
-        "desc_zh": "macOS 14.2+ 专享：Lingwuxin/dsh-audio-rail 的 macOS 对应版，让 DSH 会话页右侧的锚点跟着 Mac 播放的音乐律动，12 段真实频谱只改长度，不覆盖宿主的状态颜色与长度。首次运行需授予「音频录制」权限；请勿与 d…",
-        "desc_en": "macOS 14.2+ only: the macOS counterpart to Lingwuxin/dsh-audio-rail — the DSH conversation rail pulses with whatever the Mac is p…",
-        "delta_downloads_30d": 12425,
-        "delta_mirror_30d": 12476
-      },
-      {
-        "name": "muche-dsh-plugin",
-        "npm": "muche-dsh-plugin",
-        "owner": "NEINC1",
-        "category": "agi",
-        "version": "0.8.16",
-        "stars": 0,
-        "downloads": 23766,
-        "downloads_npm": 1969,
-        "downloads_mirror": 21797,
-        "mirror_ratio": 0.9172,
-        "added": "2026-10-21",
-        "url": "https://github.com/NEINC1/muche-dsh-plugin",
-        "page": "https://awesome-dsh-plugin.com/p/NEINC1/muche-dsh-plugin/",
-        "desc_zh": "连接小沐的 dsh 插件：和有持续状态的小沐聊天，小沐可调用本机 dsh 执行任务。",
-        "desc_en": "Chat panel for the MuChe companion with per-user backend settings, plus an outbound bridge that runs tasks on the user's local ds…",
-        "delta_downloads_30d": 12330,
-        "delta_mirror_30d": 12474
-      },
-      {
-        "name": "dsh-remove-deepseek-logo",
-        "npm": "dsh-remove-deepseek-logo",
-        "owner": "dlgrv",
-        "category": "ui",
-        "version": "1.1.3",
-        "stars": 1,
-        "downloads": 14564,
-        "downloads_npm": 1946,
-        "downloads_mirror": 12618,
-        "mirror_ratio": 0.8664,
-        "added": "2026-11-12",
-        "url": "https://github.com/dlgrv/dsh-remove-deepseek-logo",
-        "page": "https://awesome-dsh-plugin.com/p/dlgrv/dsh-remove-deepseek-logo/",
-        "desc_zh": "移除侧边栏里的 DeepSeek Harness 标志、品牌名、版本号，以及对话页的主视觉小鱼。",
-        "desc_en": "Removes the DeepSeek Harness logo, brand name, version string, and the conversation hero fish from the sidebar.",
-        "delta_downloads_30d": 12427,
-        "delta_mirror_30d": 12470
-      },
-      {
-        "name": "dsh-effort-cycle",
-        "npm": "dsh-effort-cycle",
-        "owner": "CHENJIAMIAN",
-        "category": "ui",
-        "version": "1.0.1",
-        "stars": 0,
-        "downloads": 22165,
-        "downloads_npm": 719,
-        "downloads_mirror": 21446,
-        "mirror_ratio": 0.9676,
-        "added": "2026-11-26",
-        "url": "https://github.com/CHENJIAMIAN/dsh-effort-cycle",
-        "page": "https://awesome-dsh-plugin.com/p/CHENJIAMIAN/dsh-effort-cycle/",
-        "desc_zh": "在输入框工具行加一个按钮：点一下切到模型支持的下一个思考档位，走到最高档再绕回最低档，如此循环。",
-        "desc_en": "Adds one button to the composer toolbar that cycles the model thinking level through every level it declares, wrapping from the h…",
-        "delta_downloads_30d": 12310,
-        "delta_mirror_30d": 12450
-      },
-      {
-        "name": "dsh-prompt-trove",
-        "npm": "dsh-prompt-trove",
-        "owner": "CIBUDAYI3906",
-        "category": "ui",
-        "version": "0.1.2",
-        "stars": 0,
-        "downloads": 16225,
-        "downloads_npm": 826,
-        "downloads_mirror": 15399,
-        "mirror_ratio": 0.9491,
-        "added": "2026-11-08",
-        "url": "https://github.com/CIBUDAYI3906/dsh-prompt-trove",
-        "page": "https://awesome-dsh-plugin.com/p/CIBUDAYI3906/dsh-prompt-trove/",
-        "desc_zh": "输入框常用提示词库：全局与项目两层 Markdown 文件，点一下或 @ 追加进草稿，不覆盖已写内容，项目库可随仓库进 git。它的 HTTP 路由没有 DSH 的访问检查，浏览器里打开的网页可以调用它们。",
-        "desc_en": "Composer prompt library: reusable global and per-project prompts are stored as Markdown files, appended to the draft on click or…",
-        "delta_downloads_30d": 12250,
-        "delta_mirror_30d": 12447
-      },
-      {
-        "name": "dsh-floating-qa",
-        "npm": "dsh-floating-qa",
-        "owner": "a410702849",
-        "category": "ui",
-        "version": "1.0.3",
-        "stars": 0,
-        "downloads": 22283,
-        "downloads_npm": 661,
-        "downloads_mirror": 21622,
-        "mirror_ratio": 0.9703,
-        "added": "2026-11-25",
-        "url": "https://github.com/a410702849/dsh-floating-qa",
-        "page": "https://awesome-dsh-plugin.com/p/a410702849/dsh-floating-qa/",
-        "desc_zh": "把 DSH 会话中的任意问答钉成按会话隔离的可拖拽悬浮速查列表，支持单行摘要、可配置上限与点击查看问答详情的遮罩。",
-        "desc_en": "Pin any question/answer pair from a DSH conversation into a per-session floating quick-reference list, with draggable placement,…",
-        "delta_downloads_30d": 12384,
-        "delta_mirror_30d": 12440
-      },
-      {
-        "name": "dsh-welcome",
-        "npm": "@adsqwui/dsh-welcome",
-        "owner": "adsqwui",
-        "category": "ui",
-        "version": "2.2.0",
-        "stars": 0,
-        "downloads": 22188,
-        "downloads_npm": 597,
-        "downloads_mirror": 21591,
-        "mirror_ratio": 0.9731,
-        "added": "2026-11-22",
-        "url": "https://github.com/adsqwui/dsh-welcome",
-        "page": "https://awesome-dsh-plugin.com/p/adsqwui/dsh-welcome/",
-        "desc_zh": "将空白会话页的标志、标题与 Preview 徽标替换为五句固定问候之一，支持八种界面语言；可在「插件」中的插件页面设置名字，问候会带上它。",
-        "desc_en": "Replaces the blank-chat logo, headline and Preview badge with one of five fixed greetings in eight interface languages, optionall…",
-        "delta_downloads_30d": 12418,
-        "delta_mirror_30d": 12435
-      },
-      {
-        "name": "dsh-zoom-ui",
-        "npm": "dsh-zoom-ui",
-        "owner": "dlgrv",
-        "category": "ui",
-        "version": "0.1.2",
-        "stars": 1,
-        "downloads": 11302,
-        "downloads_npm": 1123,
-        "downloads_mirror": 10179,
-        "mirror_ratio": 0.9006,
-        "added": "2026-12-03",
-        "url": "https://github.com/dlgrv/dsh-zoom-ui",
-        "page": "https://awesome-dsh-plugin.com/p/dlgrv/dsh-zoom-ui/",
-        "desc_zh": "全局缩放 DeepSeek Harness 网页客户端界面：Cmd/Ctrl +/-/0，缩放级别跨重启保持。",
-        "desc_en": "Global UI zoom for the DeepSeek Harness web client: Cmd/Ctrl +/-/0, persisted across restarts.",
-        "delta_downloads_30d": 10234,
-        "delta_mirror_30d": 10097
-      },
-      {
-        "name": "dsh-prompt-clarifier",
-        "npm": "dsh-prompt-clarifier",
-        "owner": "Duanyy0813",
-        "category": "ui",
-        "version": "0.3.7",
-        "stars": 1,
-        "downloads": 11239,
-        "downloads_npm": 1093,
-        "downloads_mirror": 10146,
-        "mirror_ratio": 0.9027,
-        "added": "2026-11-02",
-        "url": "https://github.com/Duanyy0813/dsh-prompt-clarifier",
-        "page": "https://awesome-dsh-plugin.com/p/Duanyy0813/dsh-prompt-clarifier/",
-        "desc_zh": "在 DSH 输入框添加「提示词优化」按钮；开启自动模式后，在助手开始执行前先用旁路模型结合最近会话上下文改写提示词，无法确定改写方式时先用原生提问卡片确认，各阶段以命令卡片在主对话中播报，分析失败时按原文继续。",
-        "desc_en": "Adds a prompt-refine button to the DSH composer and, when auto mode is on, refines the prompt before the agent starts by rewritin…",
-        "delta_downloads_30d": 10048,
-        "delta_mirror_30d": 10059
-      },
-      {
-        "name": "dsh-connect-workbuddy",
-        "npm": "dsh-connect-workbuddy",
-        "owner": "dingminhua",
-        "category": "model",
-        "version": "5.43.4",
-        "stars": 2956,
-        "downloads": 318313,
-        "downloads_npm": 200392,
-        "downloads_mirror": 117921,
-        "mirror_ratio": 0.3705,
-        "added": "2026-10-21",
-        "url": "https://github.com/dingminhua/dsh-connect-workbuddy",
-        "page": "https://awesome-dsh-plugin.com/p/dingminhua/dsh-connect-workbuddy/",
-        "desc_zh": "将本机登录的 WorkBuddy 模型（国内版与国际版）接入 DSH，每次刷新按上游目录读取每个模型的积分倍率，支持逐模型图片输入开关、带自动换号的账号池、手动每日签到，以及卡片与输入框里的只读积分胶囊读数。",
-        "desc_en": "Connects locally signed-in WorkBuddy models, CN and international alike, to DSH, reading each model's credit multiplier from the…",
-        "delta_downloads_30d": 25505,
-        "delta_mirror_30d": 9077
-      },
-      {
-        "name": "dsh-turn-music",
-        "npm": "dsh-turn-music",
-        "owner": "ramwin",
-        "category": "notify",
-        "version": "0.5.0",
-        "stars": 0,
-        "downloads": 9725,
-        "downloads_npm": 1065,
-        "downloads_mirror": 8660,
-        "mirror_ratio": 0.8905,
-        "added": "2026-10-21",
-        "url": "https://github.com/ramwin/dsh-turn-music",
-        "page": "https://awesome-dsh-plugin.com/p/ramwin/dsh-turn-music/",
-        "desc_zh": "回合提醒音乐：对话（回合）结束时播放铃声或任意本地音频提醒你回来——内置合成的电话「叮铃铃」，也可填宿主机绝对路径或直接在设置页上传；右下角浮标可暂停/继续/关闭，默认循环响到你手动停；设置项在「设置 → 内置插件」里，部署级默认值可写进 cordis.pa…",
-        "desc_en": "Turn-finished music reminder: when an agent turn ends, play a ringtone or any local audio file (bundled synthesised telephone rin…",
-        "delta_downloads_30d": 8778,
-        "delta_mirror_30d": 8633
-      },
-      {
-        "name": "lin-answer-now",
-        "npm": "lin-answer-now",
-        "owner": "lin1213812138",
-        "category": "dev",
-        "version": "1.2.3",
-        "stars": 0,
-        "downloads": 9808,
-        "downloads_npm": 1180,
-        "downloads_mirror": 8628,
-        "mirror_ratio": 0.8797,
-        "added": "2026-10-26",
-        "url": "https://github.com/lin1213812138/lin-answer-now",
-        "page": "https://awesome-dsh-plugin.com/p/lin1213812138/lin-answer-now/",
-        "desc_zh": "让 agent 一拿到结果就交付：把\"先交付、少查询\"写进系统提示，并在工具调用持续堆积时逐级提醒它收尾。",
-        "desc_en": "Makes the agent answer as soon as it has one: injects a deliver-first rule into the system prompt and escalates reminders when to…",
-        "delta_downloads_30d": 8506,
-        "delta_mirror_30d": 8601
-      },
-      {
-        "name": "dsh-just-chat",
-        "npm": "dsh-just-chat",
-        "owner": "exoticknight",
-        "category": "ui",
-        "version": "0.1.8",
-        "stars": 2,
-        "downloads": 9944,
-        "downloads_npm": 1268,
-        "downloads_mirror": 8676,
-        "mirror_ratio": 0.8725,
-        "added": "2026-10-21",
-        "url": "https://github.com/exoticknight/dsh-just-chat",
-        "page": "https://awesome-dsh-plugin.com/p/exoticknight/dsh-just-chat/",
-        "desc_zh": "从首页或侧栏一键进入 DeepSeek Harness 原生对话；匹配工作区有未使用会话时复用。",
-        "desc_en": "Open a native DeepSeek Harness conversation from Home or the sidebar; reuse an unused conversation in a matching workspace when a…",
-        "delta_downloads_30d": 8401,
-        "delta_mirror_30d": 8553
-      },
-      {
-        "name": "dsh-subagent-agy-slots",
-        "npm": "dsh-subagent-agy-slots",
-        "owner": "xyonium",
-        "category": "agi",
-        "version": "0.2.6",
-        "stars": 0,
-        "downloads": 20907,
-        "downloads_npm": 3977,
-        "downloads_mirror": 16930,
-        "mirror_ratio": 0.8098,
-        "added": "2026-12-08",
-        "url": "https://github.com/xyonium/dsh-subagent-agy-slots",
-        "page": "https://awesome-dsh-plugin.com/p/xyonium/dsh-subagent-agy-slots/",
-        "desc_zh": "把任务委派给官方 Google Antigravity CLI（agy）作为 DSH 子代理，每次调用可选账号槽位、模型与推理强度。",
-        "desc_en": "Delegates a task to the official Google Antigravity CLI (agy) as a DSH subagent, picking the account slot, model and reasoning ef…",
-        "delta_downloads_30d": 7913,
-        "delta_mirror_30d": 7468
-      }
-    ],
+    "added_count": 0,
+    "removed_count": 0,
+    "new_redline_count": 40,
+    "added_top": [],
+    "removed_top": [],
+    "surges_top": [],
     "new_redlines_top": [
       {
-        "name": "dsh-together",
-        "owner": "shkzhang",
-        "npm": "dsh-harness-together",
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/shkzhang/dsh-together"
-      },
-      {
-        "name": "dsh-codex-adapter",
-        "owner": "zx-yk",
-        "npm": "@zoraxylia/dsh-codex-adapter",
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/zx-yk/dsh-codex-adapter"
-      },
-      {
-        "name": "dsh-opencode-TUI",
-        "owner": "chinazph666",
-        "npm": "@chinazph666/dsh-opencode-tui",
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/chinazph666/dsh-opencode-TUI"
-      },
-      {
-        "name": "dsh-bookberth",
-        "owner": "Chriszzx",
+        "name": "dsh-drag-and-drop",
+        "owner": "AKIRACOD",
         "npm": null,
         "flags": [
           "reads credentials/secrets AND has network access"
         ],
-        "url": "https://github.com/Chriszzx/dsh-bookberth"
+        "url": "https://github.com/AKIRACOD/dsh-drag-and-drop"
       },
       {
-        "name": "dsh-cuda-monitor",
-        "owner": "CilaWaller",
+        "name": "dsh-drag-and-drop",
+        "owner": "bill9109",
         "npm": null,
         "flags": [
           "reads credentials/secrets AND has network access"
         ],
-        "url": "https://github.com/CilaWaller/dsh-cuda-monitor"
+        "url": "https://github.com/bill9109/dsh-drag-and-drop"
       },
       {
-        "name": "BubbleAsk#dsh-plugin",
-        "owner": "cskkxjk",
+        "name": "dsh-popout-sidebar",
+        "owner": "e2mcc",
+        "npm": "dsh-popout-sidebar",
+        "flags": [
+          "uses plaintext http:// to www.xfa.org"
+        ],
+        "url": "https://github.com/e2mcc/dsh-popout-sidebar"
+      },
+      {
+        "name": "dsh-tui-pi",
+        "owner": "fan56",
+        "npm": "@aiwayds/dsh-tui-pi",
+        "flags": [
+          "runs code at install time (postinstall)"
+        ],
+        "url": "https://github.com/fan56/dsh-tui-pi"
+      },
+      {
+        "name": "dsh-wallhaven-wallpaper",
+        "owner": "HaydenSmith1121",
+        "npm": null,
+        "flags": [
+          "uses plaintext http:// to w.wallhaven.cc"
+        ],
+        "url": "https://github.com/HaydenSmith1121/dsh-wallhaven-wallpaper"
+      },
+      {
+        "name": "dsh-flowglass",
+        "owner": "Iwctwbh",
+        "npm": "dsh-flowglass",
+        "flags": [
+          "reads credentials/secrets AND has network access"
+        ],
+        "url": "https://github.com/Iwctwbh/dsh-flowglass"
+      },
+      {
+        "name": "dsh-flyout-sidebar",
+        "owner": "oxlyn",
+        "npm": "dsh-flyout-sidebar",
+        "flags": [
+          "uses plaintext http:// to www.xfa.org"
+        ],
+        "url": "https://github.com/oxlyn/dsh-flyout-sidebar"
+      },
+      {
+        "name": "dsh-xueqiu",
+        "owner": "wanderer-yk",
+        "npm": "dsh-xueqiu",
+        "flags": [
+          "uses plaintext http:// to 127.0.0.1.evil.com:3080"
+        ],
+        "url": "https://github.com/wanderer-yk/dsh-xueqiu"
+      },
+      {
+        "name": "DeepSeek-Harness-chat-billing",
+        "owner": "rayadesune",
+        "npm": "@rayadesu/dsh-billing",
+        "flags": [
+          "reads credentials/secrets AND has network access"
+        ],
+        "url": "https://github.com/rayadesune/DeepSeek-Harness-chat-billing"
+      },
+      {
+        "name": "dsh-damage-pulse",
+        "owner": "wssfk12138",
+        "npm": "dsh-damage-pulse",
+        "flags": [
+          "reads credentials/secrets AND has network access"
+        ],
+        "url": "https://github.com/wssfk12138/dsh-damage-pulse"
+      },
+      {
+        "name": "deepseek-style-theme",
+        "owner": "Lichtspur",
+        "npm": "dsh-deepseek-style-theme",
+        "flags": [
+          "reads credentials/secrets AND has network access"
+        ],
+        "url": "https://github.com/Lichtspur/deepseek-style-theme"
+      },
+      {
+        "name": "dsh-proactive",
+        "owner": "beijingwahw",
+        "npm": null,
+        "flags": [
+          "uses plaintext http:// to mock.local"
+        ],
+        "url": "https://github.com/beijingwahw/dsh-proactive"
+      },
+      {
+        "name": "dsh-opencode-go",
+        "owner": "Duskriver",
+        "npm": "dsh-opencode-go",
+        "flags": [
+          "reads credentials/secrets AND has network access"
+        ],
+        "url": "https://github.com/Duskriver/dsh-opencode-go"
+      },
+      {
+        "name": "dsh-llm-config",
+        "owner": "EmotionG",
         "npm": null,
         "flags": [
           "reads credentials/secrets AND has network access"
         ],
-        "url": "https://github.com/cskkxjk/BubbleAsk/tree/main/dsh-plugin"
+        "url": "https://github.com/EmotionG/dsh-llm-config"
       },
       {
-        "name": "DSH_AMD_TokenFactory_Status",
-        "owner": "liuliuliu0127",
+        "name": "dsh-llm-commandcode",
+        "owner": "NOirBRight",
         "npm": null,
         "flags": [
           "reads credentials/secrets AND has network access"
         ],
-        "url": "https://github.com/liuliuliu0127/DSH_AMD_TokenFactory_Status"
-      },
-      {
-        "name": "dsh-gh-console",
-        "owner": "no-Lord",
-        "npm": null,
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/no-Lord/dsh-gh-console"
-      },
-      {
-        "name": "dsh-mail",
-        "owner": "pengivy-yan",
-        "npm": null,
-        "flags": [
-          "reads credentials/secrets AND has network access",
-          "uses literal IP 192.0.0.8 for network access"
-        ],
-        "url": "https://github.com/pengivy-yan/dsh-mail"
-      },
-      {
-        "name": "dsh-better-chat",
-        "owner": "SamuelChung2010",
-        "npm": "@samuelchung2010/dsh-better-chat",
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/SamuelChung2010/dsh-better-chat"
-      },
-      {
-        "name": "dsh-visual-response",
-        "owner": "Scienmicroit",
-        "npm": "dsh-visual-response",
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/Scienmicroit/dsh-visual-response"
-      },
-      {
-        "name": "fisharium",
-        "owner": "WLXB-GC7",
-        "npm": null,
-        "flags": [
-          "uses plaintext http:// to fisharium.local",
-          "uses literal IP 169.254.169.254 for network access"
-        ],
-        "url": "https://github.com/WLXB-GC7/fisharium"
-      },
-      {
-        "name": "dsh-meideng-astr-explorer",
-        "owner": "yixikkjkj",
-        "npm": "@yixikkjkj/dsh-meideng-astr-explorer",
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/yixikkjkj/dsh-meideng-astr-explorer"
-      },
-      {
-        "name": "dsh-plugin#dsh-chatgpt-usage-monitor",
-        "owner": "fadhriza",
-        "npm": null,
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/fadhriza/dsh-plugin/tree/main/dsh-chatgpt-usage-monitor"
-      },
-      {
-        "name": "dsh-agent-quota",
-        "owner": "fuleiwww-ctrl",
-        "npm": "dsh-agent-quota",
-        "flags": [
-          "reads credentials/secrets AND has network access"
-        ],
-        "url": "https://github.com/fuleiwww-ctrl/dsh-agent-quota"
+        "url": "https://github.com/NOirBRight/dsh-llm-commandcode"
       }
     ]
   },
