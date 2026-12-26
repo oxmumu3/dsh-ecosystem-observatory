@@ -323,3 +323,24 @@ export function ecosystemInsights(universe, data, tasks) {
   };
   return { concentration, alternatives, winners, visibility: rankedVisibility(universe, end) };
 }
+
+// One character per directory row and target. Do the semver work at build
+// time and reuse the result before and after the search index is hydrated.
+export function hostMatrix(rows, hosts=[]) {
+  return hosts.map(({version,channel}) => {
+    const symbols = {matches:'+',excludes:'-',undeclared:'?',unparsed:'!'};
+    const memo=new Map();
+    const codes=rows.map(row=>{
+      const engine=row[10];
+      if(!memo.has(engine)) memo.set(engine,symbols[declaration(engine,version)]);
+      return memo.get(engine);
+    }).join('');
+    return {version,channel,codes};
+  });
+}
+export function packageDeclarations(matrix, index) {
+  const states={'+':'matches','-':'excludes','?':'undeclared','!':'unparsed'};
+  return matrix.map(({version,channel,codes})=>({
+    version, channel, declaration:states[codes[index]] || 'unparsed', runtime_passed:null
+  }));
+}

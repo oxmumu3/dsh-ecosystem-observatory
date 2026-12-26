@@ -20,7 +20,7 @@ The public website and standalone HTML use the same data. For a single package o
 
 - [Refresh status](https://oxmumu3.github.io/dsh-ecosystem-observatory/v1/status.json) reports `pending`, missing stages, `last_complete` and `stale_from`. Compare the Shanghai calendar date to `stale_from` at read time. The API's `stale` flag reflects build time only.
 - Read `track_review` before interpreting a missing classification, `downloads.weekly` and `downloads.verification` for measurement windows, and the two `lenses` in each track for denominators. Download totals include automated requests.
-- For version checks read `compatibility.hosts` by exact target. A release marked alpha may be newer than the non-experimental target. Runtime verification is unknown unless evidence exists. See `creators.repeat_publishers` and `concentration.half_by_owner` for coverage and attribution.
+- For version checks read `compatibility.hosts` by exact target and each plugin’s `host_declarations`. A release marked alpha may be newer than the non-experimental target. Runtime verification is unknown unless evidence exists. See `creators.repeat_publishers` and `concentration.half_by_owner` for coverage and attribution.
 
 ## Measurement
 

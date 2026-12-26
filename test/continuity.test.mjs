@@ -125,3 +125,17 @@ test('task supply ignores pending labels and channels, distinguishes unknown dec
     assert.doesNotMatch(output, /undefined|NaN|null|Infinity/);
   }
 });
+
+test('a package can declare the RC without covering alpha, no runtime verdict inferred',async()=>{
+  const {hostMatrix,packageDeclarations}=await import('../scripts/lib/continuity.mjs');
+  const hosts=[{version:'0.3.0-rc.5',channel:'rc'},{version:'0.4.0-alpha.2',channel:'alpha'}];
+  const rows=['>=0.3.0-rc.1 <0.4.0-0','', 'garbage'].map(engine=>Object.assign([],{10:engine}));
+  const matrix=JSON.parse(JSON.stringify(hostMatrix(rows,hosts)));
+  const [rc,alpha]=packageDeclarations(matrix,0);
+  assert.equal(rc.declaration,'matches');
+  assert.equal(alpha.declaration,'excludes');
+  assert.equal(rc.runtime_passed,null);
+  assert.equal(packageDeclarations(matrix,1)[1].declaration,'undeclared');
+  assert.equal(packageDeclarations(matrix,2)[0].declaration,'unparsed');
+  assert.deepEqual(packageDeclarations([],0),[]);
+});

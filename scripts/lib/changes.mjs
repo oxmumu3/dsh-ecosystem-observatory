@@ -385,6 +385,7 @@ export function buildAgentPayload(p, ctx = {}) {
     snapshot: snapshotDate,
     delivery: ctx.delivery,
     track_review: p.ai?.method,
+    host_declarations: p.host_declarations,
     window: windowStart && windowEnd ? `${windowStart}/${windowEnd}` : null,
     status: p.status || 'none',
     changes,

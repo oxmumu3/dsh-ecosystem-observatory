@@ -1,5 +1,5 @@
 import { deliveryState } from './lib/review-state.mjs';
-import { ecosystemInsights } from './lib/continuity.mjs';
+import { hostMatrix, packageDeclarations, ecosystemInsights } from './lib/continuity.mjs';
 import { loadRankBaseline, buildPrecomputedDiffContext, fastRankCrossings } from './lib/rank-history.mjs';
 import { trackEvidence, weeklyEvidence, downloadVerification } from './lib/evidence.mjs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -96,6 +96,7 @@ async function main() {
   const delivery = deliveryState(data.meta,rawResearch.counts,rawResearch.review);
 
 
+  const hostChecks=hostMatrix(rawCoord.rows,data.compatibility.hosts);
   const items = rawCoord.rows.map((r, i) => {
     const [name, owner] = r;
     const [dlNpm, status, lastDate, prof, ai] = rawResearch.extra[i];
@@ -120,6 +121,7 @@ async function main() {
       version: r[8],
       added: fmtYYMMDD(r[9]),
       engine: r[10],
+      host_declarations:packageDeclarations(hostChecks,i),
       pubDate: fmtYYMMDD(r[11]),
       isMono: !!r[12],
       url: r[13] || `https://github.com/${owner}/${name}`,
@@ -611,6 +613,7 @@ async function main() {
         return {
           rank: rankMap.get(p.key),
           track_review: p.ai?.method,
+        host_declarations: p.host_declarations,
         plugin: p.npm,
           title: p.title || null,
           owner: p.owner,
@@ -659,6 +662,7 @@ async function main() {
       const stub = JSON.stringify({
         schema: 1,
         track_review: p.ai?.method,
+        host_declarations: p.host_declarations,
         plugin: p.npm,
         key: p.key,
         title: p.title || null,

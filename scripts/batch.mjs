@@ -217,7 +217,7 @@ export async function run(phase) {
         payload.messages[0].content +=
           '\n有效分类id：' + Object.keys(tasks).join(',') + '。无法匹配时可少选，不要输出不存在的id。';
         if (phase === 'audit') payload.messages[0].content +=
-          '\n若选择 personal，ab 必须是两个均能引用有效原文的整数行号。证据不全则不选 personal，ab 返回空数组。不要引用空行或代码。';
+          '\n仅返回一个对象，四个字段 a、ab、c、r 都必填。c 严格为 high、medium 或 low，r 必须是字符串。a 最多三项，多余标签舍弃。若选择 personal，ab 必须是两个均能引用有效原文的整数行号。证据不全则不选 personal，ab 返回空数组。不要引用空行或代码。';
         payload.temperature = 0.15 * (1 + attempt);
       }
       if (phase === 'facts' && (previous || attempt)) {

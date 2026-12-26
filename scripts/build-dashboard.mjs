@@ -1,4 +1,4 @@
-import { ecosystemInsights, releaseWindow } from './lib/continuity.mjs';
+import { hostMatrix, packageDeclarations, ecosystemInsights, releaseWindow } from './lib/continuity.mjs';
 import { renderContinuity, renderHostCoverage } from './lib/continuity-view.mjs';
 import { deliveryState } from './lib/review-state.mjs';
 import { loadRankBaseline } from './lib/rank-history.mjs';
@@ -59,6 +59,7 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
   const taskKeys = Object.keys(rawResearch.tasks);
   const tIdx = Object.fromEntries(taskKeys.map((k, i) => [k, i]));
 
+  const hostChecks = hostMatrix(rawCoord.rows,data.compatibility.hosts);
   const coreExtra = new Array(rawCoord.rows.length);
   const evidenceRows = new Array(rawCoord.rows.length);
   const items = [];
@@ -126,6 +127,7 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
       compat: rawCoord.compats[r[7]],
       version: r[8],
       added: fmtYYMMDDNode(r[9]),
+      host_declarations:packageDeclarations(hostChecks,i),
       engine: r[10],
       pubDate: fmtYYMMDDNode(r[11]),
       isMono: !!r[12],
@@ -409,6 +411,7 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
       compat: p.compat,
       version: p.version,
       added: p.added,
+      host_declarations:p.host_declarations,
       engine: p.engine,
       pubDate: p.pubDate,
       isMono: p.isMono,
@@ -438,6 +441,7 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
   }
 
   const boot = {
+    hostChecks,
     date: rawResearch.date,
     dates: rawCoord.dates,
     tasks: rawResearch.tasks,
@@ -1135,7 +1139,7 @@ ${css}
 <div id="tooltip" role="tooltip" hidden></div>
 ${payloadIslands}
 <script>
-${[deliveryState, createTracks, findPlugins, makeUniverse, verifyPackage, preferVerified, renderContinuity, renderHostCoverage, releaseWindow, renderMacro, trackEvidence, weeklyEvidence, downloadVerification, computeSnapshotDiff, buildAgentPayload].map((fn) => fn.toString()).join('\n')}
+${[packageDeclarations, deliveryState, createTracks, findPlugins, makeUniverse, verifyPackage, preferVerified, renderContinuity, renderHostCoverage, releaseWindow, renderMacro, trackEvidence, weeklyEvidence, downloadVerification, computeSnapshotDiff, buildAgentPayload].map((fn) => fn.toString()).join('\n')}
 (${dashboard.toString()})();
 </script>
 </body>
@@ -2556,86 +2560,14 @@ function dashboard() {
     const cls = d.querySelector('#cmp-close15');
     if (cls) cls.onclick = () => d.close();
   }
-  function classifyOceanClient15(n, value, tail, totVal, totCnt) {
-    if (!n || !totVal || !totCnt) return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
-    const globalMean = totVal / totCnt;
-    const ratio = (value / totVal) / (n / totCnt);
-    const exRatio = tail != null && globalMean > 0 ? tail / globalMean : null;
-    if (ratio >= 1.35 && (exRatio === null || exRatio < 0.70))
-      return { id: 'head_monopoly', zh: '巨头主导', en: 'Head-led', cls: 'is-head' };
-    if ((exRatio !== null && exRatio >= 0.70) || (ratio >= 1.15 && n < 700 && (exRatio === null || exRatio >= 0.55)))
-      return { id: 'blue_gap', zh: '蓝海机会', en: 'Blue ocean', cls: 'is-blue' };
-    if (n < 30)
-      return { id: 'early_niche', zh: '早期细分', en: 'Early niche', cls: 'is-bal' };
-    if ((n >= 650 && (ratio < 0.85 || (exRatio ?? 0) < 0.50)) || (ratio < 0.65 && (exRatio ?? 0) < 0.45))
-      return { id: 'red_crowded', zh: '红海拥挤', en: 'Crowded', cls: 'is-red' };
-    return { id: 'balanced', zh: '供需均衡', en: 'Balanced', cls: 'is-bal' };
-  }
-  function computeVerdictInfo15(p, sample) {
-    const k = state.metric;
-    const pre = coord.status !== 'ready' ? BOOT.views[p.key]?.ranks?.[k] : null;
-    const a = coord.universe || [];
-    let ocean = pre?.catOcean || null;
-    let catRank = pre?.cat || null;
-    let ladderText = '';
-    if (!pre && a.length && comparable(p) && !p.ambiguous) {
-      const catRows = a.filter((x) => !x.ambiguous && x.cat === p.cat);
-      const vals = catRows.map((x) => x[k]).sort((x, y) => y - x);
-      const catVal = vals.reduce((s, v) => s + v, 0);
-      const totVal = a.reduce((s, x) => s + x[k], 0);
-      const topSum = vals.slice(0, 3).reduce((s, v) => s + v, 0);
-      const tail = vals.length > 3 ? (catVal - topSum) / (vals.length - 3) : null;
-      ocean = classifyOceanClient15(vals.length, catVal, tail, totVal, a.length);
-      catRank = rankStats(p[k], vals);
-      const targets = [
-        ['25%', Math.ceil(0.25 * vals.length)],
-        ['10%', Math.ceil(0.1 * vals.length)],
-        ['3', 3],
-        ['1', 1],
-      ]
-        .filter(([, idx]) => idx <= vals.length)
-        .map(([l, idx]) => [l, vals[idx - 1]]);
-      const next = targets.find(([, thresh]) => p[k] < thresh);
-      if (catRank) {
-        ladderText = next
-          ? tr(`本类前 ${catRank.topPct}% · 距 Top ${next[0]} 差 ${fmt(next[1] - p[k])} 次`, `Cat Top ${catRank.topPct}% · +${fmt(next[1] - p[k])} to Top ${next[0]}`)
-          : tr(`本类 #1 已登顶`, `Category #1 leader`);
-      }
-    } else if (pre?.cat && comparable(p)) {
-      const next = (pre.ladder || []).find(([, thresh]) => p[k] < thresh);
-      ladderText = next
-        ? tr(`本类前 ${pre.cat.topPct}% · 距 Top ${next[0]} 差 ${fmt(next[1] - p[k])} 次`, `Cat Top ${pre.cat.topPct}% · +${fmt(next[1] - p[k])} to Top ${next[0]}`)
-        : tr(`本类 #1 已登顶`, `Category #1 leader`);
-    } else if (!p.npm) {
-      ladderText = tr('未发 npm 包，暂不参排', 'GitHub-only · not ranked');
-    } else if (comparable(p) && p[k] < 500) {
-      ladderText = tr(`距 500 活跃线差 ${fmt(500 - p[k])} 次`, `+${fmt(500 - p[k])} pulls to 500 floor`);
-    } else {
-      ladderText = tr('缺同期双源数据，暂不参排', 'Missing matched window');
-    }
-    const [cLabel] = compatMeta(p.compat);
-    const delivery = !p.npm
-      ? { cls: 'is-cap', text: tr('仅 GitHub · 建议发 npm 入官方索引', 'GitHub-only · publish npm to index') }
-      : p.compat === 'capped_below_03'
-        ? { cls: 'is-cap', text: tr('封顶 <0.3.0 · 建议升至 >=0.3.0-rc.1 <0.4.0-0', 'Cap <0.3.0 · bump to >=0.3.0-rc.1 <0.4.0-0') }
-        : p.compat === 'explicit_03x'
-          ? { cls: 'is-ok', text: tr('已发 npm · 声明支持 0.3.x', 'npm live · declares 0.3.x') }
-          : { cls: 'is-open', text: tr(`已发 npm · ${cLabel}（建议声明 0.3.x）`, `npm live · ${cLabel}`) };
-    const trackText = sample?.id
-      ? `${taskName(sample.id)}${sample.group?.total ? ` · ${fmt(sample.group.total)}${tr(' 款', '')}` : ''}`
-      : '';
-    return { ocean, catLabel: p.cat, ladderText, delivery, trackText };
-  }
-  function verdictStrip15(p, sample) {
-    const v = computeVerdictInfo15(p, sample);
-    const oBadge = v.ocean
-      ? `<span class="ocean-pill ${v.ocean.cls}">${tr(v.ocean.zh, v.ocean.en)}</span>`
-      : '';
-    return `<div class="verdict15">
-      <div class="verdict-cell15"><span>${tr('赛道水位', 'Track position')}</span><div class="verdict-val15"><b>${tr(`目录 ${v.catLabel}`, `Cat ${v.catLabel}`)}</b>${oBadge}${v.trackText ? `<small class="verdict-sub15">${tr(`主任务 · ${v.trackText}`, `Task · ${v.trackText}`)}</small>` : ''}</div></div>
-      <div class="verdict-cell15"><span>${tr('晋级阶梯', 'Next milestone')}</span><div class="verdict-val15"><b>${esc(v.ladderText)}</b></div></div>
-      <div class="verdict-cell15"><span>${tr('交付与兼容', 'Delivery & compat')}</span><div class="verdict-val15"><span class="pill-compat ${v.delivery.cls}">${esc(v.delivery.text)}</span></div></div>
-    </div>`;
+  function declarationText20(h) {
+    const label = {
+      matches: tr('声明覆盖', 'Range includes'),
+      excludes: tr('声明未覆盖', 'Range excludes'),
+      undeclared: tr('未声明范围', 'Undeclared range'),
+      unparsed: tr('范围待核', 'Range unclear'),
+    }[h.declaration];
+    return label + ' ' + h.version;
   }
   function renderPluginCardDataUrl15(p, sample) {
     const canvas = document.createElement('canvas');
@@ -2692,10 +2624,10 @@ function dashboard() {
     const multTxt = val != null ? `${(val / med).toFixed(1)}×` : '—';
     const nextRung = globalNextStep16(p);
     const isDivergentCard = k === 'dlNpm' && val != null && val >= 3000 && p.dlMirror >= 0 && p.dlMirror < 500;
-    const subCard1 = val != null ? (isDivergentCard ? tr(`镜像 ${fmt(p.dlMirror)} 次 · 未过 500 线`, `Mirror ${fmt(p.dlMirror)} (<500)`) : tr(`普通插件的 ${multTxt}`, `${multTxt} vs median`)) : '';
+    const subCard1 = val != null ? (isDivergentCard ? tr(`镜像 ${fmt(p.dlMirror)} 次 · 未过 500 线`, `Mirror ${fmt(p.dlMirror)} (<500)`) : tr(`可比包中位数的 ${multTxt}`, `${multTxt} vs median`)) : '';
     const cells = [
       [`${metricName()} (30d)`, readable(val), '#0062D1', subCard1],
-      [tr('全生态排位', 'Ecosystem rank'), gRank ? `前 ${gRank.topPct}%` : '—', '#0B0F19', gRank ? `#${fmt(gRank.rank)} / ${fmt(gRank.total)}` : ''],
+      [tr('全生态排位', 'Ecosystem rank'), gRank ? tr(`前 ${gRank.topPct}%`,`Top ${gRank.topPct}%`) : '—', '#0B0F19', gRank ? `#${fmt(gRank.rank)} / ${fmt(gRank.total)}` : ''],
       [tr('离下一档', 'Next milestone'), nextRung ? `+${fmt(nextRung[1] - val)}` : gRank?.rank === 1 ? '#1' : '—', '#0C7768', nextRung ? `${nextRung[0]} (#${nextRung[2]})` : ''],
     ];
     cells.forEach(([lbl, vTxt, col, sub], i) => {
@@ -2720,7 +2652,8 @@ function dashboard() {
     ctx.fillStyle = '#0B0F19';
     ctx.font = `600 20px ${sans}`;
     ctx.fillText(peerTxt, 92, 496);
-    const [cLabel] = compatMeta(p.compat);
+    const target = p.host_declarations?.find(h=>h.channel!=='alpha');
+    const cLabel = target && p.npm ? declarationText20(target) : compatMeta(p.compat)[0];
     ctx.fillStyle = '#3B4252';
     ctx.font = `500 19px ${sans}`;
     ctx.fillText(`${p.npm ? tr('已发 npm', 'npm live') : tr('仅 GitHub', 'GH-only')} · ${cLabel}${p.pubDate ? ` · ${tr('最近发版', 'Last release')} ${fmtDay(p.pubDate)}` : ''}`, 92, 532);
@@ -3385,7 +3318,7 @@ function dashboard() {
           p:
             leadLine +
             tr(
-              `再读当前项目的 README 和 package.json。\n结合生态基准地址，帮我挑 3 个任务最接近、镜像下载过 500 活跃线的插件，对比定位与差异。`,
+              `再读当前项目的 README 和 package.json。\n结合生态基准地址，帮我挑 3 个任务最接近、镜像近 30 天请求达到 500 次的插件，对比定位与差异。`,
               `Then read my README and package.json, and pick 3 closest active peers (mirror ≥500) to benchmark positioning and gaps.`,
             ),
         };
@@ -3527,10 +3460,11 @@ function dashboard() {
         peerDeltaTxt = tr(`同类「${esc(taskName(sample.id))}」<b>第 ${fmt(sample.rank.rank)}</b> / ${fmt(sample.rank.total)}${thinTag}${gapTxt}`, `<b>#${fmt(sample.rank.rank)}</b> / ${fmt(sample.rank.total)} in ${esc(taskName(sample.id))}${thinTag}${gapTxt}`);
       }
     }
-    const [cLabel] = compatMeta(p.compat);
+    const hosts=p.npm ? p.host_declarations || [] : [];
     const checkItems = [
       [Boolean(p.npm), p.npm ? tr('已发 npm', 'npm published') : tr('仅 GitHub（建议发 npm）', 'GitHub-only')],
-      [p.compat === 'explicit_03x', p.compat === 'explicit_03x' ? tr('声明支持宿主 0.3.x', 'Declares 0.3.x') : p.compat === 'capped_below_03' ? tr('封顶 <0.3.0（建议放开）', 'Capped <0.3.0') : tr(`${cLabel}（建议声明 0.3.x）`, cLabel)],
+      ...hosts.map(h=>[h.declaration==='matches',declarationText20(h)]),
+      ...(hosts.length ? [[null,tr('仅核对声明，运行待实测','Metadata only, runtime untested')]] : []),
       [Boolean(p.pubDate), p.pubDate ? tr(`最近发版 ${fmtDay(p.pubDate)}`, `Updated ${fmtDay(p.pubDate)}`) : tr('暂无发版日期', 'No release date')],
     ];
     const dailyHtml = dayChart16(p, v);
@@ -3584,7 +3518,7 @@ function dashboard() {
       </div>
       ${renderAgentSection17(p, sample, diff, rGlobal, nextRung, v)}
       <div class="foot16">
-        <div class="checks16">${checkItems.map(([good, label]) => `<span class="${good ? 'is-ok' : 'is-warn'}">${icon(good ? 'check' : 'terminal')} ${esc(label)}</span>`).join('')}</div>
+        <div class="checks16">${checkItems.map(([good, label]) => `<span class="${good == null ? '' : good ? 'is-ok' : 'is-warn'}">${good == null ? '' : icon(good ? 'check' : 'terminal')} ${esc(label)}</span>`).join('')}</div>
       </div>`;
   }
   function renderDshUiCard16(ctx = 'footer') {
@@ -4391,6 +4325,7 @@ function dashboard() {
             compat: raw.compats[r[7]],
             version: r[8],
             added: fmtYYMMDD(r[9]),
+            host_declarations:packageDeclarations(BOOT.hostChecks,i),
             engine: r[10],
             pubDate: fmtYYMMDD(r[11]),
             isMono: !!r[12],
@@ -4534,6 +4469,7 @@ function dashboard() {
           compat: raw.compats[r[7]],
           version: r[8],
           added: fmtYYMMDD(r[9]),
+          host_declarations:packageDeclarations(BOOT.hostChecks,i),
           engine: r[10],
           pubDate: fmtYYMMDD(r[11]),
           isMono: !!r[12],
@@ -4667,7 +4603,9 @@ function dashboard() {
       added: tr('每日新增 · 60 天', 'Daily Added (60d)'),
     };
     $('timeline').innerHTML =
-      head(tr('生态是怎么长到 1.65 万款的？（4 个月演进轨迹）', 'How the ecosystem grew to 16.5k listings (4-month trajectory)'), '', seg('tl', modes)) +
+      head(state.tl==='market' ? tr('各次实测收录了多少个 npm 包？','Indexed npm packages by snapshot')
+        : state.tl==='topic' ? tr('GitHub 主题仓库数如何变化？','GitHub topic repository count')
+        : tr(`现有 ${fmt(f.community_total)} 条记录何时收录？`, `When were these ${fmt(f.community_total)} listings added?`), '', seg('tl', modes)) +
       `<p class="guide15"><span class="guide-tag15">${tr('怎么看', 'How to read')}</span>${tr(
         '默认按现存条目的收录日还原连续增长轨迹；切到「npm 实测快照」可查看本机历史存档点（中间未采集日诚实标为斜纹空窗，绝不插值伪造），点底部标记可看当日宿主发版。',
         'Default reconstructs continuous growth from catalog added dates; switch to npm Snapshots to inspect archived captures (unmeasured days are honestly hatched without interpolation).',
@@ -5132,12 +5070,12 @@ function dashboard() {
       <summary>${tr('数据说明、统计口径与站长披露', 'Methodology, caveats & maintainer disclosure')}</summary>
       <ul>
         <li>${tr(`下载次数默认取 npm 官方源，统计窗口为最近 30 天（${win.start} – ${win.end} UTC），主数字与排位严格采用同批快照。`, `Primary downloads use the npm registry over the 30-day window (${win.start} – ${win.end} UTC), matching the ranking snapshot.`)}</li>
-        <li>${tr(`官方源含更新与 CI 自动化请求（最冷门 10% 一个月也有 600+ 次），且偶有单日集中拉取。因此首屏同时展示该包自己的国内镜像下载，遇突增或双源严重背离时改标集中度提醒，不再硬写倍数。`, `npm counts include updates, CI and occasional bursts (P10 > 600/mo). Each plugin shows its own npmmirror count alongside npm, switching to a burst warning when concentrated or divergent.`)}</li>
+        <li>${tr(`官方源含更新与 CI 自动化请求，且偶有单日集中拉取。因此首屏同时展示该包自己的国内镜像下载，遇突增或双源严重背离时改标集中度提醒，不再硬写倍数。`, `npm counts include updates, CI and occasional bursts. Each plugin shows its own npmmirror count alongside npm, switching to a burst warning when concentrated or divergent.`)}</li>
         <li>${tr('选方向按 30 天请求量比较，镜像门槛为 500 次，npm 为 3,000 次。前三占比分别以全组与达标组的请求为分母。全组至少 30 款、达标至少 4 款才标记集中程度。仅达标组前三占比达到 70% 时标记「受门槛影响」。隐藏集中方向时保留当前插件所在行。', 'Track thresholds are 500 mirror or 3,000 npm requests in 30 days. Top-three shares use all or qualifying requests. Flags require 30+ packages and 4+ qualifiers. Threshold sensitive means only the qualified share reaches 70%. The selected package’s row stays visible when filtering.')}</li>
         <li>${tr(`数量口径区分：plugins.json 含 npm 字段 ${fmt(f.has_npm_count)} 条 / 官方 index.json 收录 ${fmt(f.market_index_count)} 包 / 双源同窗可比 ${fmt(coord.universe?.length || BOOT.macro.universeTotal)} 包。`, `Counts: ${fmt(f.has_npm_count)} catalog rows with npm / ${fmt(f.market_index_count)} index.json packages / ${fmt(coord.universe?.length || BOOT.macro.universeTotal)} same-window comparable.`)}</li>
         <li>${tr('全榜按两期各自的可比包排名。同批只比较两期都有数据的完整 npm 包名，同类按本期分类回看。基期取 10 天内最接近 7 天前的存档。新收录要求基期目录中查不到且收录日期在两次目录更新之间，名单最多列 6 款。', 'Overall ranks use the full eligible pools. Matched ranks use full npm names present in both, with current track labels. We use the nearest archive to 7 days ago within 10 days. New listings must be absent before and added between catalog dates. Lists show at most six examples.')}</li>
         <li>${tr('本站提供免登录、固定地址的静态 JSON 基准接口：/v1/baseline.json、/v1/track/{方向}.json、/v1/plugin/{包名}.json，随每日快照自动更新，供创作者 Agent 直接读取。', 'Static auth-free JSON API endpoints (/v1/baseline.json, /v1/track/{id}.json, /v1/plugin/{pkg}.json) refresh with every daily snapshot for Agent consumption.')}</li>
-        <li>${tr('55 个任务方向由 AI 通读各款 README 归类，少于 30 款的方向标「样本少」，不参与推荐排序。兼容性「声明 0.3.x」只核对 package.json，未逐款实测运行。上游目录 awesome-dsh-plugin.com 在部分描述末尾自动附带 HTTP 访问检查提示，本站已将其与功能简介分离并保留中性出处标注。', '55 tracks are AI-classified from READMEs (<30 tagged Small n, excluded from ranking). 0.3.x checks metadata only. Upstream HTTP access-check auto-notes are attributed separately.')}</li>
+        <li>${tr('55 个任务方向按公开说明文档或目录简介归类，待核条目不计入赛道，少于 30 款的方向标「样本少」，不参与推荐排序。按宿主版本逐一核对索引声明，未逐款实测运行。上游目录 awesome-dsh-plugin.com 在部分描述末尾自动附带 HTTP 访问检查提示，本站已将其与功能简介分离并保留中性出处标注。', '55 tracks are AI-classified from public descriptions and READMEs, excluding pending entries (<30 tagged Small n, excluded from ranking). Host checks use metadata only. Upstream HTTP access-check auto-notes are attributed separately.')}</li>
         <li><b>${tr('站长身份与利益披露：', 'Maintainer disclosure: ')}</b>${tr('本站是独立、MIT 开源的观测台，与 DeepSeek 官方无关。维护者本人也是 DSH 生态的插件开发者，默认示例展示的 DSH Dot 及页脚独立工具卡中的 @oxmumu3/dsh-ui 均由维护者开发。本站不对任何使用或未使用特定工具的插件做加权、筛选或排序倾斜，全部算法与脚本均在 GitHub 公开可审计。', 'Independent MIT observatory unaffiliated with DeepSeek. The maintainer also develops DSH Dot and @oxmumu3/dsh-ui. Zero algorithmic preference or ranking distortion is applied; all code is open on GitHub.')}</li>
       </ul>
     </details>

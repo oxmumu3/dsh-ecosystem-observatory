@@ -88,6 +88,7 @@ function buildMarkdown(d, {packs,counts,review}) {
     '## 版本声明与作者变化',
     '',
     `- 市场索引的 ${fmtNum(compat.total)} 条记录中，\`engines.dsh\` 明示 \`0.3.x\` 的有 ${fmtNum(compat.explicit_03x)} 条，旧版开放区间 ${fmtNum(compat.open_legacy)} 条，上限低于 0.3 的 ${fmtNum(compat.capped_below_03)} 条，未声明 ${fmtNum(compat.undeclared)} 条，其他或无法解析 ${fmtNum(compat.other_or_unparsed)} 条。实际兼容性仍需在对应宿主上验证。`,
+    ...(d.compatibility.hosts||[]).map(h=>`- 宿主 ${h.version}，声明覆盖 ${fmtNum(h.now.matches)} / ${fmtNum(h.now.total)}，未声明 ${fmtNum(h.now.undeclared)}，无法解析 ${fmtNum(h.now.unparsed)}。尚无逐包运行实测。`),
     `- 从 ${coh.baseline_date} 到 ${coh.current_date}，基期 ${fmtNum(coh.oct22_owners_total)} 个作者账号中，${fmtPct(coh.still_present_pct)} 仍在目录，${fmtNum(coh.shipped_new_plugin_owners)} 个有条目净增，${coh.comparable_version_owners == null ? '' : '版本可比较的 '+fmtNum(coh.comparable_version_owners)+' 个账号中，'}${fmtNum(coh.bumped_version_owners)} 个有旧包版本变化。两类变化可重叠。`,
     '',
     '## 声明能力与待复核信号',
