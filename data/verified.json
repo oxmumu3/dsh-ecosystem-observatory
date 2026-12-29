@@ -4886,17 +4886,168 @@
   "@chenacc/dsh-agentbridge": {
     "start": "2026-11-29",
     "end": "2026-12-28",
-    "npm": null,
+    "npm": 4631,
     "mirror": 490,
-    "total": null,
-    "life": null,
+    "total": 5121,
+    "life": 8830,
     "first": "2026-11-05",
-    "day": null,
+    "day": 75,
     "versions": 16,
     "releaseDays": 6,
-    "on": null,
-    "off": null,
-    "series": [],
+    "on": 511.67,
+    "off": 65.04,
+    "series": [
+      {
+        "date": "2026-11-29",
+        "n": 49,
+        "versions": 0
+      },
+      {
+        "date": "2026-11-30",
+        "n": 25,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-01",
+        "n": 33,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-02",
+        "n": 21,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-03",
+        "n": 22,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-04",
+        "n": 41,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-05",
+        "n": 827,
+        "versions": 5
+      },
+      {
+        "date": "2026-12-06",
+        "n": 1077,
+        "versions": 6
+      },
+      {
+        "date": "2026-12-07",
+        "n": 300,
+        "versions": 1
+      },
+      {
+        "date": "2026-12-08",
+        "n": 151,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-09",
+        "n": 45,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-10",
+        "n": 53,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-11",
+        "n": 35,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-12",
+        "n": 93,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-13",
+        "n": 48,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-14",
+        "n": 205,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-15",
+        "n": 21,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-16",
+        "n": 85,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-17",
+        "n": 64,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-18",
+        "n": 53,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-19",
+        "n": 33,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-20",
+        "n": 211,
+        "versions": 1
+      },
+      {
+        "date": "2026-12-21",
+        "n": 55,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-22",
+        "n": 40,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-23",
+        "n": 40,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-24",
+        "n": 232,
+        "versions": 1
+      },
+      {
+        "date": "2026-12-25",
+        "n": 423,
+        "versions": 2
+      },
+      {
+        "date": "2026-12-26",
+        "n": 92,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-27",
+        "n": 182,
+        "versions": 0
+      },
+      {
+        "date": "2026-12-28",
+        "n": 75,
+        "versions": 0
+      }
+    ],
     "releases": [
       {
         "version": "0.4.7",
@@ -4963,10 +5114,8 @@
         "at": "2026-12-25T18:25:04.708Z"
       }
     ],
-    "checkedAt": "2026-12-29T22:40:09.933Z",
-    "status": "partial",
-    "issues": {
-      "npm": "http-429"
-    }
+    "checkedAt": "2026-12-29T22:47:49.279Z",
+    "status": "ok",
+    "issues": {}
   }
 }
