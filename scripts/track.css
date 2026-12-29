@@ -1846,7 +1846,15 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
   line-height: 1.5;
   color: var(--ink-2);
 }
-.value-bar17 details {min-width:0; line-height:1.6}
+.value-bar17 details {min-width:0; line-height:1.6; border:0}
+.value-bar17 summary {display:block; position:relative; padding:1px 0 1px 18px; text-wrap:pretty}
+.value-bar17 summary::before {position:absolute; left:3px; top:7px}
+.value-bar17 summary b {white-space:nowrap}
+.value-bar17 summary span {display:inline-block; white-space:nowrap}
+@media (max-width:700px) {
+  .value-bar17 summary b {display:block}
+  .value-bar17 summary span:first-of-type {margin-left:-.5em}
+}
 .value-bar17 summary {cursor:pointer; color:var(--ink-2)}
 .value-bar17 details div {margin:4px 0}
 .value-bar17 b { color: var(--ink); font-weight: 600; }

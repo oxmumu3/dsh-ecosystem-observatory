@@ -134,6 +134,9 @@ export function renderAuthorWeek(report, { tr, fmt, esc, progress, message, canV
   };
   const gaps = Object.entries(gapLabels).filter(([k]) => c[k]).map(([k,label]) => label + ' ' + fmt(c[k])).join(' · ');
   const interval = dates => dates.map(d => d.slice(5).replace('-', '/')).join('–');
+  const rangeLabel = w.prior[0].slice(0,4) === w.current[1].slice(0,4)
+    ? w.prior[0].slice(0,4) + ' · ' + interval(w.prior) + ' → ' + interval(w.current)
+    : w.prior.join(' – ') + ' → ' + w.current.join(' – ');
   const lead = rows[0];
   const { contributors: moves, common_day: day } = report;
   const down = total?.delta < 0;
@@ -153,7 +156,7 @@ export function renderAuthorWeek(report, { tr, fmt, esc, progress, message, canV
     `${moves.packages} 款周请求${direction}，其中前 3 款占${down ? '减少量' : '增加量'}的 ${moves.top_pct}%（${amount(moves.top_delta)} / ${amount(moves.gross_delta)} 次）。`,
     `${moves.packages} packages ${direction}. The top 3 account for ${moves.top_pct}% of gross ${down ? 'losses' : 'gains'} (${amount(moves.top_delta)} / ${amount(moves.gross_delta)} requests).`,
   ) : moves && c.covered > 1 ? tr(
-    `本周${moves.packages} 款请求${direction}，合计${down ? '少' : '多'} ${amount(moves.gross_delta)} 次。`,
+    `本周 ${moves.packages} 款请求${direction}，合计${down ? '少' : '多'} ${amount(moves.gross_delta)} 次。`,
     `${moves.packages} package(s) ${direction} by ${amount(moves.gross_delta)} requests in total.`,
   ) : '';
   const offset = moves?.offset_delta ? tr(`反向抵消 ${amount(moves.offset_delta)} 次。`, `Offset by ${amount(moves.offset_delta)} requests.`) : '';
@@ -184,7 +187,7 @@ export function renderAuthorWeek(report, { tr, fmt, esc, progress, message, canV
   return `<section class="aw21" aria-labelledby="aw-title">
     <div class="aw-head">
       <div><h2 id="aw-title" tabindex="-1">${title}</h2>
-        <span>npm · ${esc(w.prior.join(' – '))} → ${esc(w.current.join(' – '))} UTC</span>
+        <span>npm · ${esc(rangeLabel)} UTC</span>
       </div>
       <div class="aw-ctrl">
         ${backKey ? `<button type="button" class="btn-ghost" data-week-close>${tr('返回单包','Back to plugin')}</button>` : ''}
@@ -203,7 +206,7 @@ export function renderAuthorWeek(report, { tr, fmt, esc, progress, message, canV
       ${rows.slice(0,visible).map(rowHtml).join('')}
       ${rows.length > visible ? `<button type="button" class="link10" data-week-more>${tr('再看 ' + Math.min(20,rows.length-visible) + ' 款', 'Show ' + Math.min(20,rows.length-visible) + ' more')}</button>` : ''}`
       : `<p>${owner ? tr('目录中未找到该作者，请核对账号。','Account not found. Check the handle.') : tr('没有可查看的关注条目。','No matching watchlist entries.')}</p>`}
-    <p class="aw-foot">${tr('按完整 npm 包名去重，只合计连续 14 天有记录的包。同星期几对比，优先显示与周净变化同向的包最多、合计变动最大的一天。请求含自动化和重复下载，不能换算用户人数或归因于发版。', 'Only distinct npm packages with 14 contiguous days count. Weekdays are matched, prioritizing the most packages moving in the weekly net direction, then their combined change. Requests include automation and repeat downloads. They cannot identify users or prove a release effect.')}</p>
+    <p class="aw-foot">${tr('按完整 npm 包名去重，只合计连续 14 天有记录的包。按同一星期几对比，先按与周净变化同向的包数排序，再看合计变动，最多列两天。请求含自动化和重复下载，不能换算用户人数或归因于发版。', 'Only distinct npm packages with 14 contiguous days count. Weekdays are matched, prioritizing the most packages moving in the weekly net direction, then their combined change. Up to two days are shown. Requests include automation and repeat downloads. They cannot identify users or prove a release effect.')}</p>
     <textarea hidden readonly aria-label="Agent"></textarea>
   </section>`;
 }

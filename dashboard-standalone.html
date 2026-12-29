@@ -4098,7 +4098,15 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
   line-height: 1.5;
   color: var(--ink-2);
 }
-.value-bar17 details {min-width:0; line-height:1.6}
+.value-bar17 details {min-width:0; line-height:1.6; border:0}
+.value-bar17 summary {display:block; position:relative; padding:1px 0 1px 18px; text-wrap:pretty}
+.value-bar17 summary::before {position:absolute; left:3px; top:7px}
+.value-bar17 summary b {white-space:nowrap}
+.value-bar17 summary span {display:inline-block; white-space:nowrap}
+@media (max-width:700px) {
+  .value-bar17 summary b {display:block}
+  .value-bar17 summary span:first-of-type {margin-left:-.5em}
+}
 .value-bar17 summary {cursor:pointer; color:var(--ink-2)}
 .value-bar17 details div {margin:4px 0}
 .value-bar17 b { color: var(--ink); font-weight: 600; }
@@ -5352,6 +5360,9 @@ function renderAuthorWeek(report, { tr, fmt, esc, progress, message, canVerify, 
   };
   const gaps = Object.entries(gapLabels).filter(([k]) => c[k]).map(([k,label]) => label + ' ' + fmt(c[k])).join(' · ');
   const interval = dates => dates.map(d => d.slice(5).replace('-', '/')).join('–');
+  const rangeLabel = w.prior[0].slice(0,4) === w.current[1].slice(0,4)
+    ? w.prior[0].slice(0,4) + ' · ' + interval(w.prior) + ' → ' + interval(w.current)
+    : w.prior.join(' – ') + ' → ' + w.current.join(' – ');
   const lead = rows[0];
   const { contributors: moves, common_day: day } = report;
   const down = total?.delta < 0;
@@ -5371,7 +5382,7 @@ function renderAuthorWeek(report, { tr, fmt, esc, progress, message, canVerify, 
     `${moves.packages} 款周请求${direction}，其中前 3 款占${down ? '减少量' : '增加量'}的 ${moves.top_pct}%（${amount(moves.top_delta)} / ${amount(moves.gross_delta)} 次）。`,
     `${moves.packages} packages ${direction}. The top 3 account for ${moves.top_pct}% of gross ${down ? 'losses' : 'gains'} (${amount(moves.top_delta)} / ${amount(moves.gross_delta)} requests).`,
   ) : moves && c.covered > 1 ? tr(
-    `本周${moves.packages} 款请求${direction}，合计${down ? '少' : '多'} ${amount(moves.gross_delta)} 次。`,
+    `本周 ${moves.packages} 款请求${direction}，合计${down ? '少' : '多'} ${amount(moves.gross_delta)} 次。`,
     `${moves.packages} package(s) ${direction} by ${amount(moves.gross_delta)} requests in total.`,
   ) : '';
   const offset = moves?.offset_delta ? tr(`反向抵消 ${amount(moves.offset_delta)} 次。`, `Offset by ${amount(moves.offset_delta)} requests.`) : '';
@@ -5402,7 +5413,7 @@ function renderAuthorWeek(report, { tr, fmt, esc, progress, message, canVerify, 
   return `<section class="aw21" aria-labelledby="aw-title">
     <div class="aw-head">
       <div><h2 id="aw-title" tabindex="-1">${title}</h2>
-        <span>npm · ${esc(w.prior.join(' – '))} → ${esc(w.current.join(' – '))} UTC</span>
+        <span>npm · ${esc(rangeLabel)} UTC</span>
       </div>
       <div class="aw-ctrl">
         ${backKey ? `<button type="button" class="btn-ghost" data-week-close>${tr('返回单包','Back to plugin')}</button>` : ''}
@@ -5421,7 +5432,7 @@ function renderAuthorWeek(report, { tr, fmt, esc, progress, message, canVerify, 
       ${rows.slice(0,visible).map(rowHtml).join('')}
       ${rows.length > visible ? `<button type="button" class="link10" data-week-more>${tr('再看 ' + Math.min(20,rows.length-visible) + ' 款', 'Show ' + Math.min(20,rows.length-visible) + ' more')}</button>` : ''}`
       : `<p>${owner ? tr('目录中未找到该作者，请核对账号。','Account not found. Check the handle.') : tr('没有可查看的关注条目。','No matching watchlist entries.')}</p>`}
-    <p class="aw-foot">${tr('按完整 npm 包名去重，只合计连续 14 天有记录的包。同星期几对比，优先显示与周净变化同向的包最多、合计变动最大的一天。请求含自动化和重复下载，不能换算用户人数或归因于发版。', 'Only distinct npm packages with 14 contiguous days count. Weekdays are matched, prioritizing the most packages moving in the weekly net direction, then their combined change. Requests include automation and repeat downloads. They cannot identify users or prove a release effect.')}</p>
+    <p class="aw-foot">${tr('按完整 npm 包名去重，只合计连续 14 天有记录的包。按同一星期几对比，先按与周净变化同向的包数排序，再看合计变动，最多列两天。请求含自动化和重复下载，不能换算用户人数或归因于发版。', 'Only distinct npm packages with 14 contiguous days count. Weekdays are matched, prioritizing the most packages moving in the weekly net direction, then their combined change. Up to two days are shown. Requests include automation and repeat downloads. They cannot identify users or prove a release effect.')}</p>
     <textarea hidden readonly aria-label="Agent"></textarea>
   </section>`;
 }
@@ -9854,7 +9865,10 @@ function buildAgentPayload(p, ctx = {}) {
           <div style="margin-top:8px"><button type="button" class="link10" id="toggle-agent-json17">${state.agentJsonOpen ? tr('收起', 'Collapse') : tr('展开完整内容', 'Expand JSON')}</button></div>
           <ul class="ag-eps17">
             <li><code>/v1/plugin/{包名}.json</code><span>${tr('一款插件：下载、排名、同类、近期变化', 'One plugin: downloads, rank, peers & changes')}</span></li>
-            <li><code>/v1/track/{方向}.json</code><span>${tr('一个方向的双源达标数、同龄包和前三占比', 'A track by source, cohort and top-three share')}</span></li>
+            <li><code>/v1/track/{方向}.json</code><span>${tr('同批涨跌、剔除最大贡献者的变化与双源达标数', 'Matched growth, change excluding the top gainer, and thresholds')}</span></li>
+            <li><code>/v1/author/{login}.json</code><span>${tr('作者两周请求、主要贡献和日期','Creator totals, contributors and dates')}</span></li>
+            <li><code>/v1/weekly.json</code><span>${tr('生态周报的五项观察','Five weekly ecosystem observations')}</span></li>
+            <li><code>/v1/status.json</code><span>${tr('统计截止日、待分类条数与抽检差额','Cutoff, pending reviews and verification gaps')}</span></li>
             <li><code>/v1/baseline.json</code><span>${tr('全生态：普通插件中位数、各档位门槛', 'Ecosystem: medians & tier thresholds')}</span></li>
           </ul>
         </div>
@@ -11785,7 +11799,7 @@ function buildAgentPayload(p, ctx = {}) {
     const expanded = el.querySelector('details')?.open;
     const notice = quality?.final_day_gap ? tr(' · 排名待复核',' · Provisional ranks') : '';
     const review = d.pending ? tr(' · '+fmt(d.pending)+' 条待分类',' · '+fmt(d.pending)+' pending') : '';
-    el.innerHTML = `<details${expanded?' open':''}><summary>${lag}<b>${tr('统计窗截至','Downloads through')} ${esc(d.download_end)} UTC</b>${notice}${review}${same}</summary>
+    el.innerHTML = `<details${expanded?' open':''}><summary>${lag}<b>${tr('统计窗截至','Downloads through')} ${esc(d.download_end)} UTC</b>${[notice,review,same].filter(Boolean).map(t => '<span>' + esc(t) + '</span>').join('')}</summary>
       <div>${tr('目录','Catalog')} ${esc(d.catalog_date || '—')} · ${tr('快照','Snapshot')} ${esc(d.snapshot_date)} · ${coverage}${prior}${qualityLabel}</div>
       <button type="button" class="link10" id="btn-jump-agent17">${tr('Agent 接口 →', 'Agent API →')}</button></details>
       <button class="link10" type="button" data-studio-tab="ecosystem">${tr('看生态周报','Weekly brief')} →</button>`;

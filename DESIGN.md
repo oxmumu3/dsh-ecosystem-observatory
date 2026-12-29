@@ -8,7 +8,7 @@ The header foregrounds the npm window and current review gaps. Expand it for sou
 
 A public, static, zero-backend ecosystem benchmark for DeepSeek Harness plugin creators — pairing human-readable reference views with auth-free static JSON endpoints (`/v1/...`) that a creator's local Agent can fetch directly:
 
-- **Topbar (`#masthead`):** Brand (`DSH 生态观测台 V20`), centered **Global Search Box (`#global-search-box`, `/` shortcut, `@scope/package`, `@owner`, closes cleanly on selection)**, `★ 点 Star`, `中/EN`, and Theme toggle. Sticks above the nav bar on desktop (`>680px`) and scrolls away cleanly on mobile (`<=680px`).
+- **Topbar (`#masthead`):** Brand (`DSH 生态观测台 V23`), centered **Global Search Box (`#global-search-box`, `/` shortcut, `@scope/package`, `@owner`, closes cleanly on selection)**, `★ 点 Star`, `中/EN`, and Theme toggle. Sticks above the nav bar on desktop (`>680px`) and scrolls away cleanly on mobile (`<=680px`).
 - **Scroll-Spy Chapter Nav (`#studio-tabs-bar16`):** Direct sibling below `#masthead`, keeping **only the compact `~38px` bar + mobile search-jump icon (`#mob-search-btn17`) sticky at `top: 0` on mobile**. All 4 chapters render continuously top-to-bottom (`我的数据 → 02 · 选方向避坑 → 03 · 生态大盘与头部打法 → 04 · 全量检索与生态体检`), auto-highlighting the active chapter via `rAF`-throttled Scroll-Spy (using `scrollLeft` math rather than `scrollIntoView()` to avoid iOS Safari sticky bounce) while keeping full bidirectional deep-link sync (`?tab=studio|tracks|ecosystem|directory` and legacy `#chapter-*` hashes).
 - **Refresh status** · The top strip shows the UTC download cutoff, catalog and snapshot dates, a local delay warning and review coverage. The API shortcut remains available.
 

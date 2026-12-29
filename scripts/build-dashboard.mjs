@@ -3404,7 +3404,10 @@ function dashboard() {
           <div style="margin-top:8px"><button type="button" class="link10" id="toggle-agent-json17">${state.agentJsonOpen ? tr('收起', 'Collapse') : tr('展开完整内容', 'Expand JSON')}</button></div>
           <ul class="ag-eps17">
             <li><code>/v1/plugin/{包名}.json</code><span>${tr('一款插件：下载、排名、同类、近期变化', 'One plugin: downloads, rank, peers & changes')}</span></li>
-            <li><code>/v1/track/{方向}.json</code><span>${tr('一个方向的双源达标数、同龄包和前三占比', 'A track by source, cohort and top-three share')}</span></li>
+            <li><code>/v1/track/{方向}.json</code><span>${tr('同批涨跌、剔除最大贡献者的变化与双源达标数', 'Matched growth, change excluding the top gainer, and thresholds')}</span></li>
+            <li><code>/v1/author/{login}.json</code><span>${tr('作者两周请求、主要贡献和日期','Creator totals, contributors and dates')}</span></li>
+            <li><code>/v1/weekly.json</code><span>${tr('生态周报的五项观察','Five weekly ecosystem observations')}</span></li>
+            <li><code>/v1/status.json</code><span>${tr('统计截止日、待分类条数与抽检差额','Cutoff, pending reviews and verification gaps')}</span></li>
             <li><code>/v1/baseline.json</code><span>${tr('全生态：普通插件中位数、各档位门槛', 'Ecosystem: medians & tier thresholds')}</span></li>
           </ul>
         </div>
@@ -5335,7 +5338,7 @@ function dashboard() {
     const expanded = el.querySelector('details')?.open;
     const notice = quality?.final_day_gap ? tr(' · 排名待复核',' · Provisional ranks') : '';
     const review = d.pending ? tr(' · '+fmt(d.pending)+' 条待分类',' · '+fmt(d.pending)+' pending') : '';
-    el.innerHTML = `<details${expanded?' open':''}><summary>${lag}<b>${tr('统计窗截至','Downloads through')} ${esc(d.download_end)} UTC</b>${notice}${review}${same}</summary>
+    el.innerHTML = `<details${expanded?' open':''}><summary>${lag}<b>${tr('统计窗截至','Downloads through')} ${esc(d.download_end)} UTC</b>${[notice,review,same].filter(Boolean).map(t => '<span>' + esc(t) + '</span>').join('')}</summary>
       <div>${tr('目录','Catalog')} ${esc(d.catalog_date || '—')} · ${tr('快照','Snapshot')} ${esc(d.snapshot_date)} · ${coverage}${prior}${qualityLabel}</div>
       <button type="button" class="link10" id="btn-jump-agent17">${tr('Agent 接口 →', 'Agent API →')}</button></details>
       <button class="link10" type="button" data-studio-tab="ecosystem">${tr('看生态周报','Weekly brief')} →</button>`;
