@@ -30,5 +30,5 @@ assertPublicText(raw, 'rank snapshot');
 const bytes = gzipSync(raw, { level: 9 });
 await atomicWriteBuffer(join(historyDir, snapshot.date + '.json.gz'), bytes);
 const dates = await historyDates();
-for (const day of dates.slice(0, -21)) await unlink(join(historyDir, day + '.json.gz'));
+for (const day of dates.slice(0, -35)) await unlink(join(historyDir, day + '.json.gz'));
 console.log(JSON.stringify({ date: snapshot.date, packages: snapshot.rows.length, gzip: bytes.length }));

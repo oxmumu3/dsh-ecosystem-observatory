@@ -1,0 +1,51 @@
+.outlook23.card {
+  padding: 16px 20px 6px;
+  margin: 0 0 16px;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--sheet);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.outlook23 header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  padding: 0 0 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.outlook23 header h3 { font-weight: 650; font-size: 17px; margin: 0; color: var(--ink); }
+.outlook23 ol { margin: 0; padding: 0; list-style: none; }
+.outlook23 li {
+  display: grid;
+  grid-template-columns: minmax(80px, 10%) minmax(0, 1fr);
+  padding: 10px 0;
+  border-top: var(--rule-soft);
+  gap: 3px 12px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.outlook23 li > span { color: var(--signal-teal); font-size: 13px; font-weight: 600; }
+.outlook23 li strong { color: var(--ink); font-weight: 600; }
+.outlook23 li p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.outlook23 li button.link10 {
+  display: inline;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: var(--signal-blue);
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  padding: 0;
+}
+@media (max-width: 590px) {
+  .outlook23.card { padding: 14px 14px 4px; }
+  .outlook23 li { grid-template-columns: minmax(0, 1fr); }
+  .outlook23 li p { font-size: 13px; }
+}

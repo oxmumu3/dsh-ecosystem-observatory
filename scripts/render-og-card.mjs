@@ -173,7 +173,7 @@ function buildOgHtml(data, { items, research }) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>DSH Ecosystem Observatory · V12</title>
+<title>DSH Ecosystem Observatory · V23</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -420,7 +420,7 @@ function buildOgHtml(data, { items, research }) {
         <div class="brand-row">
           <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path fill="#115FCF" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
           <h1>DSH Ecosystem Observatory</h1>
-          <span class="pill" style="background:rgba(17,95,207,0.09);color:#115FCF"><i class="dot" style="background:#115FCF"></i>V20 · Creator &amp; Peer Benchmark</span>
+          <span class="pill" style="background:rgba(17,95,207,0.09);color:#115FCF"><i class="dot" style="background:#115FCF"></i>V23 · Creator &amp; Peer Benchmark</span>
         </div>
         <p class="subtitle">Search any DeepSeek Harness plugin · Compare aligned 30-day pulls, closest task peers &amp; multi-pass README evidence</p>
       </div>

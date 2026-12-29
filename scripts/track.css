@@ -1846,6 +1846,9 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
   line-height: 1.5;
   color: var(--ink-2);
 }
+.value-bar17 details {min-width:0; line-height:1.6}
+.value-bar17 summary {cursor:pointer; color:var(--ink-2)}
+.value-bar17 details div {margin:4px 0}
 .value-bar17 b { color: var(--ink); font-weight: 600; }
 .value-bar17 code { font-size: 11.5px; color: var(--ink); background: var(--sheet); border: var(--rule-soft); border-radius: 4px; padding: 1px 4px; }
 .value-bar17 .link10 { flex: none; color: var(--signal-blue); font-size: 12.5px; white-space: nowrap; }
@@ -1975,6 +1978,10 @@ button.gap11:hover { color: var(--signal-blue); text-decoration: underline; }
 }
 .wb-rail16::-webkit-scrollbar { display: none; }
 .wb-rail16 .wb-tabs13 { flex: 1 1 auto; }
+.wb-extra21 { padding:10px 24px 14px; align-items:center; gap:12px; flex-wrap:wrap; }
+.wb-extra21 .wb-desc16 { margin:0; flex:1 1 340px; }
+.wb-extra21 .commands9 { margin-left:auto; }
+@media(max-width:700px){.wb-extra21 {padding:10px 14px;} .wb-extra21 .wb-desc16 {flex-basis:auto;}}
 .wb-head16 { padding: 18px 24px 16px; border-bottom: 0; }
 .wb-head16 .product9 h2 { font-size: 24px; line-height: 1.22; letter-spacing: -0.025em; }
 .wb-desc16 { margin-top: 7px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); max-width: 66ch; }

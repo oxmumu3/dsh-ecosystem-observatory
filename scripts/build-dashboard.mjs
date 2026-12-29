@@ -1,5 +1,10 @@
+import { weeklyOutlook, renderOutlook } from './lib/weekly-outlook.mjs';
+import { createRivalEvidence } from './lib/rival-evidence.mjs';
+import { releaseReview, renderReleaseReview } from './lib/release-review.mjs';
 import { hostMatrix, packageDeclarations, ecosystemInsights, releaseWindow } from './lib/continuity.mjs';
 import { renderContinuity, renderHostCoverage } from './lib/continuity-view.mjs';
+import { loadGrowthWeeks, trackGrowth, growthSummary, renderGrowth } from './lib/track-growth.mjs';
+import { rankPercent, windowQuality } from './lib/quality.mjs';
 import { deliveryState } from './lib/review-state.mjs';
 import { loadRankBaseline } from './lib/rank-history.mjs';
 import { trackEvidence, weeklyEvidence, downloadVerification } from './lib/evidence.mjs';
@@ -7,6 +12,7 @@ import { createTracks } from './lib/tracks.mjs';
 import { renderMacro } from './lib/macro.mjs';
 import { findPlugins, makeUniverse } from './lib/universe.mjs';
 import { verifyPackage, preferVerified } from './lib/verified.mjs';
+import { authorWeek, renderAuthorWeek, checkWeekRows, weekPrompt } from './lib/author-week.mjs';
 import { computeSnapshotDiff, buildAgentPayload } from './lib/changes.mjs';
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -47,7 +53,7 @@ function rankStatsNode(val, arr) {
     else hi = mid;
   }
   const rank = lo + 1;
-  const topPct = Math.min(100, Math.max(0.1, Math.round((rank / total) * 1000) / 10));
+  const topPct = rankPercent(rank,total);
   return { rank, total, topPct };
 }
 
@@ -441,6 +447,8 @@ function compileClientBundles(data, rawCoord, rawResearch, verification) {
   }
 
   const boot = {
+    outlook: weeklyOutlook(universe,rawCoord.rankBase,data,rawResearch.tasks,verification),
+    windowQuality: windowQuality(universe, verification, start, end),
     hostChecks,
     date: rawResearch.date,
     dates: rawCoord.dates,
@@ -658,13 +666,13 @@ function buildHtml(data, coordBase64, research, verification, css, { boot, asset
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DSH 生态观测台 · V20</title>
-<!-- artifact-meta: local-v20 -->
+<title>DSH 生态观测台 · V23</title>
+<!-- artifact-meta: local-v23 -->
 <link rel="canonical" href="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
 <meta name="description" content="${desc}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/" />
-<meta property="og:title" content="DSH 生态观测台 · V20" />
+<meta property="og:title" content="DSH 生态观测台 · V23" />
 <meta property="og:description" content="${desc}" />
 <meta property="og:image" content="https://oxmumu3.github.io/dsh-ecosystem-observatory/og-card.png" />
 <meta property="og:image:width" content="1200" />
@@ -1087,7 +1095,7 @@ ${css}
     <div class="brand-group">
       <div class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-        <span>DSH 生态观测台 <small class="edition11">V20</small></span>
+        <span>DSH 生态观测台 <small class="edition11">V23</small></span>
       </div>
     </div>
     ${ssrSearchBox}
@@ -1104,7 +1112,7 @@ ${css}
   </div>
 </nav>
 <main class="shell shell16" id="app-shell16" data-tab="studio">
-  <div class="value-bar17" id="value-bar17"><span>下载截至 ${h(meta.downloads_window.end)} UTC · 目录 ${h(meta.plugins_updated || '—')} · 快照 ${h(meta.snapshot_date)} · ${boot.counts.pending ? `赛道待核 ${h(boot.counts.pending)} 条，暂不计入赛道` : '赛道分析完成'}</span></div>
+  <div class="value-bar17" id="value-bar17"><span>统计窗截至 ${h(meta.downloads_window.end)} UTC · 目录 ${h(meta.plugins_updated || '—')} · 快照 ${h(meta.snapshot_date)} · ${boot.counts.pending ? `赛道待核 ${h(boot.counts.pending)} 条，暂不计入赛道` : '赛道分析完成'}</span></div>
   <section id="tab-studio" class="tab-pane16">
     <section class="plugin-workbench card" id="plugin-workbench">${ssrWorkbench}</section>
   </section>
@@ -1113,6 +1121,7 @@ ${css}
   </section>
   <section id="tab-eco-top" class="tab-pane16">
     <div class="sec-h16" id="eco-sec-h16"><span class="ch-eyebrow17">03 · 生态变化</span><h2>生态现在什么样</h2><p>看作者是否持续发版、下载集中在哪些账号，以及升级后有哪些备选插件。</p></div>
+    <div id="outlook23"></div>
     <div id="eco-tiles16">${ssrEcoTiles}</div>
     <div id="winners-anatomy16"></div>
     <section class="card panel" id="timeline"></section>
@@ -1139,7 +1148,8 @@ ${css}
 <div id="tooltip" role="tooltip" hidden></div>
 ${payloadIslands}
 <script>
-${[packageDeclarations, deliveryState, createTracks, findPlugins, makeUniverse, verifyPackage, preferVerified, renderContinuity, renderHostCoverage, releaseWindow, renderMacro, trackEvidence, weeklyEvidence, downloadVerification, computeSnapshotDiff, buildAgentPayload].map((fn) => fn.toString()).join('\n')}
+${[authorWeek, renderAuthorWeek, checkWeekRows, weekPrompt].map(fn => fn.toString()).join('\n')}
+${[renderOutlook, createRivalEvidence, releaseReview, renderReleaseReview, trackGrowth, growthSummary, renderGrowth, packageDeclarations, rankPercent, deliveryState, createTracks, findPlugins, makeUniverse, verifyPackage, preferVerified, renderContinuity, renderHostCoverage, releaseWindow, renderMacro, trackEvidence, weeklyEvidence, downloadVerification, computeSnapshotDiff, buildAgentPayload].map((fn) => fn.toString()).join('\n')}
 (${dashboard.toString()})();
 </script>
 </body>
@@ -1181,6 +1191,7 @@ function dashboard() {
     dropOpen: false,
     dropIdx: 0,
     watchExpanded: false,
+    week: null,
     repoStars: 0,
     tSort: 'rate',
     tLens: 'mirror500',
@@ -1578,7 +1589,7 @@ function dashboard() {
     $('topbar-inner').innerHTML = `<div class="brand-group">
       <div class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 14C4 8 10 7 15 11Q21 16 23 10Q19 10 18 5Q22 5 24 8Q24 4 28 3Q28 9 25 11C24 21 16 25 8 21Q3 20 1 14ZM6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0ZM10 17Q15 21 20 16Q16 22 10 17Z"/></svg>
-        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V20</small></span>
+        <span>${tr('DSH 生态观测台', 'DSH Observatory')} <small class="edition11">V23</small></span>
       </div>
     </div>
     ${searchBoxHtml14(p)}
@@ -1619,7 +1630,7 @@ function dashboard() {
       else hi = mid;
     }
     const rank = lo + 1;
-    const topPct = Math.min(100, Math.max(0.1, Math.round((rank / total) * 1000) / 10));
+    const topPct = rankPercent(rank,total);
     return { rank, total, topPct };
   }
   async function copyTextSafe(text) {
@@ -1757,8 +1768,8 @@ function dashboard() {
         : author
           ? `<div class="drop-head"><span>${tr('匹配作者', 'Matched')} <code>@${esc(author.owner)}</code> · ${fmt(author.count)} ${tr('款', 'plugins')}</span>
             <div class="drop-head-actions">
-              <button type="button" class="btn-primary btn-xs" data-watch-owner="${esc(author.owner)}">${icon('bookmarkFill')} ${tr(`关注 @${esc(author.owner)} 的 ${author.count} 款`, `Watch all ${author.count} by @${esc(author.owner)}`)}${esc(capSuffix)}</button>
-              <button type="button" class="btn-ghost" data-search-owner="${esc(author.owner)}">${tr('仅看该作者', 'Filter owner')}</button>
+              <button type="button" class="btn-primary btn-xs" data-open-week-owner="${esc(author.owner)}">${tr('看作者周报', 'Creator week')}</button>
+              <button type="button" class="btn-ghost" data-watch-owner="${esc(author.owner)}">${icon('bookmarkFill')} ${tr('关注作品', 'Watch plugins')}${esc(capSuffix)}</button>
             </div></div>`
           : '';
     drop.innerHTML =
@@ -1816,6 +1827,9 @@ function dashboard() {
   const ok = (n) => Number.isFinite(n) && n >= 0;
   const readable = (n) => (ok(n) ? fmt(n) : '—');
   const checks = Object.create(null);
+  const rivals23 = createRivalEvidence({tr,taskName,end,verified,
+    growth:q=>q.primary && coord.universe?.length
+      ? trackGrowth(coord.universe.filter(x=>x.primary===q.primary),coord.rankBase,{start,end},'npm3k') : null});
   const pending = new Set();
   const problem = new Set();
   const mState = {};
@@ -1930,6 +1944,7 @@ function dashboard() {
     return `<div class="wb-switcher13">
       <div class="wb-watch-top14">
         <div class="wb-rollup-meta13">
+          <button type="button" class="btn-soft-blue12" data-week-watch>${tr('关注周报', 'Watchlist week')}</button>
           <span class="wb-mode-tag13 is-watch" style="margin:0"><span class="dot-mark"></span>${tr(`我的关注 · ${valid.length}`, `Watching · ${valid.length}`)}</span>
           <span>${metricName()} ${tr('30 天合计', '30d total')} <b>${names.size ? fmt(sum) : '—'}</b></span>
           <span>★ <b>${fmt(starSum)}</b></span>
@@ -2061,36 +2076,52 @@ function dashboard() {
         .join('')}</div>
       <div class="dayfoot">${published ? `<span><i class="sw9"></i>${tr('发版当天', 'Release day')} <b>${readable(v.on == null ? null : Math.round(v.on))}</b></span><span><i class="sw9 off"></i>${tr('平时', 'Other days')} <b>${readable(v.off == null ? null : Math.round(v.off))}</b></span>` : ''}<span><i class="sw-dash16"></i>${tr(`普通插件日均 ${medDaily}`, `Median daily ${medDaily}`)}</span></div>`;
   }
+  function releasePeers23(p) {
+    return !p.primary ? [] : (coord.universe || []).filter(q=>q.primary === p.primary && q.npm && q.npm !== p.npm)
+      .sort((a,b)=>b.dlNpm-a.dlNpm || a.npm.localeCompare(b.npm));
+  }
+  async function checkPeers23(btn) {
+    const plugin = getItem(), box=btn.closest('.rel23'), note=btn.nextElementSibling;
+    const others = releasePeers23(plugin).filter(q=>!verified(q)?.series?.length).slice(0,3);
+    btn.disabled=true;
+    note.textContent=tr('正在核对逐日记录…','Checking daily data…');
+    let loaded=0;
+    for (const q of others) {
+      if (!btn.isConnected || getItem()?.key!==plugin.key) return;
+      try {
+        const result = await verifyPackage(q.npm,start,end);
+        if (result?.series?.length === 30) {
+          checks[q.npm] = result;
+          loaded++;
+        }
+        if (Object.values(result.issues||{}).includes('http-429')) break;
+      } catch { break; }
+    }
+    if (!btn.isConnected || getItem()?.key!==plugin.key) return;
+    if (!loaded) {
+      note.textContent=tr('未取得新记录，请稍后重试。','No new records. Try later.');
+      btn.disabled=false;
+      return;
+    }
+    const holder=document.createElement('div');
+    holder.innerHTML=releaseSelfCheck16(plugin);
+    const fresh=holder.querySelector('details');
+    if (fresh) {
+      fresh.open=true;
+      box.replaceWith(fresh);
+      fresh.querySelector('summary').focus({preventScroll:true});
+    }
+  }
   function releaseSelfCheck16(p) {
     const v = verified(p);
-    if (v?.series?.length === 30) {
-      const cycles = [];
-      let lastIdx = -10;
-      for (let i = 0; i < v.series.length; i++) {
-        if ((v.series[i].versions || 0) > 0 && i - lastIdx >= 3) {
-          lastIdx = i;
-          const win = v.series.slice(i, i + 7);
-          cycles.push({
-            date: v.series[i].date,
-            complete: win.length === 7,
-            sum: win.reduce((s, d) => s + d.n, 0),
-          });
-        }
+    const peers = releasePeers23(p);
+    const report = releaseReview(v, end, peers.map(q=>({npm:q.npm,record:verified(q)})));
+    if (report?.groups.length) {
+      let html = renderReleaseReview(report,tr,fmt,esc);
+      if (report.groups.some(g=>g.comparable) && peers.some(q=>!verified(q)?.series?.length)) {
+        html = html.replace('</details>', `<button type="button" class="btn-ghost" data-release-peers>${tr('再核对同主任务的同行（最多 3 款）','Check up to 3 more peers')}</button><small role="status"></small></details>`);
       }
-      const done = cycles.filter((c) => c.complete);
-      if (done.length >= 2) {
-        const latest = done.at(-1);
-        const sorted = [...done].sort((a, b) => b.sum - a.sum);
-        const rk = sorted.findIndex((c) => c.date === latest.date) + 1;
-        const recentOpen = cycles.at(-1) && !cycles.at(-1).complete;
-        return `<div class="rel-self16">
-          <span class="rel-tag16">${tr('发版自对比', 'Release check')}</span>
-          <span>${tr(
-            `${fmtDay(latest.date)} 发版起 7 天内，npm 收到 <b>${fmt(latest.sum)}</b> 次请求，排在 <b>${done.length}</b> 个完整窗口中的 <b>第 ${rk} 名</b>${recentOpen ? `（${fmtDay(cycles.at(-1).date)} 新版未满 7 天）` : ''}。相邻窗口可能重叠。`,
-            `Latest full npm 7d cycle (${fmtDay(latest.date)}) reached <b>${fmt(latest.sum)}</b> pulls — <b>#${rk}</b> of ${done.length} cycles${recentOpen ? ` (${fmtDay(cycles.at(-1).date)} still accumulating)` : ''}. Windows may overlap.`,
-          )}</span>
-        </div>`;
-      }
+      return html;
     }
     if (p.added && coord.universe?.length && comparable(p)) {
       const ym = p.added.slice(0, 7);
@@ -2532,6 +2563,7 @@ function dashboard() {
         }
       },
     });
+    rivals23.mount(d.querySelector('.body10'),p,q);
     const chg = d.querySelector('#cmp-change15');
     if (chg) {
       chg.onclick = () => {
@@ -2958,13 +2990,14 @@ function dashboard() {
   }
   let latestAgent17 = null;
   function scheduleAutoVerify17(key) {
+    if (state.week) return;
     if (!/^https?:$/.test(location.protocol)) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     const p = coord.byKey.get(key);
     if (!p?.npm || verified(p) || pending.has(key) || problem.has(key) || autoTried17.has(key)) return;
     autoTried17.add(key);
     setTimeout(() => {
-      if (state.activeKey === key && !pending.has(key) && !verified(coord.byKey.get(key))) {
+      if (!state.week && state.activeKey === key && !pending.has(key) && !verified(coord.byKey.get(key))) {
         recheck();
       }
     }, 250);
@@ -3049,7 +3082,9 @@ function dashboard() {
       dlPill = deltaPill(pctChange == null ? tr('前周为 0', 'Prior week 0') : `${signed19(pctChange)}%`, tone);
       dlHero = `<strong class="num">${fmt(current)}</strong><small>${tr('次', 'requests')}</small>`;
       dlViz = `<div class="chg-bars17">${barRow(tr('前 7 天', 'Prior'), prior, mx, 'is-muted', fmt(prior))}${barRow(tr('近 7 天', 'Last'), current, mx, tone || 'is-blue', fmt(current))}</div>`;
-      dlFoot = `<span class="chg-d17">${weeklyNote19(week)}</span>`;
+      const pair = week.largest_same_direction;
+      const openLabel = pair ? tr(`看 ${fmtDay(pair.current)} 与 ${fmtDay(pair.prior)} 的明细`,`Compare ${fmtDay(pair.current)} and ${fmtDay(pair.prior)}`) : tr('看逐日明细','Compare days');
+      dlFoot = `<span class="chg-d17">${weeklyNote19(week)}</span><br><button type="button" class="link10" data-show-week-days>${esc(openLabel)} →</button>`;
     } else {
       const tooNew = v?.first && Date.parse(end) - Date.parse(v.first) < 13 * 86400000;
       dlHero = `<span class="chg-empty17">${tooNew ? tr('发布未满 14 天', 'Fewer than 14 days since launch') : tr('逐日数据待核', 'Daily data unverified')}</span>`;
@@ -3219,7 +3254,7 @@ function dashboard() {
             ]
               .map(
                 ([title, list]) =>
-                  `<div><h4>${title}</h4>${list.slice(0, 12).map((item) => `<div role="button" tabindex="0" class="who-r17" data-select-plugin="${esc(item.key)}"><span class="who-n17">${esc(item.title || item.npm || item.name)}${extIconLink(coord.byKey.get(item.key)?.url, tr('打开 GitHub 仓库', 'Open GitHub repo'))}</span><span class="who-v17 num">${fmt(item.prev)} → <b>${fmt(item.cur)}</b></span><span class="who-t17">${esc(item.trackId ? taskName(item.trackId) : catLabel(item.trackLabel))}</span></div>`).join('') || `<p class="chg-d17">${tr('无', 'None')}</p>`}${list.length > 12 ? `<p class="chg-d17">${tr(`仅展示前 12 款，共 ${fmt(list.length)} 款。`, `Showing top 12 of ${fmt(list.length)}.`)}</p>` : ''}</div>`,
+                  `<div><h4>${title}</h4>${list.slice(0, 12).map((item) => `<div class="who-r17"><span class="who-n17"><button type="button" class="link10" data-select-plugin="${esc(item.key)}">${esc(item.title || item.npm || item.name)}</button>${extIconLink(coord.byKey.get(item.key)?.url, tr('打开 GitHub 仓库', 'Open GitHub repo'))}</span><span class="who-v17 num">${fmt(item.prev)} → <b>${fmt(item.cur)}</b></span><span class="who-t17">${esc(item.trackId ? taskName(item.trackId) : catLabel(item.trackLabel))}</span><button class="link10" type="button" data-compare9="${esc(item.key)}">${tr('对比更新','Compare updates')}</button></div>`).join('') || `<p class="chg-d17">${tr('无', 'None')}</p>`}${list.length > 12 ? `<p class="chg-d17">${tr(`仅展示前 12 款，共 ${fmt(list.length)} 款。`, `Showing top 12 of ${fmt(list.length)}.`)}</p>` : ''}</div>`,
               )
               .join('')}
           </div>`
@@ -3255,7 +3290,7 @@ function dashboard() {
         }
       : null;
     const apiObj = buildAgentPayload(p, {
-      delivery:deliveryState(meta,BOOT.counts,BOOT.review),
+      delivery:{...deliveryState(meta,BOOT.counts,BOOT.review),window_quality:BOOT.windowQuality},
       windowStart: start,
       windowEnd: end,
       snapshotDate: meta.snapshot_date,
@@ -3379,6 +3414,18 @@ function dashboard() {
   function renderPluginWorkbench(animate = false) {
     const wb = $('plugin-workbench');
     const p = getItem();
+    if (state.week && coord.status === 'ready') {
+      const view = state.week;
+      wb.innerHTML = renderAuthorWeek(currentWeek21(), {
+        tr, fmt, esc, progress: view.progress, message: view.message,
+        canVerify: navigator.onLine !== false, visible: view.visible, backKey: p?.key,
+      });
+      return;
+    }
+    if (state.week && coord.status !== 'error') {
+      wb.innerHTML = `<p class="loader9">${tr('正在核对周报中的全部插件…', 'Checking the full list of packages…')}</p>`;
+      return;
+    }
     if (!p) {
       wb.innerHTML = coord.status === 'error'
         ? `<p class="loader9">${tr('未能打开索引，请使用新版浏览器重新打开。', 'Index unavailable. Use a current browser.')}</p>`
@@ -3436,8 +3483,13 @@ function dashboard() {
           ? `<p class="ans-cross17">${tr(`npm 官方源 <b class="num">${fmt(p.dlNpm)}</b> 次`, `npm registry <b class="num">${fmt(p.dlNpm)}</b>`)}</p>`
           : '';
     let refChip = '';
-    if (val != null && k !== 'dlMirror' && diff?.spike) {
-      refChip = `<span class="ans-chip16 is-down">${tr(`下载集中在近 ${diff.spike.days} 天（占 ${diff.spike.pct}%）`, `${diff.spike.pct}% concentrated in ${diff.spike.days}d`)}</span>`;
+    if (val != null && k === 'dlNpm' && diff?.spike) {
+      const s = diff.spike;
+      const dates = (s.peakDates || [s.peakDate]).filter(Boolean).map(fmtDay).join(' · ');
+      const text = s.source === 'daily'
+        ? tr(`${dates} 占逐日复核总量的 ${s.pct}%`, `${dates} · ${s.pct}% of verified daily requests`)
+        : tr(`两期滚动 30 天总量净增 ${fmt(s.jump)} 次`, `Rolling 30-day total rose by ${fmt(s.jump)}`);
+      refChip = `<span class="ans-chip16 is-down">${esc(text)}</span>`;
     } else if (val != null && k === 'dlNpm' && diff?.crossSourceDivergence) {
       refChip = `<span class="ans-chip16 is-down">${tr('官方源高、镜像站未过 500 线', 'High npm, mirror below 500')}</span>`;
     } else if (mult != null) {
@@ -3473,17 +3525,22 @@ function dashboard() {
         <div class="product9">
           <div class="row"><h2>${link(p.url, title)}</h2>${statusBadge13}</div>
           <div class="row sub9">${p.npm ? `<a class="sub-link17" href="${esc(npmPkgUrl(p.npm))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('打开 npm 包页', 'Open npm package page'))}"><code>${esc(p.npm)}</code> ↗</a>` : ''}<a class="sub-link17" href="${esc(ghUserUrl(p.owner))}" target="_blank" rel="noopener noreferrer" title="${esc(tr('打开作者 GitHub 主页', 'Open author GitHub profile'))}">@${esc(p.owner)} ↗</a>
+            ${p.owner ? `<button type="button" class="link10" data-open-week-owner="${esc(p.owner)}">${tr('作者周报','Creator week')}</button>` : ''}
             ${p.version ? `<span>v${esc(p.version)}</span>` : ''}<span>${esc(waiting ? tr('赛道待核', 'Track pending') : sample?.id ? taskName(sample.id) : tr('未归类', 'Unclassified'))}</span>${ok(p.stars) ? `<span>★ ${fmt(p.stars)}</span>` : ''}</div>
-          ${intro ? `<p class="wb-desc16">${esc(intro.slice(0, 120))}${intro.length > 120 ? '…' : ''}</p>` : ''}
         </div>
         <div class="row commands9">
           ${state.returnScrollY !== null ? `<button id="btn-return-scroll">${tr('返回榜单', 'Back')}</button>` : ''}
-          <button type="button" class="btn-secondary" data-export-card="${esc(p.key)}" id="btn-wb-card">${icon('image')} ${tr('导出名片', 'Card PNG')}</button>
-          ${shareable ? `<button class="btn-secondary" data-share-plugin="${esc(p.key)}" id="btn-wb-share">${icon('share')} ${tr('分享', 'Share')}</button>` : ''}
           <button class="btn-primary${watching ? ' is-watched' : ''}" data-watch-key="${esc(p.key)}">${icon(watching ? 'bookmarkFill' : 'bookmark')} ${watchText}</button>
         </div>
       </div>
       ${renderChanges17(p, diff, v)}
+      <div class="title9 wb-extra21">
+          ${intro ? `<p class="wb-desc16">${esc(intro.slice(0, 120))}${intro.length > 120 ? '…' : ''}</p>` : ''}
+        <div class="row commands9">
+          <button type="button" class="btn-secondary" data-export-card="${esc(p.key)}" id="btn-wb-card">${icon('image')} ${tr('导出名片', 'Card PNG')}</button>
+          ${shareable ? `<button class="btn-secondary" data-share-plugin="${esc(p.key)}" id="btn-wb-share">${icon('share')} ${tr('分享', 'Share')}</button>` : ''}
+        </div>
+      </div>
       <div class="ans16">
         <div>
           <p class="ans-q16">${tr(`这 30 天有多少下载（${metricName()}）`, `30d downloads (${metricName()})`)}</p>
@@ -3556,6 +3613,7 @@ function dashboard() {
       id, list,
       label: dim === 'cat' ? catLabel(id) : tr(coord.tasks[id].zh, coord.tasks[id].en),
       ...trackEvidence(list, end, lens),
+      growth: trackGrowth(list, coord.rankBase,{start,end},lens),
     }));
   }
   function renderTracksStudio16() {
@@ -3567,7 +3625,7 @@ function dashboard() {
     }
     const dim = state.tDim === 'cat' ? 'cat' : 'task';
     const lens = state.tLens === 'npm3k' ? 'npm3k' : 'mirror500';
-    const sortKey = ['rate', 'n', 'top3'].includes(state.tSort) ? state.tSort : 'rate';
+    const sortKey = ['rate', 'n', 'top3', 'breadth'].includes(state.tSort) ? state.tSort : 'rate';
     const groups = computeTrackStats16(dim, lens);
     const current = getItem();
     const mineId = dim === 'cat' ? (!current?.ambiguous && current?.cat) : current?.primary;
@@ -3584,15 +3642,20 @@ function dashboard() {
     const membership = dim === 'cat'
       ? tr(`${fmt(excluded)} 款类目不明确，未纳入。`, `${fmt(excluded)} with conflicting categories excluded.`)
       : tr(`${fmt(excluded)} 款暂无主任务，未纳入。`, `${fmt(excluded)} without a primary task excluded.`);
-    const rows = groups.filter((g) => !state.noMono || !g.top_heavy || g.id === mineId);
+    const rows = [...groups];
     const rate = (g) => g.qualified / g.total;
     const share = (g) => g.top3_pct == null ? -1 : g.top3_requests / g.requests;
-    rows.sort((a, b) => sortKey === 'n' ? b.total - a.total || rate(b) - rate(a)
+    const breadth = g => g.growth.paired >= 30 ? g.growth.up / g.growth.paired : -1;
+    rows.sort((a, b) => sortKey === 'breadth' ? breadth(b) - breadth(a) || b.total - a.total
+      : sortKey === 'n' ? b.total - a.total || rate(b) - rate(a)
       : sortKey === 'top3' ? share(b) - share(a) || b.total - a.total
       : rate(b) - rate(a) || b.qualified - a.qualified);
+    const eligibleForRank = g => !g.small_sample && (sortKey !== 'breadth' || breadth(g) >= 0);
+    const positions = new Map(rows.filter(eligibleForRank).map((g,i)=>[g.id,String(i+1)]));
     const pinned = rows.find((g) => g.id === mineId);
-    const rankedRows = rows.filter((g) => g !== pinned && !g.small_sample);
-    const smallRows = rows.filter((g) => g !== pinned && g.small_sample);
+    const visible = rows.filter(g => g !== pinned && (!state.noMono || !g.top_heavy));
+    const rankedRows = visible.filter(eligibleForRank);
+    const smallRows = visible.filter(g => !eligibleForRank(g));
     // Keep the open track visible when changing registry reorders the list.
     if (rows.some((g) => g.id === state.tOpenHook && g !== pinned && !rankedRows.slice(0, 12).includes(g))) state.tExpanded = true;
     const showAll = state.tExpanded;
@@ -3612,6 +3675,7 @@ function dashboard() {
         return age >= 31 && age <= 60;
       }).sort((a, b) => b[lens === 'npm3k' ? 'dlNpm' : 'dlMirror'] - a[lens === 'npm3k' ? 'dlNpm' : 'dlMirror']);
       return `<div class="hook-drawer16" id="hook-drawer-${esc(g.id)}">
+        ${renderGrowth(g.growth,tr,esc)}
         <div class="hook-meta16">
           <span><b>${lensLabel(lens)}</b> · ${shareText}</span>
           <button type="button" class="link10" data-drill-dir16="${esc(g.id)}" data-drill-dim16="${dim}">${tr(`在全量榜看 ${fmt(g.total)} 款`, `View all ${fmt(g.total)} in directory`)} ${icon('arrow')}</button>
@@ -3639,7 +3703,7 @@ function dashboard() {
       return `<div class="tk-item16${isPinned ? ' is-mine16' : ''}${open ? ' is-open16' : ''}">
         <button type="button" class="tk-row16 tk-row17 line19" data-toggle-hook="${esc(g.id)}" aria-expanded="${open}">
           <span class="tk-ix16 num">${idxStr}</span>
-          <span class="tk-nm16"><b>${esc(g.label)}</b>${isPinned ? `<em class="you-tag16">${tr('这款所在', 'Current')}</em>` : ''}${g.small_sample ? `<em class="thin-tag16">${tr('样本少', 'Small n')}</em>` : ''}${flag ? `<em class="thin-tag16">${flag}</em>` : ''}</span>
+          <span class="tk-nm16"><b>${esc(g.label)}</b>${isPinned ? `<em class="you-tag16">${tr('这款所在', 'Current')}</em>` : ''}${g.small_sample ? `<em class="thin-tag16">${tr('样本少', 'Small n')}</em>` : ''}${flag ? `<em class="thin-tag16">${flag}</em>` : ''}${renderGrowth(g.growth,tr,esc,'row')}</span>
           <span class="count19"><small>${tr('达标 / 可比', 'Qualified / all')}</small><b>${counts(g)}</b> <span>${fmtPct(g.qualified_pct)}</span></span>
           <span class="age19"><small>${tr('同龄达标 / 同龄包', 'Age 31–60d')}</small><b>${age.total ? counts(age) : '—'}</b>${age.total && age.small_sample ? ` <em>${tr('样本少','Small n')}</em>` : ''}</span>
           <span class="all19"><small>${tr('前三占全组', 'Top 3 / all')}</small><b>${fmtPct(g.top3_pct)}</b></span>
@@ -3658,15 +3722,16 @@ function dashboard() {
             ${choices('dim', tr('分类', 'Group'), [['task',tr('主任务','Primary task')], ['cat',tr('目录类目','Category')]], dim)}
           </div>
           <div class="row">
-            ${choices('sort', tr('排序依据', 'Sort'), [['rate',tr('达标率','Qualified %')], ['n',tr('可比包数','Count')], ['top3',tr('前三占全组','Top 3 share')]], sortKey)}
+            ${choices('sort', tr('排序依据', 'Sort'), [['rate',tr('达标率','Qualified %')], ['n',tr('可比包数','Count')], ['top3',tr('前三占全组','Top 3 share')], ['breadth',tr('上涨款占比','Share rising')]], sortKey)}
             <label class="tk-chk16"><input type="checkbox" id="chk-nomono16"${state.noMono ? ' checked' : ''}><span>${tr('隐藏全组前三 ≥70% 的足量方向', 'Hide groups with ≥70% top-three share')}</span></label>
           </div>
         </div>
+        ${renderGrowth(growthSummary(groups.map(g=>g.growth)),tr,esc,'summary')}
         <p class="tk-note16">${tr(`同龄指截至 ${end} 收录 31–60 天。样本少于 30 款仅供参考。点行看前三和同龄名单。${excluded ? membership : ''}`, `Age is 31–60 days since listing as of ${end}. Under 30 packages is a small sample. Open a row to see the packages. ${excluded ? membership : ''}`)}</p>
         <div class="tk-row16 tk-row17 line19 is-head16"><span></span><span>${dim === 'cat' ? tr('目录类目', 'Category') : tr('主任务', 'Primary task')}</span><span>${tr('达标 / 可比包 · 达标率', 'Qualified / all · rate')}</span><span>${tr('同龄达标 / 同龄包', 'Qualified / age group')}</span><span>${tr('前三占全组', 'Top 3 / all')}</span><span>${tr('前三占达标组', 'Top 3 / qualified')}</span><span></span></div>
-        ${pinned ? rowHtml(pinned, '•', true) : ''}
-        ${shownRanked.map((g, i) => rowHtml(g, String(i + 1))).join('') || (pinned ? '' : `<div class="mx-empty">${tr('当前筛选暂无足量样本。', 'No groups have enough observations under this filter.')}</div>`)}
-        ${shownSmall.length ? `<div class="tk-divider17">${tr(`以下 ${fmt(shownSmall.length)} 个方向样本少于 30 款，仅供参考，不参与排序`, `${fmt(shownSmall.length)} groups with fewer than 30 packages, for reference only`)}</div>${shownSmall.map((g) => rowHtml(g, '—')).join('')}` : ''}
+        ${pinned ? rowHtml(pinned, positions.get(pinned.id) || '—', true) : ''}
+        ${shownRanked.map(g => rowHtml(g, positions.get(g.id))).join('') || (pinned ? '' : `<div class="mx-empty">${tr('当前筛选暂无足量样本。', 'No groups have enough observations under this filter.')}</div>`)}
+        ${shownSmall.length ? `<div class="tk-divider17">${tr(`以下 ${fmt(shownSmall.length)} 个方向有效样本不足 30 款或缺少对照期，仅供参考`, `${fmt(shownSmall.length)} groups with limited coverage, for reference only`)}</div>${shownSmall.map((g) => rowHtml(g, '—')).join('')}` : ''}
         ${rankedRows.length > 12 || smallRows.length ? `<div class="tk-more16"><button type="button" class="btn-ghost" id="btn-t-expand16">${showAll ? tr('收起 ↑', 'Show top 12 ↑') : tr(`展开全部 ${fmt(totalExpandable)} 个方向 ↓`, `Show all ${fmt(totalExpandable)} groups ↓`)}</button></div>` : ''}
       </section>`;
   }
@@ -3689,6 +3754,7 @@ function dashboard() {
     }
     const summary = $('funnel-summary20');
     if (summary) summary.innerHTML = `<b>${tr('查看来源、样本和仓库星标', 'Sources, samples and repository stars')}</b><small>${fmt(univTotal)} ${tr('款可比包', 'ranked packages')}</small>`;
+    $('outlook23').innerHTML = renderOutlook(BOOT.outlook,tr,esc);
     const tilesEl = $('eco-tiles16');
     if (tilesEl) {
       tilesEl.innerHTML = `<div class="tiles16">
@@ -3964,7 +4030,9 @@ function dashboard() {
   function permalink() {
     const q = new URLSearchParams();
     if (state.tab && state.tab !== 'studio') q.set('tab', state.tab);
-    if (state.activeKey) q.set('plugin', state.activeKey);
+    if (state.week?.owner) q.set('week', state.week.owner);
+    else if (state.week) q.set('watchweek', '1');
+    else if (state.activeKey) q.set('plugin', state.activeKey);
     q.set('metric', state.metric);
     if (state.task) q.set('task', state.task);
     if (state.trackScope) q.set('scope', state.trackScope);
@@ -3984,6 +4052,7 @@ function dashboard() {
   }
   function selectPlugin(key, { scroll = false, saveReturn = false, isSample = false } = {}) {
     if (!coord.byKey.has(key)) return;
+    state.week = null;
     trackNotice='';
     if (state.custom) {
       if (key !== state.activeKey) state.compare = key;
@@ -4025,6 +4094,74 @@ function dashboard() {
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - stickyOffset17()), behavior });
   };
+  function currentWeek21() {
+    const { owner } = state.week;
+    const items = owner
+      ? (coord.ownerIndex.get(owner) || []).map(i => coord.items[i])
+      : coord.watchlist.map(key => coord.byKey.get(key)).filter(Boolean);
+    return authorWeek(items, verified, end, { owner, unresolved: owner ? 0 : coord.watchlist.length - items.length });
+  }
+  function openWeek21(handle) {
+    const owner = (handle || '').trim().toLowerCase() || null;
+    state.week = { owner, visible: 12 };
+    state.compare = null;
+    state.custom = false;
+    state.dropOpen = false;
+    state.globalQuery = '';
+    state.dropIdx = 0;
+    bindSearchBox14();
+    $('global-search-input')?.blur();
+    renderPluginWorkbench();
+    scrollToWorkbench();
+    $('aw-title')?.focus({ preventScroll: true });
+    remember();
+  }
+  async function verifyWeek21(view) {
+    if (view.progress) return;
+    const rows = currentWeek21().rows.filter(r => !pending.has(r.key));
+    view.progress = '0 / ' + rows.filter(r => r.status === 'missing').length;
+    view.message = '';
+    view.stop = false;
+    renderPluginWorkbench();
+    const status = await checkWeekRows(rows, {
+      sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
+      stopped: () => view !== state.week || view.stop,
+      progress: (i,n) => {
+        view.progress = i + ' / ' + n;
+        renderPluginWorkbench();
+      },
+      run: async row => {
+        if (pending.has(row.key)) return 'skip';
+        pending.add(row.key);
+        try {
+          const result = await verifyPackage(row.npm, start, end);
+          const fresh = weeklyEvidence(result, end);
+          const previous = checks[row.npm];
+          // A successful daily check can have a missing mirror. Keep the
+          // whole response instead of grafting fields from an older check.
+          checks[row.npm] = fresh && !weeklyEvidence(previous, end)
+            ? result : preferVerified(result, previous);
+          if (Object.values(result.issues || {}).includes('http-429')) return 'limited';
+          if (fresh || result.first > new Date(Date.parse(end) - 13 * 86400000).toISOString().slice(0,10)) return 'ok';
+          return 'failed';
+        } catch {
+          return 'failed';
+        } finally {
+          pending.delete(row.key);
+          if (view !== state.week && (state.week || state.activeKey === row.key)) renderPluginWorkbench();
+        }
+      },
+    });
+    if (state.week !== view) return;
+    view.progress = '';
+    view.message = ({
+      limited: tr('数据源限流，已停止。请稍后再试。', 'Source rate limit reached. Try again later.'),
+      cancelled: tr('核对已停止，保留已查到的记录。', 'Stopped. Checked records were kept.'),
+      unavailable: tr('连续三次未取得完整记录，已暂停。请稍后重试。', 'Paused after three incomplete checks. Try again later.'),
+      done: currentWeek21().coverage.missing ? tr('部分记录未取全，可以重试。', 'Some records remain incomplete. Try again.') : '',
+    })[status];
+    renderPluginWorkbench();
+  }
   async function recheck() {
     const p = getItem();
     if (!p?.npm || pending.has(p.key)) return;
@@ -4056,6 +4193,38 @@ function dashboard() {
     const btn = e.target.closest('button');
     if (!btn) return false;
     const d = btn.dataset;
+    if ('releasePeers' in d) { checkPeers23(btn); return true; }
+    if (d.openWeekOwner || 'weekWatch' in d) {
+      openWeek21(d.openWeekOwner);
+      return true;
+    }
+    if (state.week && btn.closest('.aw21')) {
+      if (d.weekPick || 'weekClose' in d) {
+        selectPlugin(d.weekPick || state.activeKey, { scroll: true });
+      } else if ('weekMore' in d) {
+        state.week.visible += 20;
+        renderPluginWorkbench();
+      } else if ('weekVerify' in d) {
+        void verifyWeek21(state.week);
+      } else if ('weekStop' in d) {
+        state.week.stop = true;
+        btn.disabled = true;
+        btn.textContent = tr('正在完成本次查询…','Finishing the current check…');
+      } else if ('weekAgent' in d) {
+        const text = weekPrompt(currentWeek21(), tr);
+        copyTextSafe(text).then(ok => {
+          if (!btn.isConnected) return;
+          btn.textContent = ok ? tr('已复制', 'Copied') : tr('请手动复制下方文字', 'Copy the text below');
+          if (!ok) {
+            const area = btn.closest('.aw21').querySelector('textarea');
+            area.value = text;
+            area.hidden = false;
+            area.select();
+          }
+        });
+      } else return false;
+      return true;
+    }
     if (d.rank10 && getItem().tasks.includes(d.rank10)) {
       Object.assign(mState,{owner:'',category:'',task:d.rank10,scope:forTask(getItem()).mode,filter:'all',query:'',page:0});
       switchTab16('directory', { scroll: true });
@@ -4164,6 +4333,11 @@ function dashboard() {
       query = new URLSearchParams();
     }
     const urlKey = query.get('plugin')?.toLowerCase();
+    const handle = query.get('week')?.trim().replace(/^@/, '').toLowerCase();
+    if (!urlKey && !query.get('compare') && !query.get('owner') && !query.get('view') &&
+        (handle || query.get('watchweek') === '1' || coord.watchlist.length > 1)) {
+      state.week = { owner: handle || null, visible: 12 };
+    }
     state.metric = Object.hasOwn(metrics9(), query.get('metric')) ? query.get('metric') : 'dlNpm';
     state.trackScope = ['all', 'primary'].includes(query.get('scope')) ? query.get('scope') : null;
     const rawTab = query.get('tab');
@@ -4171,7 +4345,7 @@ function dashboard() {
     if (STUDIO_TABS_16.some(([id]) => id === rawTab)) state.tab = rawTab;
     else if (hashMap[location.hash]) state.tab = hashMap[location.hash];
     state.pendingInitialTabScroll = state.tab !== 'studio';
-    if (['rate', 'n', 'top3'].includes(query.get('tSort'))) state.tSort = query.get('tSort');
+    if (['rate', 'n', 'top3', 'breadth'].includes(query.get('tSort'))) state.tSort = query.get('tSort');
     if (['mirror500', 'npm3k'].includes(query.get('tLens'))) state.tLens = query.get('tLens');
     if (['task', 'cat'].includes(query.get('tDim'))) state.tDim = query.get('tDim');
     if (query.get('noMono') === '1') state.noMono = true;
@@ -5141,6 +5315,10 @@ function dashboard() {
     } catch {}
   }
 
+  const seenKey = 'dsh_obs_last_snapshot_v23';
+  const viewStamp = [meta.snapshot_date, meta.plugins_updated, end, BOOT.counts.total, BOOT.counts.pending].join('/');
+  const revisiting = readStore(seenKey) === viewStamp;
+  writeStore(seenKey, viewStamp);
   function renderValueBar17() {
     const el = $('value-bar17');
     if (!el) return;
@@ -5149,9 +5327,18 @@ function dashboard() {
     const coverage = d.pending
       ? tr(`赛道待核 ${fmt(d.pending)} 条，暂不计入赛道`,`${fmt(d.pending)} pending, excluded from tracks`)
       : tr('赛道分析完成','Track analysis complete');
+    const quality = BOOT.windowQuality;
+    const qualityLabel = quality?.final_day_gap ? tr(` · ${quality.final_day_gap}/${quality.checked} 款抽检差额等于最后一天请求量，排名待复核`, ` · ${quality.final_day_gap}/${quality.checked} checks differ by the final day. Ranks provisional.`) : '';
+    const same = revisiting ? tr(' · 暂无新快照',' · No newer snapshot') : '';
     const lag = d.stale ? `<strong class="delay20">${tr('更新延迟','Update delayed')}</strong> · ` : '';
     el.dataset.stale=String(d.stale);
-    el.innerHTML = `<span>${lag}<b>${tr('下载截至','Downloads through')} ${esc(d.download_end)} UTC</b> · ${tr('目录','Catalog')} ${esc(d.catalog_date || '—')} · ${tr('快照','Snapshot')} ${esc(d.snapshot_date)} · ${coverage}${prior}</span><button type="button" class="link10" id="btn-jump-agent17">${tr('Agent 接口 →', 'Agent API →')}</button>`;
+    const expanded = el.querySelector('details')?.open;
+    const notice = quality?.final_day_gap ? tr(' · 排名待复核',' · Provisional ranks') : '';
+    const review = d.pending ? tr(' · '+fmt(d.pending)+' 条待分类',' · '+fmt(d.pending)+' pending') : '';
+    el.innerHTML = `<details${expanded?' open':''}><summary>${lag}<b>${tr('统计窗截至','Downloads through')} ${esc(d.download_end)} UTC</b>${notice}${review}${same}</summary>
+      <div>${tr('目录','Catalog')} ${esc(d.catalog_date || '—')} · ${tr('快照','Snapshot')} ${esc(d.snapshot_date)} · ${coverage}${prior}${qualityLabel}</div>
+      <button type="button" class="link10" id="btn-jump-agent17">${tr('Agent 接口 →', 'Agent API →')}</button></details>
+      <button class="link10" type="button" data-studio-tab="ecosystem">${tr('看生态周报','Weekly brief')} →</button>`;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderValueBar17(); });
   setInterval(() => { if (!document.hidden) renderValueBar17(); }, 3600000);
@@ -5207,6 +5394,15 @@ function dashboard() {
       $('global-search-input')?.focus({ preventScroll: true });
       return;
     }
+    if (e.target.closest('[data-show-week-days]')) {
+      const section = document.querySelector('#chg17 .week19');
+      if (section) {
+        section.open = true;
+        section.querySelector('summary')?.focus({preventScroll:true});
+        section.scrollIntoView({block:'center'});
+      }
+      return;
+    }
     const tabBtn = e.target.closest('[data-studio-tab]');
     if (tabBtn) {
       e.stopPropagation();
@@ -5217,6 +5413,17 @@ function dashboard() {
     if (openAuth) {
       e.stopPropagation();
       openAuthorModal16(openAuth.dataset.openAuthor16);
+      return;
+    }
+    const outlookTrack = e.target.closest('[data-outlook-track]');
+    if (outlookTrack) {
+      const tid = outlookTrack.dataset.outlookTrack;
+      Object.assign(state,{ tDim:'task', tLens:'npm3k', tSort:'breadth', tOpenHook:tid, tExpanded:true, noMono:false });
+      renderTracksStudio16();
+      switchTab16('tracks', {scroll:false});
+      const row = [...document.querySelectorAll('button[data-toggle-hook]')].find(el=>el.dataset.toggleHook===tid);
+      (row || $('tracks-studio16')).scrollIntoView({block:'center'});
+      row?.focus({preventScroll:true});
       return;
     }
     const tSortBtn = e.target.closest('[data-t-sort]');
@@ -5534,22 +5741,6 @@ function dashboard() {
       }
       return;
     }
-    const ownerBtn = e.target.closest('[data-search-owner]');
-    if (ownerBtn) {
-      e.stopPropagation();
-      const owner = ownerBtn.dataset.searchOwner;
-      state.globalQuery = `@${owner}`;
-      state.dropIdx = 0;
-      state.dropOpen = true;
-      const input = $('global-search-input');
-      if (input) {
-        input.value = state.globalQuery;
-        input.focus();
-        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      renderSearchDrop();
-      return;
-    }
     const selectTarget = e.target.closest('[data-select-plugin]');
     if (selectTarget && !e.target.closest('a')) {
       e.stopPropagation();
@@ -5687,6 +5878,7 @@ async function main() {
   ]);
   const rawCoord = JSON.parse(gunzipSync(coordGz));
   rawCoord.rankBase = await loadRankBaseline(rawCoord, data.meta.plugins_updated);
+  if (rawCoord.rankBase) rawCoord.rankBase.growthWeeks = await loadGrowthWeeks(rawCoord, data.meta.downloads_window);
   const index = JSON.parse(gunzipSync(research));
   if (
     index.date !== data.meta.snapshot_date ||
@@ -5714,7 +5906,12 @@ async function main() {
 
   const evidenceCSS = await readFile(join(PROJECT_ROOT, 'scripts/evidence.css'), 'utf8');
   const continuityCSS = await readFile(join(PROJECT_ROOT, 'scripts/continuity.css'), 'utf8');
-  const fullCss = continuityCSS + '\n' + workbenchCSS + '\n' + macroCSS + '\n' + trackCSS + '\n' + evidenceCSS;
+  const authorCSS = await readFile(join(PROJECT_ROOT, 'scripts/author-week.css'), 'utf8');
+  const growthCSS = await readFile(join(PROJECT_ROOT, 'scripts/track-growth.css'), 'utf8');
+  const releaseCSS = await readFile(join(PROJECT_ROOT, 'scripts/release-review.css'), 'utf8');
+  const rivalCSS = await readFile(join(PROJECT_ROOT, 'scripts/rival-evidence.css'), 'utf8');
+  const outlookCSS = await readFile(join(PROJECT_ROOT, 'scripts/weekly-outlook.css'), 'utf8');
+  const fullCss = outlookCSS + '\n' + rivalCSS + '\n' + releaseCSS + '\n' + growthCSS + '\n' + continuityCSS + '\n' + workbenchCSS + '\n' + macroCSS + '\n' + trackCSS + '\n' + evidenceCSS + '\n' + authorCSS;
   const webHtml = buildHtml(data, '', '', verification, fullCss, {
     boot,
     assets: {

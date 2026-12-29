@@ -103,6 +103,7 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
       spike = {
         source: 'daily',
         days: 3,
+        peakDates: sortedDays.slice(0,3).map(x => x.date),
         pct: Math.round(top3Share * 100),
         peakDate: peakDay.date,
         peakN: peakDay.n,
@@ -116,6 +117,8 @@ export function computeSnapshotDiff(p, ctx = {}, pre = null) {
     if (jump > 0 && jump / p.dlNpm >= 0.5) {
       spike = {
         source: 'snapshot',
+        measure: 'rolling_window_net_change',
+        priorWindow: base?.window || null,
         days: spanDays || 2,
         pct: Math.round((100 * jump) / p.dlNpm),
         jump,

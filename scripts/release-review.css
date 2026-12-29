@@ -1,0 +1,12 @@
+.rel23 {padding:12px 18px; border-block-start:var(--rule-soft); font-size:13px; color:var(--ink-2); line-height:1.65; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+.rel23 summary {cursor:pointer;color:var(--ink)}
+.rel23 summary b {margin-right:12px;color:var(--signal-blue)}
+.rel23 section {border-block-start:var(--rule-soft);padding:10px 0}
+.rel23 strong {color:var(--ink);font-weight:600}
+.rel23 p,.rel23 small {display:block;color:var(--muted);font-size:12px;margin:4px 0}
+.rel23 summary span {white-space:normal}
+.who17 .who-r17 .who-t17 {grid-column:1;align-self:center}
+.who17 .who-r17 button {font:inherit;text-align:left}
+.who17 .who-r17 >button {justify-self:end}
+.who17 .who-n17 button {max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:middle}
+@media(max-width:680px){.rel23{padding:10px 14px}.rel23 summary span{display:block}}

@@ -1,4 +1,8 @@
-# DSH Ecosystem Observatory · V20 Benchmark & Agent Handoff Design System
+# DSH Ecosystem Observatory · V23 Benchmark & Agent Handoff Design System
+
+## Weekly review
+
+The header foregrounds the npm window and current review gaps. Expand it for source dates, the last complete revision and API access. One weekly brief links to track details. A creator or watchlist report opens the individual packages contributing to the change. Use the same cohort for both periods, label missing observations and keep on-demand external evidence distinct from snapshot values.
 
 ## Reading Order & Continuous-Scroll Chapter Nav
 

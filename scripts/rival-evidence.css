@@ -1,0 +1,32 @@
+.rivals23 {
+  color: var(--ink);
+  background: var(--subtle);
+  border: var(--rule);
+  border-radius: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  overflow-wrap: anywhere;
+}
+.r23-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.r23-head button { min-height: 36px; }
+.r23-head button:disabled { cursor: wait; }
+.r23-result { margin-top: 12px; }
+.r23-result .r23-item { margin-bottom: 10px; }
+.r23-result strong { display: block; }
+.r23-result p { margin: 3px 0 5px; }
+.r23-result a {
+  color: var(--signal-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.r23-result small { display: block; margin-top: 10px; }
+@media (max-width: 600px) {
+  .rivals23 { padding: 10px; }
+  .r23-head button { min-height: 42px; }
+}

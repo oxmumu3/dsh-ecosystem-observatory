@@ -7,6 +7,14 @@
 
 This independent community observatory benchmarks DeepSeek Harness plugins using public catalog, npm, mirror, and repository documentation. It has no affiliation with DeepSeek. Search your own plugin by name, `@scope/package`, task, or `@owner`, or explore cross-track live samples starting with [DSH Dot](https://oxmumu3.github.io/dsh-ecosystem-observatory/?plugin=oxmumu3%2Fdsh-project-companion).
 
+## V21–V23 · 每周回看
+
+- **V21 · 作者周报**　搜索 `@作者`，或从关注列表查看周报。[查看 @oxmumu3](https://oxmumu3.github.io/dsh-ecosystem-observatory/?week=oxmumu3) 可继续点进单包核对贡献。统计窗、快照和目录日期分开。抽检有末日差额时明确提示，抽检值不替换统一榜单。
+- **V22 · 赛道增长**　[按上涨比例看赛道](https://oxmumu3.github.io/dsh-ecosystem-observatory/?tab=tracks&tSort=breadth&tLens=npm3k)。先看两期都有数据的包，再看去掉最大贡献者后的变化。缺少对应日期时不拼接连续周数。
+- **V23 · 生态周报与竞品**　[看本周五条观察](https://oxmumu3.github.io/dsh-ecosystem-observatory/?tab=ecosystem)。单包页可展开集中发版前后对照。主动查询竞品才会从浏览器请求 GitHub 和 npm 公共数据，限流、缺失和观察期不足会标明。时间重合不能证明因果。
+
+Agent 可读 [作者周报](https://oxmumu3.github.io/dsh-ecosystem-observatory/v1/author/oxmumu3.json)、[生态周报](https://oxmumu3.github.io/dsh-ecosystem-observatory/v1/weekly.json) 及 `v1/track/{id}.json` 中各样本的 `growth`。静态接口与页面共用同一快照。离线文件包含快照，按需查询最新外部资料仍需联网。
+
 ## V20 · 变化、方向与生态
 
 - **V18 · 为什么名次变了**　按完整 npm 包名对齐两期榜单，分开展示全榜、同批和样本进出造成的变化。首次收录、以前收录但本期才可比、恢复可比和身份待核各有口径。变化总数独立于示例名单。
@@ -72,7 +80,7 @@ The reading experience is offline. Updating model judgments sends public documen
 - `.github/workflows/daily-observatory.yml` schedules two off-peak refreshes per day (`04:15` & `20:15 CST`, guarded by `assertOffPeak()`), runs validation and tests, updates `docs/og-card.png`, and deploys `docs/` to GitHub Pages.
 
 - Source-only pushes run a credential-free rebuild on Node 22. Publish with the scheduled or manually dispatched refresh on main. A direct update of the public HTML also triggers checked deployment. If only Pages delivery needs a retry, select `deploy_only` to validate and republish the committed snapshot without running any inference. Failed structural checks, builds or tests block publication. Model budget is capped by the existing per-run estimate. Cache recovery is best effort.
-- `data/rank-history/` retains 21 observed ranking dates. `data/continuity-history.json.gz` records observed package and version changes. A missed refresh cannot be reconstructed as a day of zero activity.
+- `data/rank-history/` retains up to 35 observed ranking dates. `data/continuity-history.json.gz` records observed package and version changes. A missed refresh cannot be reconstructed as a day of zero activity.
 
 ## Acknowledgments & Design Inspiration
 

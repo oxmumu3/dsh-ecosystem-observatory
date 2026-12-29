@@ -1,3 +1,8 @@
+import { loadGrowthWeeks, trackGrowth, growthSummary } from './lib/track-growth.mjs';
+import { rankPercent, windowQuality } from './lib/quality.mjs';
+import { weeklyOutlook } from './lib/weekly-outlook.mjs';
+import { releaseReview } from './lib/release-review.mjs';
+import { authorWeek } from './lib/author-week.mjs';
 import { deliveryState } from './lib/review-state.mjs';
 import { hostMatrix, packageDeclarations, ecosystemInsights } from './lib/continuity.mjs';
 import { loadRankBaseline, buildPrecomputedDiffContext, fastRankCrossings } from './lib/rank-history.mjs';
@@ -32,7 +37,7 @@ function rankStats(val, sortedDesc) {
     else hi = mid;
   }
   const rank = lo + 1;
-  return { rank, total, topPct: Math.min(100, Math.max(0.1, Math.round((rank / total) * 1000) / 10)) };
+  return { rank, total, topPct: rankPercent(rank,total) };
 }
 
 function pickNextTier(val, sortedDesc) {
@@ -89,6 +94,7 @@ async function main() {
   ]);
   const rawCoord = JSON.parse(gunzipSync(coordGz));
   const rankBase = await loadRankBaseline(rawCoord, data.meta.plugins_updated);
+  if (rankBase) rankBase.growthWeeks = await loadGrowthWeeks(rawCoord, data.meta.downloads_window);
   const rawResearch = JSON.parse(gunzipSync(researchGz));
   const tasks = rawResearch.tasks;
   const { start, end } = data.meta.downloads_window;
@@ -137,6 +143,7 @@ async function main() {
   });
 
   const universe = makeUniverse(items);
+  delivery.window_quality = windowQuality(universe, verification, start, end);
   createTracks({ items, tasks, storage: null });
   const universeByKey = new Map(universe.map((p) => [p.key, p]));
   const universeByNpmLower = new Map(universe.map((p) => [p.npmLower, p]));
@@ -156,6 +163,10 @@ async function main() {
     const list = pre.trackGroups.get(mode + ':' + tid) || [];
     const mirror500 = trackEvidence(list, end, 'mirror500');
     const npm3k = trackEvidence(list, end, 'npm3k');
+    if (def.axis !== 'channel') {
+      mirror500.growth = trackGrowth(list, rankBase, {start,end}, 'mirror500');
+      npm3k.growth = trackGrowth(list, rankBase, {start,end}, 'npm3k');
+    }
     const rankMap = new Map();
     let rk = 0;
     for (let i = 0; i < list.length; i++) {
@@ -248,6 +259,8 @@ async function main() {
       status: `${BASE_URL}/status.json`,
       catalog: `${BASE_URL}/catalog.json.gz`,
       track_template: `${BASE_URL}/track/{id}.json`,
+      weekly: `${BASE_URL}/weekly.json`,
+      author_template: `${BASE_URL}/author/{lowercase_github_login}.json`,
       plugin_template: `${BASE_URL}/plugin/{npm}.json`,
     },
   };
@@ -559,6 +572,14 @@ async function main() {
       samples: securitySamples,
     },
   };
+  const primary = [...trackStatsById.values()].filter(({stat})=>stat.axis !== 'channel');
+  ecosystem.track_growth = Object.fromEntries(['npm3k','mirror500'].map(lens =>
+    [lens, growthSummary(primary.map(({stat})=>stat.lenses[lens].growth))]));
+  const outlook = weeklyOutlook(universe,rankBase,data,tasks,verification);
+  const weekJson = JSON.stringify({schema:1,delivery,...outlook});
+  assertPublicText(weekJson,'weekly outlook');
+  await writeFile(join(outRoot,'weekly.json'),weekJson,'utf8');
+  ecosystem.weekly = outlook;
   const ecosystemJson = JSON.stringify(ecosystem);
   assertPublicText(ecosystemJson, 'docs/v1/ecosystem.json');
   await writeFile(join(outRoot, 'ecosystem.json'), ecosystemJson, 'utf8');
@@ -601,6 +622,23 @@ async function main() {
 
   // 2. track/{id}.json
   const writeTasks = [];
+  const owners = new Map();
+  for (const p of items) {
+    if (!/^[a-z0-9][a-z0-9-]{0,38}$/.test(p.ownerLower)) continue;
+    if (!owners.has(p.ownerLower)) owners.set(p.ownerLower, []);
+    owners.get(p.ownerLower).push(p);
+  }
+  await mkdir(join(outRoot, 'author'), { recursive: true });
+  for (const [owner, entries] of owners) {
+    writeTasks.push(async () => {
+      const body = JSON.stringify({
+        schema: 1, snapshot: snapshotDate, delivery, ...authorWeek(entries,verification,end,{owner}),
+        interactive: BASE_URL.replace(/\/v1$/, '/') + '?week=' + owner,
+      });
+      assertPublicText(body, 'author week');
+      await writeFile(join(outRoot, 'author', owner + '.json'),body,'utf8');
+    });
+  }
   for (const [tid, { stat, list, rankMap }] of trackStatsById.entries()) {
     const payload = {
       schema: 1,
@@ -741,6 +779,9 @@ async function main() {
       v,
       baseUrl: BASE_URL,
     });
+    payload.release_review = releaseReview(v,end, v && p.primary && tInfo ? tInfo.list
+      .filter(q => q.npm !== p.npm && verification[q.npm]).map(q=>({npm:q.npm, record:verification[q.npm]})) : []);
+    if (owners.has(p.ownerLower)) payload.endpoints.author = `${BASE_URL}/author/${p.ownerLower}.json`;
     const body = JSON.stringify(payload);
     writeTasks.push(() => writeFile(outPath, body, 'utf8'));
   }
@@ -763,6 +804,7 @@ async function main() {
     JSON.stringify({
       ok: true,
       plugins_written: npmEntries.size,
+      authors_written: owners.size,
       tracks_written: trackStatsById.size,
       skipped_invalid_npm: skippedInvalidNpm,
       ecosystem_kb: Math.round((Buffer.byteLength(ecosystemJson, 'utf8') / 1024) * 10) / 10,

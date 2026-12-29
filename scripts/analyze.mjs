@@ -25,6 +25,7 @@ import {
   safeUrl,
 } from './lib/utils.mjs';
 import { classifyDshEngine } from './lib/semver.mjs';
+import { rangeQuality } from './lib/quality.mjs';
 import { SCENARIOS, classifyScenario } from './lib/scenarios.mjs';
 import { analyzePluginRedLines } from './lib/redlines.mjs';
 import { buildCoordIndex, classifyCategoryOcean, updateHistoryRing } from './lib/coords.mjs';
@@ -843,6 +844,7 @@ async function main() {
   }
 
   const compatSummary = {
+    range_quality: rangeQuality(indexEnriched),
     target_rc: latestRC?.tag || null,
     hosts: summarizeHosts(history, releases),
     missing_index: [...npmToPlugin.keys()].filter(name => !indexMetaByNpm.has(name)).map(name => name.toLowerCase()),

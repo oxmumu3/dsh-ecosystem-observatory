@@ -1,4 +1,5 @@
 import { withheld } from './lib/review-state.mjs';
+import { validateRanges } from './lib/quality.mjs';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -359,11 +360,7 @@ async function main() {
   if (scenSum !== data.funnel.community_total) {
     throw new Error(`Scenario counts sum (${scenSum}) !== community_total (${data.funnel.community_total})`);
   }
-  const unparsed = data.compatibility?.all_installable?.other_or_unparsed || 0;
-  const unparsedPct = (unparsed / data.funnel.market_index_count) * 100;
-  if (unparsedPct > 5) {
-    throw new Error(`Too many unparsed engines.dsh strings: ${unparsed} (${unparsedPct.toFixed(2)}%)`);
-  }
+  const { unparsed, unparsedPct } = validateRanges(data.compatibility, data.funnel.market_index_count);
   if (!Array.isArray(data.capabilities_spectrum?.items) || data.capabilities_spectrum.items.length < 8) {
     throw new Error(`Expected >= 8 capability spectrum entries, got ${data.capabilities_spectrum?.items?.length}`);
   }
