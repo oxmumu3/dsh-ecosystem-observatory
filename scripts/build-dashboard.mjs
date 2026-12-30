@@ -3503,6 +3503,12 @@ function dashboard() {
     const nextRung = globalNextStep16(p);
     const waiting = awaitingReview(p);
     let peerDeltaTxt = waiting ? tr('赛道待核，暂不参与同类排名', 'Track review pending, excluded from peer ranks') : '';
+    const priorTrack = waiting && BOOT.review?.previous?.[p.key];
+    if (priorTrack?.tasks?.length) {
+      const labels = priorTrack.tasks.map(taskName).join(' / ');
+      peerDeltaTxt += esc(tr('。上次核验（'+priorTrack.as_of+'）为「'+labels+'」，仅供历史参考。',
+        '. Previously reviewed on '+priorTrack.as_of+' as '+labels+' (historical only).'));
+    }
     if (!waiting && comparable(p) && sample?.id && sample?.rank) {
       const isThin = sample.group?.total < 30;
       const thinTag = isThin ? ` <em class="thin-tag16">${tr('样本少', 'Small n')}</em>` : '';

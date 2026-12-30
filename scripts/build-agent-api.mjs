@@ -696,6 +696,7 @@ async function main() {
     const vRaw = verification[p.npm];
     const v = vRaw && vRaw.start === start && vRaw.end === end ? vRaw : null;
 
+    const priorTrack = p.ai?.method==='pending' && rawResearch.review?.previous?.[p.key];
     if (!universeByKey.has(p.key)) {
       const stub = JSON.stringify({
         schema: 1,
@@ -703,6 +704,7 @@ async function main() {
         host_declarations: p.host_declarations,
         plugin: p.npm,
         key: p.key,
+        ...(priorTrack ? {previous_track_review:priorTrack} : {}),
         title: p.title || null,
         version: p.version || null,
         compat: p.compat || 'undeclared',
@@ -779,6 +781,7 @@ async function main() {
       v,
       baseUrl: BASE_URL,
     });
+    if (priorTrack) payload.previous_track_review = priorTrack;
     payload.release_review = releaseReview(v,end, v && p.primary && tInfo ? tInfo.list
       .filter(q => q.npm !== p.npm && verification[q.npm]).map(q=>({npm:q.npm, record:verification[q.npm]})) : []);
     if (owners.has(p.ownerLower)) payload.endpoints.author = `${BASE_URL}/author/${p.ownerLower}.json`;

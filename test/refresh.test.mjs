@@ -62,3 +62,16 @@ test('a personal-task retry asks for evidence first, without inventing a label o
   const job=JSON.stringify({ab:[],a:[['education',1]],c:'medium',r:'学习训练'});
   assert.deepEqual(auditDecode(job,packet).a,[['education',1]]);
 });
+
+test('dated prior labels survive repeated pending updates without entering current assignments',async()=>{
+ const { retainHistory } = await import('../scripts/lib/increment.mjs');
+ const prev=new Map([['demo/pkg',{date:'2026-12-28',tasks:['personal'],pending:false}]]);
+ const pending=[0,null,null,{},withheld(id)];
+ const rows=[['pkg','demo'],['other','demo']];
+ const history=retainHistory(rows,[pending,pending],prev);
+ assert.deepEqual(history,{'demo/pkg':{as_of:'2026-12-28',tasks:['personal']}});
+ const next=new Map([['demo/pkg',{date:'2026-12-30',pending:true,tasks:[],history:history['demo/pkg']}]]);
+ assert.deepEqual(retainHistory(rows,[pending,pending],next),history);
+ assert.deepEqual(retainHistory(rows,[[0,null,null,{}, {method:'flash'}],pending],next),{});
+ assert.deepEqual(pending[4],withheld(id));
+});

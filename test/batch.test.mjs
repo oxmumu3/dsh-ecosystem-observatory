@@ -88,7 +88,7 @@ test('bill estimate accounts for cache hits and China peak times', () => {
   assert.equal(cost('pro', u, day), 15.825);
   assert.throws(() => cost('flash', { ...u, prompt_tokens: 1 }, day));
 });
-test('off-peak guard blocks weekday CST peak runs unless overridden', () => {
+test('off-peak guard blocks weekday CST peak runs including legacy overrides', () => {
   const mon0730Cst = Date.parse('2026-12-20T23:30:00Z');
   const mon0930Cst = Date.parse('2026-12-21T01:30:00Z');
   const mon2130Cst = Date.parse('2026-12-21T13:30:00Z');
@@ -98,5 +98,5 @@ test('off-peak guard blocks weekday CST peak runs unless overridden', () => {
   assert.doesNotThrow(() => assertOffPeak(mon0730Cst, {}));
   assert.doesNotThrow(() => assertOffPeak(mon2130Cst, {}));
   assert.throws(() => assertOffPeak(mon0930Cst, {}), /Peak pricing window/);
-  assert.doesNotThrow(() => assertOffPeak(mon0930Cst, { OBS_ALLOW_PEAK: '1' }));
+  assert.throws(() => assertOffPeak(mon0930Cst, { OBS_ALLOW_PEAK: '1' }));
 });

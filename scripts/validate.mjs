@@ -115,6 +115,12 @@ function validTasks(ids, definitions) {
 function validCoverage(research) {
   const r=research.review;
   if (!r) return !research.counts.pending;
+  if (r.previous) {
+    const previous=Object.values(r.previous);
+    if(previous.length>research.counts.pending || previous.some(x=>
+      !x || Object.keys(x).length!==2 || !isIsoDate(x.as_of) || x.as_of>research.date ||
+      !Array.isArray(x.tasks) || !x.tasks.length || x.tasks.length>3 || x.tasks.some(id=>!Object.hasOwn(research.tasks,id)))) return false;
+  }
   const fields=['document','flash','pro','audit','facts'];
   const entries=Object.entries(r.missing || {});
   return entries.every(([k,v])=>fields.includes(k) && Number.isSafeInteger(v) && v>0)
@@ -201,6 +207,11 @@ export function validateTrackIndex(research, { labels, rows, archive, allowPendi
     }
     expect(aligned(ai.evidenceLines) &&
       ai.evidenceLines.every(n => n === 0 || (n === 1 && ai.source !== 'catalog')), 'evidence source');
+  }
+  if (rows && research.review?.previous) {
+    const pending = new Set(rows.flatMap(([name, owner], i) =>
+      research.extra[i][4].method==='pending' ? [(owner+'/'+name).toLowerCase()] : []));
+    check(Object.keys(research.review.previous).every(key=>pending.has(key)), 'History must be limited to pending records');
   }
   check(isDeepStrictEqual(research.counts, stats), 'Incorrect model coverage');
   check(allowPending || validCoverage(research), 'Cannot publish with ' + stats.pending + ' pending analyses');

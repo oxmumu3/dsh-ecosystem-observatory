@@ -30,10 +30,7 @@ async function main() {
   if (!skipCollect) {
     await runStep('public-documents', 'scripts/track-docs.mjs').catch(() => console.warn('Some documents unavailable'));
     try {
-      await runStep('flash', 'scripts/batch.mjs', 'flash', '--checkpoint');
-      await runStep('pro', 'scripts/batch.mjs', 'pro', '--checkpoint');
-      await runStep('evidence-audit', 'scripts/batch.mjs', 'audit', '--checkpoint');
-      await runStep('feature-check', 'scripts/batch.mjs', 'facts', '--checkpoint');
+      await runStep('review', 'scripts/batch.mjs', 'review', '--checkpoint');
     } catch { console.warn('Classification stopped. Only completed decisions will be published.'); }
   }
   await runStep('research', 'scripts/research.mjs', '--publish-reviewed');

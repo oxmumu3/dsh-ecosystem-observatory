@@ -1,5 +1,6 @@
 // Project privately cached decisions to a deterministic public, offline build.
 import { execFileSync } from 'node:child_process';
+import { previousIndex, retainHistory } from './lib/increment.mjs';
 import { incompleteStage, withheld } from './lib/review-state.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -133,6 +134,12 @@ if (!partial && !publish && (needPro || docsMissing || counts.pending))
 const review = {mode:counts.pending ? 'partial' : 'complete', missing, last_complete:index.latest_date};
 if (publish && counts.pending) {
   const prior = JSON.parse(gunzipSync(await readFile(join(data,'research-index.json.gz'))));
+  let baseline;
+  if (prior.counts.pending && !prior.review?.previous && prior.review?.last_complete_revision) {
+    try { baseline = previousIndex(prior.review.last_complete_revision); }
+    catch { console.warn('Legacy history unavailable in this checkout'); }
+  }
+  review.previous = retainHistory(index.rows,extra,previousIndex(),baseline);
   if (prior.counts.pending === 0) {
     review.last_complete = prior.date;
     review.last_complete_revision = execFileSync('git', ['rev-parse','HEAD'],{cwd:PROJECT_ROOT,encoding:'utf8'}).trim();
