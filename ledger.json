@@ -3852,7 +3852,17 @@
       "input": 4530,
       "hit": 640,
       "output": 41
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746638738,
+      "phase": "audit",
+      "id": "2dbe237b2da8c95543a6f2b65987cb12d1e2498827e94651afeb8e0c7a0fd158",
+      "model": "deepseek-v4-pro",
+      "bound": 22811400,
+      "charge": 22811400,
+      "result": "held"
     }
   ],
-  "spent": 276548338
+  "spent": 299359738
 }
