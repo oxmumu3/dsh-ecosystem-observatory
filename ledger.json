@@ -4734,7 +4734,17 @@
       "input": 1203,
       "hit": 768,
       "output": 36
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746743463,
+      "phase": "flash",
+      "id": "db8f03261fe1c024e54ad96fa481ef8dbe6d7d7fb08ced0b7d3b31c98a427ef1",
+      "model": "deepseek-flash",
+      "bound": 1375000,
+      "charge": 1375000,
+      "result": "held"
     }
   ],
-  "spent": 297671044
+  "spent": 299046044
 }
