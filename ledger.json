@@ -3264,7 +3264,77 @@
       "input": 4433,
       "hit": 640,
       "output": 44
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746610040,
+      "phase": "pro",
+      "id": "b55c87e4a6b41a82c8b9d439a833fc34f44c2a35a45fc16ab8fa77899dbea568",
+      "model": "deepseek-v4-pro",
+      "bound": 10816200,
+      "charge": 10816200,
+      "result": "held"
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746610040,
+      "phase": "flash",
+      "id": "bb4c7a7fd5baf0c680aa42e312425f601a3d2fe5a4e2875fc7f742b993b1396f",
+      "model": "deepseek-flash",
+      "bound": 5949800,
+      "charge": 5949800,
+      "result": "held"
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746610040,
+      "phase": "flash",
+      "id": "ae2bf0c2eea57a00ec791972135a2d831f382907fb737dc63698530df052be66",
+      "model": "deepseek-flash",
+      "bound": 2571400,
+      "charge": 2571400,
+      "result": "held"
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746610040,
+      "phase": "flash",
+      "id": "f676bba9baadfd8ad321b435e93d3452b61c3950ea5ce10e628eb30f35673f64",
+      "model": "deepseek-flash",
+      "bound": 2265800,
+      "charge": 2265800,
+      "result": "held"
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746610040,
+      "phase": "flash",
+      "id": "cb3e83a43ecc516279b8a8e99874fb8d0bff4a570017a06715d02cdbc2cd0e36",
+      "model": "deepseek-flash",
+      "bound": 20151600,
+      "charge": 20151600,
+      "result": "held"
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746610040,
+      "phase": "flash",
+      "id": "5f1892c4f113edd581ac9f863f15050eff75d2d35d1c7833d58b8c95b7ed8d6b",
+      "model": "deepseek-flash",
+      "bound": 2687000,
+      "charge": 2687000,
+      "result": "held"
+    },
+    {
+      "run": "53027963900.1",
+      "at": 1798746610040,
+      "phase": "flash",
+      "id": "2a4460877056668781f9de7cf266f2fa83560c8950ce27651e106093e05209cd",
+      "model": "deepseek-flash",
+      "bound": 3546600,
+      "charge": 3546600,
+      "result": "held"
     }
   ],
-  "spent": 251881602
+  "spent": 299870002
 }
