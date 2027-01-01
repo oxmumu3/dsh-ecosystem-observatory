@@ -5322,7 +5322,27 @@
       "input": 1652,
       "hit": 896,
       "output": 40
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798833006328,
+      "phase": "flash",
+      "id": "272dc5be37d3a87af3a59dfa34988e28a9b757476622e6ec4a4ae1b07d3571c9",
+      "model": "deepseek-flash",
+      "bound": 3045600,
+      "charge": 3045600,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798833006328,
+      "phase": "flash",
+      "id": "54471f634c5fd14763950406c20f6cad130a5c42cbaff3443fa0e3cb543f8999",
+      "model": "deepseek-flash",
+      "bound": 3551400,
+      "charge": 3551400,
+      "result": "held"
     }
   ],
-  "spent": 292985640
+  "spent": 299582640
 }
