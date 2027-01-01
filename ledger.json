@@ -1010,7 +1010,127 @@
       "input": 5461,
       "hit": 640,
       "output": 44
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "pro",
+      "id": "29989c3058810351c3bdbe0bd5a937a6c2c4805bd6eb3a8f54c203f2ecacbddd",
+      "model": "deepseek-v4-pro",
+      "bound": 31512600,
+      "charge": 31512600,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "fe33b43dc1c83fa3b77b61b41801413ddc83cd5ce05a7b817a32b7dda605ef70",
+      "model": "deepseek-flash",
+      "bound": 3415800,
+      "charge": 3415800,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "81d5f4dba8a5c2b3f1546e4874394196fc4101bf3f51e112fb4bd48139cb0258",
+      "model": "deepseek-flash",
+      "bound": 3098000,
+      "charge": 3098000,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "5da98c8fc938864697431387b573c04dc81e9fc80b00c8af357deb239ac21130",
+      "model": "deepseek-flash",
+      "bound": 7499800,
+      "charge": 7499800,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "c2a980961162b23f9dde32abf8912c9756ef9f5c1a20f05734dcbb6a28e474f9",
+      "model": "deepseek-flash",
+      "bound": 12328600,
+      "charge": 12328600,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "a66c2f49c1b2e8acdd84e723669ae04a84e1c4db40c3a45ed2997bc1d14a7b10",
+      "model": "deepseek-flash",
+      "bound": 2357000,
+      "charge": 2357000,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "afe97355176d8be64e2598004faabf8103c638d3c9aa4702f29a3cb10f70afa9",
+      "model": "deepseek-flash",
+      "bound": 1496400,
+      "charge": 1496400,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "013969513547f8f2835dcd548c394c41cb05452479111aabd2298e1620058101",
+      "model": "deepseek-flash",
+      "bound": 4823000,
+      "charge": 4823000,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "434cbb4f1fadf2d5c557a770df88580ff874c63f80ae3425a6c202a1ebe12839",
+      "model": "deepseek-flash",
+      "bound": 6577400,
+      "charge": 6577400,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "5de51c2e7b2f639b8a4c907b831038c33934bde6a0448114f8f9f0afe456ee01",
+      "model": "deepseek-flash",
+      "bound": 5230600,
+      "charge": 5230600,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "b2986fe46443ed52a9e4ffa46e3cfa4d3ab2a1cd2892f9d7f53f5b9dab923b9d",
+      "model": "deepseek-flash",
+      "bound": 1649000,
+      "charge": 1649000,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832852360,
+      "phase": "flash",
+      "id": "58919f12b450e7da211345e9f24116386771d6103ea2379ae3ca32def6d95a1b",
+      "model": "deepseek-flash",
+      "bound": 5130200,
+      "charge": 5130200,
+      "result": "held"
     }
   ],
-  "spent": 61122104
+  "spent": 146240504
 }
