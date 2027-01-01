@@ -5260,8 +5260,12 @@
       "id": "eb994382891fb63f6e90115ad879eb97ae93fe5d08c44319efb9f9b6b3d7cffb",
       "model": "deepseek-flash",
       "bound": 6135400,
-      "charge": 6135400,
-      "result": "held"
+      "charge": 745780,
+      "result": "ok",
+      "end": 1798833001394,
+      "input": 7941,
+      "hit": 640,
+      "output": 36
     },
     {
       "run": "53190040000.1",
@@ -5270,9 +5274,13 @@
       "id": "bdb3d56cb094e26f6578a982b909c9fb3fa20b74d2da80aff22195f8f98117d1",
       "model": "deepseek-flash",
       "bound": 2503200,
-      "charge": 2503200,
-      "result": "held"
+      "charge": 254980,
+      "result": "ok",
+      "end": 1798833001394,
+      "input": 3009,
+      "hit": 640,
+      "output": 42
     }
   ],
-  "spent": 299976528
+  "spent": 292338688
 }
