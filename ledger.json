@@ -4972,7 +4972,27 @@
       "input": 1455,
       "hit": 640,
       "output": 36
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832972861,
+      "phase": "flash",
+      "id": "bb8e1676b145445135e77c150fc6bde6914d4d20def8dbb3233b43685657591c",
+      "model": "deepseek-flash",
+      "bound": 15320000,
+      "charge": 15320000,
+      "result": "held"
+    },
+    {
+      "run": "53190040000.1",
+      "at": 1798832972861,
+      "phase": "flash",
+      "id": "8c5122ac3de7dfbb9b595a00766b5d87e87d5749a2a3026ffe835066624bb769",
+      "model": "deepseek-flash",
+      "bound": 3212000,
+      "charge": 3212000,
+      "result": "held"
     }
   ],
-  "spent": 281049344
+  "spent": 299581344
 }
