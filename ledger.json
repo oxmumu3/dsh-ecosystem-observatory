@@ -5764,9 +5764,13 @@
       "id": "755675f696cbfda89046b500f06bb97e603ebb6691a54f21633ebd470b9f6cba",
       "model": "deepseek-flash",
       "bound": 1997200,
-      "charge": 1997200,
-      "result": "held"
+      "charge": 140836,
+      "result": "ok",
+      "end": 1798914254400,
+      "input": 2025,
+      "hit": 768,
+      "output": 34
     }
   ],
-  "spent": 299939552
+  "spent": 298083188
 }
